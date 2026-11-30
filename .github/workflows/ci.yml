@@ -60,6 +60,12 @@ jobs:
       - name: Compile benchmark target
         run: cargo check --manifest-path benchmark/Cargo.toml --release
 
+      - name: Smoke test plugin command dispatch with MockRuntime
+        run: >-
+          cargo run --release --manifest-path benchmark/Cargo.toml --
+          --operations system-profile,recommended-config
+          --output benchmark/results/ci-smoke.json
+
       - name: Check minimum supported Rust version
         run: |
           rustup toolchain install 1.95.0 --profile minimal
