@@ -8,7 +8,7 @@ This is intentionally separate from the Rust core benchmark: measurements includ
 
 Edit benchmark/_sources.ts:
 
-\`\`\`ts
+```ts
 export const BENCHMARK_FILES = [
   {
     source: "D:/Benchmark Files/video-10gb.mp4",
@@ -20,7 +20,7 @@ export const BENCHMARK_FILES = [
     name: "contract pdf",
   },
 ] as const;
-\`\`\`
+```
 
 Each entry requires a unique name and source path. The format field is optional and can be a MIME type or extension. When omitted, the runner derives a known MIME type from the extension; for formats it does not recognize, it omits the MIME override and lets the plugin/client inspect the content and extension.
 
@@ -28,9 +28,9 @@ Paths are local to the machine running the benchmark. Relative paths resolve fro
 
 Validate the mapped files and see the parsed configuration:
 
-\`\`\`bash
+```bash
 python benchmark/scripts/run_benchmarks.py --list
-\`\`\`
+```
 
 ## Run the benchmark
 
@@ -42,13 +42,13 @@ The default command sweeps 64 KiB, 256 KiB, 1 MiB, 4 MiB, 16 MiB and 64 MiB chun
 - Embedded streaming verification.
 - Detached streaming verification.
 
-\`\`\`bash
+```bash
 python benchmark/scripts/run_benchmarks.py
-\`\`\`
+```
 
 Useful focused runs:
 
-\`\`\`bash
+```bash
 # Only measure embedded and detached signing with 1 MiB and 4 MiB chunks.
 python benchmark/scripts/run_benchmarks.py --chunks 1048576,4194304 --operations sign-embedded,sign-detached
 
@@ -60,17 +60,17 @@ python benchmark/scripts/run_benchmarks.py --keep-artifacts
 
 # Print the Cargo invocation without executing it.
 python benchmark/scripts/run_benchmarks.py --dry-run
-\`\`\`
+```
 
 The Rust runner can also be invoked directly after configuring the inputs:
 
-\`\`\`bash
-cargo run --release --manifest-path benchmark/Cargo.toml -- \\
-  --input "large-video=D:/Benchmark Files/video-10gb.mp4" \\
-  --format large-video=video/mp4 \\
-  --chunks 1048576,4194304 \\
+```bash
+cargo run --release --manifest-path benchmark/Cargo.toml -- \
+  --input "large-video=D:/Benchmark Files/video-10gb.mp4" \
+  --format large-video=video/mp4 \
+  --chunks 1048576,4194304 \
   --repeat 2
-\`\`\`
+```
 
 The Python runner is the recommended entry point because it parses the mapped file list, validates the local files and automatically generates the Markdown report after a successful run.
 
@@ -115,18 +115,18 @@ Absolute local paths are included in the JSON for traceability. Review the JSON 
 
 Run the benchmark tooling tests:
 
-\`\`\`bash
+```bash
 python -m unittest discover -s benchmark/scripts -p "test_*.py"
-\`\`\`
+```
 
 Check the independent benchmark crate:
 
-\`\`\`bash
+```bash
 cargo fmt --manifest-path benchmark/Cargo.toml -- --check
 cargo clippy --manifest-path benchmark/Cargo.toml --all-targets --release -- -D warnings
 cargo test --manifest-path benchmark/Cargo.toml --release
 cargo check --manifest-path benchmark/Cargo.toml --release
-\`\`\`
+```
 
 CI compiles and tests the harness but does not run large-file benchmarks. Machine-specific inputs must be configured locally.
 
