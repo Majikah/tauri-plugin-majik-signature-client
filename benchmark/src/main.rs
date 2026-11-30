@@ -548,7 +548,17 @@ fn verify_body(
 }
 
 fn output_path(directory: &Path, input: &InputSpec, suffix: &str, detached: bool) -> PathBuf {
-    let stem = input.path.file_stem().and_then(|item| item.to_str()).unwrap_or("benchmark-input");
+    let label: String = input.name.chars().take(40)
+        .map(|character| {
+            if character.is_ascii_alphanumeric() || matches!(character, '-' | '_') {
+                character
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    let file_stem = input.path.file_stem().and_then(|item| item.to_str()).unwrap_or("benchmark-input");
+    let stem = format!("{label}-{file_stem}");
     if detached {
         directory.join(format!("{stem}.{suffix}.mjksig"))
     } else {
@@ -758,6 +768,22 @@ mod tests {
         assert_eq!(parse_chunks("65536,1048576,65536").unwrap(), vec![65536, 1048576]);
         assert!(parse_chunks("1024").is_err());
         assert!(parse_chunks("67108865").is_err());
+    }
+
+    #[test]
+    fn output_paths_include_input_names_to_avoid_same_stem_collisions() {
+        let input = InputSpec {
+            name: "video A".into(),
+            path: PathBuf::from("/tmp/clip.mp4"),
+            configured_format: None,
+            mime_type: None,
+            size_bytes: 128,
+        };
+        let output = output_path(Path::new("/tmp/output"), &input, "run-tag", true);
+        assert_eq!(
+            output.file_name().and_then(|value| value.to_str()),
+            Some("video-A-clip.run-tag.mjksig")
+        );
     }
 
     #[test]
