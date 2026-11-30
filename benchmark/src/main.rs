@@ -544,6 +544,7 @@ fn invoke(
         .context("decoding Tauri response")
 }
 
+#[allow(clippy::too_many_arguments)]
 fn measure(
     webview: &tauri::WebviewWindow<MockRuntime>,
     progress: &ProgressCapture,
