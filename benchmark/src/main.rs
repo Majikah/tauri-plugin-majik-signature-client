@@ -774,7 +774,7 @@ mod tests {
     fn output_paths_include_input_names_to_avoid_same_stem_collisions() {
         let input = InputSpec {
             name: "video A".into(),
-            path: PathBuf::from("/tmp/clip.mp4"),
+            path: PathBuf::from("clip.mp4"),
             configured_format: None,
             mime_type: None,
             size_bytes: 128,
