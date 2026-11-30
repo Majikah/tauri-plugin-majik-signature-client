@@ -28,7 +28,10 @@ const TEST_MNEMONIC: &str =
 const TEST_PASSPHRASE: &str = "benchmark-only-passphrase";
 
 #[derive(Debug, Parser)]
-#[command(name = "plugin-benchmark", about = "Tauri plugin native streaming benchmark")]
+#[command(
+    name = "plugin-benchmark",
+    about = "Tauri plugin native streaming benchmark"
+)]
 struct Args {
     #[arg(long = "input", value_name = "NAME=PATH")]
     inputs: Vec<String>,
@@ -38,7 +41,10 @@ struct Args {
     chunks: String,
     #[arg(long, default_value_t = 1)]
     repeat: usize,
-    #[arg(long, default_value = "system-profile,recommended-config,sign-embedded,sign-detached,verify-embedded,verify-detached")]
+    #[arg(
+        long,
+        default_value = "system-profile,recommended-config,sign-embedded,sign-detached,verify-embedded,verify-detached"
+    )]
     operations: String,
     #[arg(long, default_value = "benchmark/results/plugin-benchmark.json")]
     output: PathBuf,
@@ -183,7 +189,10 @@ impl ProgressCapture {
         ProgressSummary {
             event_count: matched.len(),
             max_attempt: matched.iter().map(|value| value.attempt).max().unwrap_or(0),
-            adaptive_fallback_count: matched.iter().filter(|value| value.adaptive_fallback).count(),
+            adaptive_fallback_count: matched
+                .iter()
+                .filter(|value| value.adaptive_fallback)
+                .count(),
             effective_chunk_sizes: sizes,
         }
     }
@@ -222,7 +231,11 @@ impl ResourceSampler {
                 }
             })
             .ok()?;
-        Some(Self { stop, values, worker: Some(worker) })
+        Some(Self {
+            stop,
+            values,
+            worker: Some(worker),
+        })
     }
 
     fn finish(mut self) -> ResourceSummary {
@@ -230,9 +243,16 @@ impl ResourceSampler {
         if let Some(worker) = self.worker.take() {
             let _ = worker.join();
         }
-        let values = self.values.lock().map(|items| items.clone()).unwrap_or_default();
+        let values = self
+            .values
+            .lock()
+            .map(|items| items.clone())
+            .unwrap_or_default();
         if values.is_empty() {
-            return ResourceSummary { sample_interval_ms: 100, ..ResourceSummary::default() };
+            return ResourceSummary {
+                sample_interval_ms: 100,
+                ..ResourceSummary::default()
+            };
         }
         let rss: Vec<u64> = values.iter().map(|item| item.0).collect();
         let cpu: Vec<f64> = values.iter().map(|item| item.1).collect();
@@ -240,7 +260,9 @@ impl ResourceSampler {
             sample_count: values.len(),
             initial_rss_bytes: rss.first().copied(),
             peak_rss_bytes: rss.iter().copied().max(),
-            average_rss_bytes: Some(rss.iter().map(|value| *value as f64).sum::<f64>() / rss.len() as f64),
+            average_rss_bytes: Some(
+                rss.iter().map(|value| *value as f64).sum::<f64>() / rss.len() as f64,
+            ),
             peak_cpu_percent: cpu.iter().copied().reduce(f64::max),
             average_cpu_percent: Some(cpu.iter().sum::<f64>() / cpu.len() as f64),
             sample_interval_ms: 100,
@@ -287,8 +309,11 @@ fn main() -> Result<()> {
             "label":"Benchmark-only ephemeral account"
         }}),
     )?;
-    let account_id = created.get("id").and_then(Value::as_str)
-        .ok_or_else(|| anyhow!("create_account response omitted id: {created}"))?.to_owned();
+    let account_id = created
+        .get("id")
+        .and_then(Value::as_str)
+        .ok_or_else(|| anyhow!("create_account response omitted id: {created}"))?
+        .to_owned();
 
     let plugin_profile = invoke(&webview, "get_system_profile", json!({}))?;
     let recommendation = invoke(&webview, "get_recommended_streaming_config", json!({}))?;
@@ -309,8 +334,18 @@ fn main() -> Result<()> {
             };
             let operation_id = format!("bench-system-{repetition}");
             results.push(measure(
-                &webview, &progress, command, json!({}), operation, &operation_id,
-                None, None, None, None, None, repetition,
+                &webview,
+                &progress,
+                command,
+                json!({}),
+                operation,
+                &operation_id,
+                None,
+                None,
+                None,
+                None,
+                None,
+                repetition,
             ));
         }
     }
@@ -326,10 +361,18 @@ fn main() -> Result<()> {
                     let operation_id = format!("bench-{}", results.len() + 1);
                     let body = sign_body(&operation_id, input, &embedded_output, *chunk_size);
                     results.push(measure(
-                        &webview, &progress, "sign_file_embedded_stream", body,
-                        "sign-embedded", &operation_id, Some(input.name.clone()),
-                        Some(*chunk_size), Some(input.size_bytes), None,
-                        Some(embedded_output.clone()), repetition,
+                        &webview,
+                        &progress,
+                        "sign_file_embedded_stream",
+                        body,
+                        "sign-embedded",
+                        &operation_id,
+                        Some(input.name.clone()),
+                        Some(*chunk_size),
+                        Some(input.size_bytes),
+                        None,
+                        Some(embedded_output.clone()),
+                        repetition,
                     ));
                 }
 
@@ -337,40 +380,88 @@ fn main() -> Result<()> {
                     let operation_id = format!("bench-{}", results.len() + 1);
                     let body = sign_body(&operation_id, input, &detached_output, *chunk_size);
                     results.push(measure(
-                        &webview, &progress, "sign_file_detached_stream", body,
-                        "sign-detached", &operation_id, Some(input.name.clone()),
-                        Some(*chunk_size), Some(input.size_bytes), None,
-                        Some(detached_output.clone()), repetition,
+                        &webview,
+                        &progress,
+                        "sign_file_detached_stream",
+                        body,
+                        "sign-detached",
+                        &operation_id,
+                        Some(input.name.clone()),
+                        Some(*chunk_size),
+                        Some(input.size_bytes),
+                        None,
+                        Some(detached_output.clone()),
+                        repetition,
                     ));
                 }
 
                 if operations.contains("verify-embedded") {
                     if let Ok(metadata) = fs::metadata(&embedded_output) {
                         let operation_id = format!("bench-{}", results.len() + 1);
-                        let body = verify_body(&operation_id, &embedded_output, &account_id, *chunk_size, None);
+                        let body = verify_body(
+                            &operation_id,
+                            &embedded_output,
+                            &account_id,
+                            *chunk_size,
+                            None,
+                        );
                         results.push(measure(
-                            &webview, &progress, "verify_file_embedded_stream", body,
-                            "verify-embedded", &operation_id, Some(input.name.clone()),
-                            Some(*chunk_size), Some(metadata.len()), None, None, repetition,
+                            &webview,
+                            &progress,
+                            "verify_file_embedded_stream",
+                            body,
+                            "verify-embedded",
+                            &operation_id,
+                            Some(input.name.clone()),
+                            Some(*chunk_size),
+                            Some(metadata.len()),
+                            None,
+                            None,
+                            repetition,
                         ));
                     } else {
-                        results.push(skipped(&input.name, "verify-embedded", *chunk_size, repetition,
-                            "Embedded output unavailable; include sign-embedded in --operations."));
+                        results.push(skipped(
+                            &input.name,
+                            "verify-embedded",
+                            *chunk_size,
+                            repetition,
+                            "Embedded output unavailable; include sign-embedded in --operations.",
+                        ));
                     }
                 }
 
                 if operations.contains("verify-detached") {
                     if let Ok(metadata) = fs::metadata(&detached_output) {
                         let operation_id = format!("bench-{}", results.len() + 1);
-                        let body = verify_body(&operation_id, &input.path, &account_id, *chunk_size, Some(&detached_output));
+                        let body = verify_body(
+                            &operation_id,
+                            &input.path,
+                            &account_id,
+                            *chunk_size,
+                            Some(&detached_output),
+                        );
                         results.push(measure(
-                            &webview, &progress, "verify_file_detached_stream", body,
-                            "verify-detached", &operation_id, Some(input.name.clone()),
-                            Some(*chunk_size), Some(input.size_bytes), Some(metadata.len()), None, repetition,
+                            &webview,
+                            &progress,
+                            "verify_file_detached_stream",
+                            body,
+                            "verify-detached",
+                            &operation_id,
+                            Some(input.name.clone()),
+                            Some(*chunk_size),
+                            Some(input.size_bytes),
+                            Some(metadata.len()),
+                            None,
+                            repetition,
                         ));
                     } else {
-                        results.push(skipped(&input.name, "verify-detached", *chunk_size, repetition,
-                            "Detached output unavailable; include sign-detached in --operations."));
+                        results.push(skipped(
+                            &input.name,
+                            "verify-detached",
+                            *chunk_size,
+                            repetition,
+                            "Detached output unavailable; include sign-detached in --operations.",
+                        ));
                     }
                 }
 
@@ -413,7 +504,11 @@ fn main() -> Result<()> {
     fs::write(&args.output, serde_json::to_vec_pretty(&document)?)
         .with_context(|| format!("writing results to {}", args.output.display()))?;
 
-    let failed = document.results.iter().filter(|result| !result.success).count();
+    let failed = document
+        .results
+        .iter()
+        .filter(|result| !result.success)
+        .count();
     println!(
         "Benchmark completed: {} succeeded, {} failed or skipped. Results: {}",
         document.results.len().saturating_sub(failed),
@@ -423,7 +518,11 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-fn invoke(webview: &tauri::WebviewWindow<MockRuntime>, command: &str, body: Value) -> Result<Value> {
+fn invoke(
+    webview: &tauri::WebviewWindow<MockRuntime>,
+    command: &str,
+    body: Value,
+) -> Result<Value> {
     let origin = if cfg!(any(target_os = "windows", target_os = "android")) {
         "http://tauri.localhost"
     } else {
@@ -440,7 +539,9 @@ fn invoke(webview: &tauri::WebviewWindow<MockRuntime>, command: &str, body: Valu
     };
     let response = get_ipc_response(webview, request)
         .map_err(|error| anyhow!("Tauri command {command} failed: {error}"))?;
-    response.deserialize::<Value>().context("decoding Tauri response")
+    response
+        .deserialize::<Value>()
+        .context("decoding Tauri response")
 }
 
 fn measure(
@@ -462,11 +563,14 @@ fn measure(
     let response = invoke(webview, command, body);
     let elapsed = start.elapsed();
     let resources = sampler.map(ResourceSampler::finish).unwrap_or_default();
-    let output_bytes = output_path.as_ref()
+    let output_bytes = output_path
+        .as_ref()
         .and_then(|path| fs::metadata(path).ok().map(|metadata| metadata.len()));
     let success = response.is_ok() && output_path.as_ref().is_none_or(|_| output_bytes.is_some());
     let error = match response {
-        Ok(_) if !success => Some("Command returned but expected output file was not found.".to_owned()),
+        Ok(_) if !success => {
+            Some("Command returned but expected output file was not found.".to_owned())
+        }
         Ok(_) => None,
         Err(error) => Some(format!("{error:#}")),
     };
@@ -493,7 +597,13 @@ fn measure(
     }
 }
 
-fn skipped(name: &str, operation: &str, chunk_size: usize, repetition: usize, reason: &str) -> BenchmarkResult {
+fn skipped(
+    name: &str,
+    operation: &str,
+    chunk_size: usize,
+    repetition: usize,
+    reason: &str,
+) -> BenchmarkResult {
     BenchmarkResult {
         input_name: Some(name.to_owned()),
         operation: operation.to_owned(),
@@ -548,7 +658,10 @@ fn verify_body(
 }
 
 fn output_path(directory: &Path, input: &InputSpec, suffix: &str, detached: bool) -> PathBuf {
-    let label: String = input.name.chars().take(40)
+    let label: String = input
+        .name
+        .chars()
+        .take(40)
         .map(|character| {
             if character.is_ascii_alphanumeric() || matches!(character, '-' | '_') {
                 character
@@ -557,13 +670,21 @@ fn output_path(directory: &Path, input: &InputSpec, suffix: &str, detached: bool
             }
         })
         .collect();
-    let file_stem = input.path.file_stem().and_then(|item| item.to_str()).unwrap_or("benchmark-input");
+    let file_stem = input
+        .path
+        .file_stem()
+        .and_then(|item| item.to_str())
+        .unwrap_or("benchmark-input");
     let stem = format!("{label}-{file_stem}");
     if detached {
         directory.join(format!("{stem}.{suffix}.mjksig"))
     } else {
-        let extension = input.path.extension().and_then(|item| item.to_str())
-            .map(|item| format!(".{item}")).unwrap_or_default();
+        let extension = input
+            .path
+            .extension()
+            .and_then(|item| item.to_str())
+            .map(|item| format!(".{item}"))
+            .unwrap_or_default();
         directory.join(format!("{stem}.{suffix}.signed{extension}"))
     }
 }
@@ -584,10 +705,17 @@ fn parse_inputs(raw: &[String], raw_formats: &[String]) -> Result<Vec<InputSpec>
         let path = source.canonicalize()?;
         let size_bytes = fs::metadata(&path)?.len();
         let configured_format = formats.get(&name).cloned();
-        let effective_format = configured_format.as_deref()
+        let effective_format = configured_format
+            .as_deref()
             .or_else(|| path.extension().and_then(|value| value.to_str()));
         let mime_type = effective_format.and_then(mime_from_format);
-        inputs.push(InputSpec { name, path, configured_format, mime_type, size_bytes });
+        inputs.push(InputSpec {
+            name,
+            path,
+            configured_format,
+            mime_type,
+            size_bytes,
+        });
     }
     for name in formats.keys() {
         if !seen.contains(name) {
@@ -609,7 +737,8 @@ fn parse_named(values: &[String], label: &str) -> Result<HashMap<String, String>
 }
 
 fn split_named(value: &str, label: &str) -> Result<(String, String)> {
-    let (name, item) = value.split_once('=')
+    let (name, item) = value
+        .split_once('=')
         .ok_or_else(|| anyhow!("{label} must use NAME=VALUE syntax: {value}"))?;
     let name = name.trim();
     let item = item.trim();
@@ -622,7 +751,9 @@ fn split_named(value: &str, label: &str) -> Result<(String, String)> {
 fn parse_chunks(value: &str) -> Result<Vec<usize>> {
     let mut chunks = Vec::new();
     for raw in value.split(',') {
-        let size = raw.trim().parse::<usize>()
+        let size = raw
+            .trim()
+            .parse::<usize>()
             .with_context(|| format!("invalid chunk size: {raw}"))?;
         if !(MIN_CHUNK_SIZE..=MAX_CHUNK_SIZE).contains(&size) {
             bail!("chunk sizes must be between 64 KiB and 64 MiB");
@@ -639,23 +770,42 @@ fn parse_chunks(value: &str) -> Result<Vec<usize>> {
 
 fn parse_operations(value: &str) -> Result<HashSet<String>> {
     const ALLOWED: &[&str] = &[
-        "system-profile", "recommended-config", "sign-embedded",
-        "sign-detached", "verify-embedded", "verify-detached",
+        "system-profile",
+        "recommended-config",
+        "sign-embedded",
+        "sign-detached",
+        "verify-embedded",
+        "verify-detached",
     ];
-    let operations: HashSet<String> = value.split(',')
-        .map(str::trim).filter(|value| !value.is_empty()).map(str::to_owned).collect();
-    if operations.is_empty() || operations.iter().any(|value| !ALLOWED.contains(&value.as_str())) {
+    let operations: HashSet<String> = value
+        .split(',')
+        .map(str::trim)
+        .filter(|value| !value.is_empty())
+        .map(str::to_owned)
+        .collect();
+    if operations.is_empty()
+        || operations
+            .iter()
+            .any(|value| !ALLOWED.contains(&value.as_str()))
+    {
         bail!("operations must be selected from: {}", ALLOWED.join(", "));
     }
     Ok(operations)
 }
 
-fn validate_workload(inputs: &[InputSpec], operations: &HashSet<String>, repeat: usize) -> Result<()> {
+fn validate_workload(
+    inputs: &[InputSpec],
+    operations: &HashSet<String>,
+    repeat: usize,
+) -> Result<()> {
     if repeat == 0 || repeat > 100 {
         bail!("repeat must be between 1 and 100");
     }
     let file_workload = operations.iter().any(|value| {
-        matches!(value.as_str(), "sign-embedded" | "sign-detached" | "verify-embedded" | "verify-detached")
+        matches!(
+            value.as_str(),
+            "sign-embedded" | "sign-detached" | "verify-embedded" | "verify-detached"
+        )
     });
     if file_workload && inputs.is_empty() {
         bail!("configure at least one input in benchmark/_sources.ts");
@@ -698,11 +848,18 @@ fn input_record(input: &InputSpec) -> InputRecord {
     InputRecord {
         name: input.name.clone(),
         source_path: input.path.to_string_lossy().into_owned(),
-        file_name: input.path.file_name().and_then(|value| value.to_str())
-            .unwrap_or("unknown").to_owned(),
+        file_name: input
+            .path
+            .file_name()
+            .and_then(|value| value.to_str())
+            .unwrap_or("unknown")
+            .to_owned(),
         size_bytes: input.size_bytes,
         configured_format: input.configured_format.clone(),
-        detected_extension: input.path.extension().and_then(|value| value.to_str())
+        detected_extension: input
+            .path
+            .extension()
+            .and_then(|value| value.to_str())
             .map(str::to_ascii_lowercase),
         mime_type_used: input.mime_type.clone(),
     }
@@ -711,22 +868,32 @@ fn input_record(input: &InputSpec) -> InputRecord {
 fn capture_hardware_profile(plugin_profile: Value) -> Value {
     let system = System::new_all().ok();
     let cpu = system.as_ref().and_then(|value| value.cpus().first());
-    let gpus = Gpus::new_with_refreshed_list().map(|devices| {
-        devices.iter().map(|gpu| json!({
-            "vendor":gpu.vendor(),
-            "model":gpu.model(),
-            "totalVramBytes":gpu.total_memory(),
-            "usedVramBytes":gpu.used_memory(),
-            "usagePercent":gpu.usage(),
-            "pci":format!("{:?}",gpu.pci())
-        })).collect::<Vec<Value>>()
-    }).unwrap_or_default();
+    let gpus = Gpus::new_with_refreshed_list()
+        .map(|devices| {
+            devices
+                .iter()
+                .map(|gpu| {
+                    json!({
+                        "vendor":gpu.vendor(),
+                        "model":gpu.model(),
+                        "totalVramBytes":gpu.total_memory(),
+                        "usedVramBytes":gpu.used_memory(),
+                        "usagePercent":gpu.usage(),
+                        "pci":format!("{:?}",gpu.pci())
+                    })
+                })
+                .collect::<Vec<Value>>()
+        })
+        .unwrap_or_default();
     let gpu_probe = if gpus.is_empty() {
         "No GPU details returned by sysinfo; this is not proof that no GPU exists."
     } else {
         "Detected by sysinfo 0.40.4 GPU inventory."
     };
-    let rustc = Command::new("rustc").arg("--version").output().ok()
+    let rustc = Command::new("rustc")
+        .arg("--version")
+        .output()
+        .ok()
         .filter(|value| value.status.success())
         .map(|value| String::from_utf8_lossy(&value.stdout).trim().to_owned());
     json!({
@@ -765,7 +932,10 @@ mod tests {
 
     #[test]
     fn chunk_sizes_are_unique_and_bounded() {
-        assert_eq!(parse_chunks("65536,1048576,65536").unwrap(), vec![65536, 1048576]);
+        assert_eq!(
+            parse_chunks("65536,1048576,65536").unwrap(),
+            vec![65536, 1048576]
+        );
         assert!(parse_chunks("1024").is_err());
         assert!(parse_chunks("67108865").is_err());
     }
@@ -790,7 +960,10 @@ mod tests {
     fn extension_mapping_accepts_mime_and_extension() {
         assert_eq!(mime_from_format("mp4").as_deref(), Some("video/mp4"));
         assert_eq!(mime_from_format(".MOV").as_deref(), Some("video/quicktime"));
-        assert_eq!(mime_from_format("application/pdf").as_deref(), Some("application/pdf"));
+        assert_eq!(
+            mime_from_format("application/pdf").as_deref(),
+            Some("application/pdf")
+        );
         assert_eq!(mime_from_format("unknown"), None);
     }
 
