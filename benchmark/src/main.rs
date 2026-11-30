@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 use sysinfo::{get_current_pid, Gpus, ProcessesToUpdate, System};
 use tauri::ipc::{CallbackFn, InvokeBody};
 use tauri::test::{get_ipc_response, MockRuntime, INVOKE_KEY};
-use tauri::{Listener, Manager, WebviewWindowBuilder};
+use tauri::{Listener, WebviewWindowBuilder};
 
 const PLUGIN_NAME: &str = "majik-signature-client";
 const PROGRESS_CHANNEL: &str = "majik-signature-client:stream-progress";
