@@ -6,10 +6,28 @@
  *
  * Paths are read only. Benchmark outputs are written under benchmark/results.
  */
+
+
 export const BENCHMARK_FILES = [
-  // {
-  //   source: "D:/Benchmark Files/video-10gb.mp4",
-  //   name: "10 gb video",
-  //   format: "video/mp4",
-  // },
+  {
+    name: "5GB File",
+    source: "D:/[DUMP]/COMP_MajikSignature_Trailer.mov",
+  },
+  {
+    name: "2GB File",
+    source:
+      "C:/PROJECT FILES/Majikah/Marketing and Promo/Majik Signature/Hero Trailer/Majikah_MajikSignature_HeroTrailer_v2_4k.mov",
+  },
+  {
+    name: "150 MB",
+    source:
+      "C:/PROJECT FILES/Majikah/Marketing and Promo/Majik Signature/Reels/1_TrailerCuts/COMP_MajikSignature_Reel_1_UniversalFileSigning.mov",
+  },
 ] as const;
+
+
+interface SourceFile {
+  source: string;
+  name: string;
+  format?: string;
+}
