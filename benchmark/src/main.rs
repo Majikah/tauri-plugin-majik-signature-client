@@ -560,7 +560,15 @@ fn measure(
     auxiliary_bytes: Option<u64>,
     output_path: Option<PathBuf>,
     repetition: usize,
-) -> BenchmarkResult {
+ ) -> BenchmarkResult {
+    let input_label = input_name.as_deref().unwrap_or("system");
+    let chunk_label = chunk_size
+        .map(|value| format!("{value} B"))
+        .unwrap_or_else(|| "n/a".to_owned());
+    eprintln!(
+        "[benchmark] START operation={operation} input={input_label} chunk={chunk_label} repeat={repetition}"
+    );
+
     let sampler = ResourceSampler::start();
     let start = Instant::now();
     let response = invoke(webview, command, body);
@@ -570,6 +578,18 @@ fn measure(
         .as_ref()
         .and_then(|path| fs::metadata(path).ok().map(|metadata| metadata.len()));
     let success = response.is_ok() && output_path.as_ref().is_none_or(|_| output_bytes.is_some());
+    let throughput = input_bytes.and_then(|bytes| {
+        let seconds = elapsed.as_secs_f64();
+        (seconds > 0.0).then_some(bytes as f64 / 1_048_576.0 / seconds)
+    });
+    eprintln!(
+        "[benchmark] DONE  operation={operation} input={input_label} chunk={chunk_label} repeat={repetition} status={} elapsed={:.2}s throughput={}",
+        if success { "ok" } else { "failed" },
+        elapsed.as_secs_f64(),
+        throughput
+            .map(|value| format!("{value:.2} MiB/s"))
+            .unwrap_or_else(|| "n/a".to_owned())
+    );
     let error = match response {
         Ok(_) if !success => {
             Some("Command returned but expected output file was not found.".to_owned())
@@ -577,10 +597,6 @@ fn measure(
         Ok(_) => None,
         Err(error) => Some(format!("{error:#}")),
     };
-    let throughput = input_bytes.and_then(|bytes| {
-        let seconds = elapsed.as_secs_f64();
-        (seconds > 0.0).then_some(bytes as f64 / 1_048_576.0 / seconds)
-    });
     BenchmarkResult {
         input_name,
         operation: operation.to_owned(),
