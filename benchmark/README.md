@@ -89,7 +89,9 @@ The JSON contains a system profile with CPU model/vendor, physical cores, logica
 
 ## Measurement boundaries
 
-The suite uses Tauri MockRuntime and the real registered plugin command handlers. It measures the plugin and native command path without requiring a visible desktop window. It does not measure a production WebView renderer, browser scheduling, operating-system IPC transport, window rendering or user input latency.
+The suite uses Tauri MockRuntime and the real registered plugin command handlers. It measures the plugin and native command path without requiring a visible desktop window.
+
+Because plugin IPC commands are ACL-protected in Tauri v2, the MockRuntime harness installs a temporary runtime capability for its synthetic `benchmark` window. It grants only the eight plugin commands invoked by this harness; it does not disable ACL checks or change the permissions used by a consuming application. It does not measure a production WebView renderer, browser scheduling, operating-system IPC transport, window rendering or user input latency.
 
 The benchmark signing account uses a public test mnemonic and a temporary in-memory SQLite connection. It is created before measured operations. No production database, account or secret key is read or changed. The benchmark does not write to source files.
 
