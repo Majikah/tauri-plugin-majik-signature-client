@@ -12,7 +12,7 @@ fn benchmark_icon_ico() -> Vec<u8> {
     const WIDTH: usize = 16;
     const HEIGHT: usize = 16;
     const XOR_BYTES: usize = WIDTH * HEIGHT * 4;
-    const MASK_ROW_BYTES: usize = ((WIDTH + 31) / 32) * 4;
+    const MASK_ROW_BYTES: usize = WIDTH.div_ceil(32) * 4;
     const MASK_BYTES: usize = MASK_ROW_BYTES * HEIGHT;
     const BITMAP_HEADER_BYTES: usize = 40;
     const IMAGE_BYTES: usize = BITMAP_HEADER_BYTES + XOR_BYTES + MASK_BYTES;
@@ -73,9 +73,8 @@ fn main() {
 
         // Keep Tauri's default application manifest while pointing its
         // Windows resource generator at our temporary benchmark-only icon.
-        attributes = attributes.windows_attributes(
-            tauri_build::WindowsAttributes::new().window_icon_path(icon_path),
-        );
+        attributes = attributes
+            .windows_attributes(tauri_build::WindowsAttributes::new().window_icon_path(icon_path));
     }
 
     tauri_build::try_build(attributes).expect("failed to run tauri-build");
