@@ -72,7 +72,7 @@ cargo run --release --manifest-path benchmark/Cargo.toml -- \
   --repeat 2
 ```
 
-The Python runner is the recommended entry point because it parses the mapped file list, validates the local files and automatically generates the Markdown report after a successful run.
+The Python runner is the recommended entry point because it parses the mapped file list, validates the local files and automatically generates the Markdown report after a successful run. The executable prints a `[benchmark] START` line before each command and a `[benchmark] DONE` line with elapsed time, status and throughput afterward, so long-running file operations remain visible in the terminal.
 
 ## What is measured
 
