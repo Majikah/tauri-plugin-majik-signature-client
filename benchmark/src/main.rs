@@ -560,7 +560,7 @@ fn measure(
     auxiliary_bytes: Option<u64>,
     output_path: Option<PathBuf>,
     repetition: usize,
- ) -> BenchmarkResult {
+) -> BenchmarkResult {
     let input_label = input_name.as_deref().unwrap_or("system");
     let chunk_label = chunk_size
         .map(|value| format!("{value} B"))
