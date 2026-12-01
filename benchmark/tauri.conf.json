@@ -1,0 +1,17 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Majik Signature Plugin Benchmark",
+  "version": "0.1.0",
+  "identifier": "solutions.majikah.signature-plugin-benchmark",
+  "app": {
+    "windows": [],
+    "security": {
+      "capabilities": [
+        "benchmark"
+      ]
+    }
+  },
+  "bundle": {
+    "active": false
+  }
+}

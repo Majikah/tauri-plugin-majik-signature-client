@@ -1,0 +1,18 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "benchmark",
+  "description": "Minimal permissions for the isolated plugin benchmark MockRuntime window.",
+  "windows": [
+    "benchmark"
+  ],
+  "permissions": [
+    "majik-signature-client:allow-open-session",
+    "majik-signature-client:allow-create-account",
+    "majik-signature-client:allow-get-system-profile",
+    "majik-signature-client:allow-get-recommended-streaming-config",
+    "majik-signature-client:allow-sign-file-embedded-stream",
+    "majik-signature-client:allow-sign-file-detached-stream",
+    "majik-signature-client:allow-verify-file-embedded-stream",
+    "majik-signature-client:allow-verify-file-detached-stream"
+  ]
+}
