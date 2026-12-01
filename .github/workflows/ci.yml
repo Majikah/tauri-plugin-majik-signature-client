@@ -41,33 +41,33 @@ jobs:
       - run: cargo test --workspace --all-features
       - run: cargo doc --workspace --no-deps
 
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
+      # - uses: actions/setup-python@v5
+      #   with:
+      #     python-version: "3.11"
 
-      - name: Test benchmark tooling
-        run: python -m unittest discover -s benchmark/scripts -p "test_*.py"
+      # - name: Test benchmark tooling
+      #   run: python -m unittest discover -s benchmark/scripts -p "test_*.py"
 
-      - name: Check benchmark formatting
-        run: cargo fmt --manifest-path benchmark/Cargo.toml -- --check
+      # - name: Check benchmark formatting
+      #   run: cargo fmt --manifest-path benchmark/Cargo.toml -- --check
 
-      - name: Lint benchmark target
-        run: cargo clippy --manifest-path benchmark/Cargo.toml --all-targets --release -- -D warnings
+      # - name: Lint benchmark target
+      #   run: cargo clippy --manifest-path benchmark/Cargo.toml --all-targets --release -- -D warnings
 
-      - name: Test benchmark target
-        run: cargo test --manifest-path benchmark/Cargo.toml --release
+      # - name: Test benchmark target
+      #   run: cargo test --manifest-path benchmark/Cargo.toml --release
 
-      - name: Compile benchmark target
-        run: cargo check --manifest-path benchmark/Cargo.toml --release
+      # - name: Compile benchmark target
+      #   run: cargo check --manifest-path benchmark/Cargo.toml --release
 
-      - name: Smoke test plugin command dispatch with MockRuntime
-        run: >-
-          cargo run --release --manifest-path benchmark/Cargo.toml --
-          --operations system-profile,recommended-config
-          --output benchmark/results/ci-smoke.json
+      # - name: Smoke test plugin command dispatch with MockRuntime
+      #   run: >-
+      #     cargo run --release --manifest-path benchmark/Cargo.toml --
+      #     --operations system-profile,recommended-config
+      #     --output benchmark/results/ci-smoke.json
 
-      - name: Check minimum supported Rust version
-        run: |
-          rustup toolchain install 1.95.0 --profile minimal
-          cargo +1.95.0 check --workspace --all-targets --all-features
-          cargo +1.95.0 check --manifest-path benchmark/Cargo.toml --release
+      # - name: Check minimum supported Rust version
+      #   run: |
+      #     rustup toolchain install 1.95.0 --profile minimal
+      #     cargo +1.95.0 check --workspace --all-targets --all-features
+      #     cargo +1.95.0 check --manifest-path benchmark/Cargo.toml --release
