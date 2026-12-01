@@ -899,14 +899,14 @@ fn capture_hardware_profile(plugin_profile: Value) -> Value {
         .map(|value| String::from_utf8_lossy(&value.stdout).trim().to_owned());
     json!({
         "capturedAtUtc":Utc::now().to_rfc3339(),
-        "operatingSystem":System::name(),
-        "osVersion":System::os_version(),
-        "kernelVersion":System::kernel_version(),
+        "operatingSystem":System::name().ok(),
+        "osVersion":System::os_version().ok(),
+        "kernelVersion":System::kernel_version().ok(),
         "architecture":std::env::consts::ARCH,
         "cpuModel":cpu.map(|value|value.brand()),
         "cpuVendor":cpu.map(|value|value.vendor_id()),
         "logicalThreads":system.as_ref().map(|value|value.cpus().len()),
-        "physicalCores":System::physical_core_count(),
+        "physicalCores":System::physical_core_count().ok(),
         "cpuFrequencyMhz":cpu.map(|value|value.frequency()),
         "totalMemoryBytes":system.as_ref().map(|value|value.total_memory()),
         "availableMemoryBytes":system.as_ref().map(|value|value.available_memory()),
