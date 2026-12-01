@@ -14,9 +14,9 @@ use std::sync::{Arc, Mutex};
 use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 use sysinfo::{get_current_pid, Gpus, ProcessesToUpdate, System};
-use tauri::ipc::{CallbackFn, InvokeBody};
+use tauri::ipc::{CallbackFn, CapabilityBuilder, InvokeBody};
 use tauri::test::{get_ipc_response, MockRuntime, INVOKE_KEY};
-use tauri::{Listener, WebviewWindowBuilder};
+use tauri::{Listener, Manager, WebviewWindowBuilder};
 
 const PLUGIN_NAME: &str = "majik-signature-client";
 const PROGRESS_CHANNEL: &str = "majik-signature-client:stream-progress";
@@ -288,6 +288,24 @@ fn main() -> Result<()> {
         .plugin(tauri_plugin_majik_signature_client::init(shared_connection))
         .build(tauri::test::mock_context(tauri::test::noop_assets()))
         .context("building Tauri MockRuntime app")?;
+
+    // MockRuntime does not load the host application's capability files.
+    // Grant only the commands exercised by this benchmark, and only to its
+    // synthetic "benchmark" window. This keeps the real plugin ACL enforced.
+    app.handle()
+        .add_capability(
+            CapabilityBuilder::new("majik-signature-plugin-benchmark")
+                .window("benchmark")
+                .permission("majik-signature-client:allow-open-session")
+                .permission("majik-signature-client:allow-create-account")
+                .permission("majik-signature-client:allow-get-system-profile")
+                .permission("majik-signature-client:allow-get-recommended-streaming-config")
+                .permission("majik-signature-client:allow-sign-file-embedded-stream")
+                .permission("majik-signature-client:allow-sign-file-detached-stream")
+                .permission("majik-signature-client:allow-verify-file-embedded-stream")
+                .permission("majik-signature-client:allow-verify-file-detached-stream"),
+        )
+        .context("registering benchmark-only plugin ACL capability")?;
 
     let progress = ProgressCapture::default();
     let capture = progress.clone();
