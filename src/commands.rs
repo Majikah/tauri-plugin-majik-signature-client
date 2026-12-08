@@ -362,10 +362,12 @@ pub async fn list_account_keys(
 ) -> Res<Vec<majik_signature_client::majik_key_client::KeyInfo>> {
     state
         .run(move |c: &mut SignatureClient| {
-            Ok(majik_signature_client::majik_key_client::ipc::list_account_keys(
-                c.keys_mut(),
-                &id,
-            )?)
+            Ok(
+                majik_signature_client::majik_key_client::ipc::list_account_keys(
+                    c.keys_mut(),
+                    &id,
+                )?,
+            )
         })
         .await
 }
@@ -379,11 +381,13 @@ pub async fn has_account_key(
 ) -> Res<bool> {
     state
         .run(move |c: &mut SignatureClient| {
-            Ok(majik_signature_client::majik_key_client::ipc::has_account_key(
-                c.keys_mut(),
-                &id,
-                key_id,
-            )?)
+            Ok(
+                majik_signature_client::majik_key_client::ipc::has_account_key(
+                    c.keys_mut(),
+                    &id,
+                    key_id,
+                )?,
+            )
         })
         .await
 }
@@ -397,11 +401,13 @@ pub async fn has_account_keys(
 ) -> Res<bool> {
     state
         .run(move |c: &mut SignatureClient| {
-            Ok(majik_signature_client::majik_key_client::ipc::has_account_keys(
-                c.keys_mut(),
-                &id,
-                &key_ids,
-            )?)
+            Ok(
+                majik_signature_client::majik_key_client::ipc::has_account_keys(
+                    c.keys_mut(),
+                    &id,
+                    &key_ids,
+                )?,
+            )
         })
         .await
 }
@@ -414,10 +420,12 @@ pub async fn add_account_keys(
 ) -> Res<Vec<majik_signature_client::majik_key_client::KeyId>> {
     state
         .run(move |c: &mut SignatureClient| {
-            Ok(majik_signature_client::majik_key_client::ipc::add_account_keys(
-                c.keys_mut(),
-                &args,
-            )?)
+            Ok(
+                majik_signature_client::majik_key_client::ipc::add_account_keys(
+                    c.keys_mut(),
+                    &args,
+                )?,
+            )
         })
         .await
 }
@@ -427,10 +435,12 @@ pub async fn add_account_keys(
 pub async fn export_account_mjkkey(state: Handle<'_>, id: String) -> Res<Vec<u8>> {
     state
         .run(move |c: &mut SignatureClient| {
-            Ok(majik_signature_client::majik_key_client::ipc::export_account_mjkkey(
-                c.keys_mut(),
-                &id,
-            )?)
+            Ok(
+                majik_signature_client::majik_key_client::ipc::export_account_mjkkey(
+                    c.keys_mut(),
+                    &id,
+                )?,
+            )
         })
         .await
 }
@@ -443,10 +453,12 @@ pub async fn import_account_mjkkey(
 ) -> Res<majik_signature_client::majik_key_client::ImportedAccount> {
     state
         .run(move |c: &mut SignatureClient| {
-            Ok(majik_signature_client::majik_key_client::ipc::import_account_mjkkey(
-                c.keys_mut(),
-                args,
-            )?)
+            Ok(
+                majik_signature_client::majik_key_client::ipc::import_account_mjkkey(
+                    c.keys_mut(),
+                    args,
+                )?,
+            )
         })
         .await
 }
