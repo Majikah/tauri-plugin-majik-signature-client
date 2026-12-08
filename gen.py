@@ -52,6 +52,19 @@ cmd("replace_passphrase", f"args: {KEY}::ipc::ReplacePassphraseArgs", "String",
 cmd("ensure_identity_unlocked", "id: String", "()", f"Ok({KEY}::ipc::ensure_identity_unlocked(c.keys_mut(), &id)?)")
 cmd("has_signing_capability", "id: Option<String>", "bool",
     f"Ok({KEY}::ipc::has_signing_capability(c.keys(), id.as_deref()))")
+cmd("supported_key_ids", "", f"Vec<{KEY}::KeyId>", f"Ok({KEY}::ipc::supported_key_ids())")
+cmd("list_account_keys", "id: String", f"Vec<{KEY}::KeyInfo>",
+    f"Ok({KEY}::ipc::list_account_keys(c.keys_mut(), &id)?)")
+cmd("has_account_key", f"id: String, key_id: {KEY}::KeyId", "bool",
+    f"Ok({KEY}::ipc::has_account_key(c.keys_mut(), &id, key_id)?)")
+cmd("has_account_keys", f"id: String, key_ids: Vec<{KEY}::KeyId>", "bool",
+    f"Ok({KEY}::ipc::has_account_keys(c.keys_mut(), &id, &key_ids)?)")
+cmd("add_account_keys", f"args: {KEY}::ipc::AddAccountKeysArgs", f"Vec<{KEY}::KeyId>",
+    f"Ok({KEY}::ipc::add_account_keys(c.keys_mut(), &args)?)")
+cmd("export_account_mjkkey", "id: String", "Vec<u8>",
+    f"Ok({KEY}::ipc::export_account_mjkkey(c.keys_mut(), &id)?)")
+cmd("import_account_mjkkey", f"args: {KEY}::ipc::ImportAccountMJKKEYArgs", f"{KEY}::ImportedAccount",
+    f"Ok({KEY}::ipc::import_account_mjkkey(c.keys_mut(), args)?)")
 cmd("reset_data", "", "()", "ops::reset_data(c)")
 cmd("state_get", "key: String", "Option<String>", f"Ok({KEY}::ipc::state_get(c.keys_mut(), &key)?)")
 cmd("state_set", "key: String, value: String", "()", f"Ok({KEY}::ipc::state_set(c.keys_mut(), &key, &value)?)")
