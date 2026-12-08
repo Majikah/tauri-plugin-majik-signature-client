@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 153,
+  "commandCount": 160,
   "commands": [
     {
       "name": "open_session",
@@ -135,6 +135,41 @@
       "name": "has_signing_capability",
       "parameters": "id: Option<String>",
       "result": "bool"
+    },
+    {
+      "name": "supported_key_ids",
+      "parameters": "",
+      "result": "Vec<majik_signature_client::majik_key_client::KeyId>"
+    },
+    {
+      "name": "list_account_keys",
+      "parameters": "id: String",
+      "result": "Vec<majik_signature_client::majik_key_client::KeyInfo>"
+    },
+    {
+      "name": "has_account_key",
+      "parameters": "id: String, key_id: majik_signature_client::majik_key_client::KeyId",
+      "result": "bool"
+    },
+    {
+      "name": "has_account_keys",
+      "parameters": "id: String, key_ids: Vec<majik_signature_client::majik_key_client::KeyId>",
+      "result": "bool"
+    },
+    {
+      "name": "add_account_keys",
+      "parameters": "args: majik_signature_client::majik_key_client::ipc::AddAccountKeysArgs",
+      "result": "Vec<majik_signature_client::majik_key_client::KeyId>"
+    },
+    {
+      "name": "export_account_mjkkey",
+      "parameters": "id: String",
+      "result": "Vec<u8>"
+    },
+    {
+      "name": "import_account_mjkkey",
+      "parameters": "args: majik_signature_client::majik_key_client::ipc::ImportAccountMJKKEYArgs",
+      "result": "majik_signature_client::majik_key_client::ImportedAccount"
     },
     {
       "name": "reset_data",

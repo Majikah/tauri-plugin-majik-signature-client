@@ -5,7 +5,7 @@
 - **Crate version:** `1.6.0`
 - **Rust client:** `majik-signature-client = 1.6.0`
 - **Tauri:** `2.12.7`
-- **Commands:** 153 (including key-client commands, compatibility aliases, and native streaming operations)
+- **Commands:** 160 (including crypto-agile key management, compatibility aliases, and native streaming operations)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
 - **License:** Apache-2.0
@@ -189,17 +189,17 @@ Separate output mode requires outputDir instead of mapOutputPath and writes uniq
 
 The plugin revalidates streaming inputs in Rust independently of TypeScript facade checks. This includes path/metadata bounds, 1–128 character restricted ASCII operation IDs, a maximum of four active or queued streaming operations, and envelope/MJKSMAP size limits.
 
-**Release-order note:** crates.io currently serves the Rust client at 1.5.1. This repository pins the merged 1.6.0 Git source for CI through a development patch. Publish majik-signature-client 1.6.0 first. Cargo strips the patch table from a packaged plugin manifest, so the released plugin will resolve the crates.io 1.6.0 dependency. Do not publish this plugin until that upstream version is available.
+**Release-order note:** publish the upstream crates in dependency order before publishing this plugin: `majik-key 1.3.0`, `majik-key-client 1.3.0`, then a compatible `majik-signature-client 1.6.x` release. This repository pins the development Git revisions through Cargo's patch table so CI uses the exact crypto-agile sources. Cargo strips the patch table from a packaged plugin manifest, so the published plugin resolves the registry versions. Do not publish this plugin until all three upstream crates are available.
 
 ## Command surface
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 151 commands cover:
+The 160 commands cover:
 
 | Area | Operations |
 |---|---|
-| Session and accounts | Open session, snapshot, hydrate, mnemonic generation, account creation/import/export, account selection, lock/unlock, passphrase changes, capability checks, keystore migration and restore |
+| Session and accounts | Open session, snapshot, hydrate, mnemonic generation, account creation/import/export, account selection, lock/unlock, passphrase changes, capability checks, keystore migration and restore |\n| Crypto-agile key registry | Supported key IDs, account key inventory, presence checks, add optional algorithms, encrypted MJKKEY import/export |
 | State and preferences | Client state get/set/remove/list; get/set/reset user preferences |
 | Signing sessions | Begin, end, force-end and inspect signing sessions |
 | Contacts and groups | Contact lookup/CRUD/import/export, Majikah status, block/unblock, group CRUD and membership/favorites operations |

@@ -25,6 +25,9 @@ Include the affected plugin version, host OS, Tauri version, relevant command/ev
 - The webview-to-Rust command interface is an untrusted input boundary. TypeScript checks provide fast feedback only; the Rust plugin repeats validation before processing native paths.
 - Native paths are interpreted with the host process's filesystem privileges. The plugin does not implement a filesystem sandbox or grant/revoke filesystem capabilities. Host applications must configure Tauri capabilities and OS permissions to restrict what a webview can access.
 - Signing keys and decrypted stamp material remain inside the Rust client process. The plugin serializes command inputs/results and forwards events; it does not expose private key bytes.
+- Registry inventory commands return registered algorithm metadata and public keys only. The plugin does not expose borrowed keypair handles or plaintext private-key bytes through Tauri IPC.
+- MJKKEY import/export transfers the complete account as an encrypted container. Export locks and persists the account before returning; imports remain locked until the user unlocks them.
+- Adding registry keys requires both the account mnemonic (derivation provenance) and passphrase (vault authority). The plugin forwards these secrets only to the native Rust IPC operation and does not log them.
 - Stream cancellation is cooperative and checked between bounded work steps. It cannot guarantee immediate interruption of OS file I/O or recover from the operating system terminating the process under severe memory pressure.
 - Streaming MJKSMAP verification requires a trusted account/contact/address key. It intentionally does not enable self-reported-key verification.
 - The plugin does not provide confidentiality. Signing and verification do not encrypt file content.

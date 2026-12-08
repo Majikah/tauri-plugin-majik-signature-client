@@ -41,4 +41,5 @@ tauri-plugin = { version = "2.8.0", features = ["build"] }
 # Development/CI override while the 1.6.0 client is not yet on crates.io.
 # Cargo excludes this patch table from the packaged plugin manifest.
 [patch.crates-io]
-majik-signature-client = { git = "https://github.com/Majikah/majik-signature-client-rs", rev = "26371f08f9fea236386652d4ca6018d86fa5e6f2" }
+majik-signature-client = { git = "https://github.com/Majikah/majik-signature-client-rs", rev = "5dd5132e781911498e9c34698a1ba36d2bfc613b" }
+majik-file = { git = "https://github.com/Majikah/majik-file-rust", rev = "d81aa2c5f934e8d5d6dc452f77e1b3e0b7e2a720" }
