@@ -804,7 +804,7 @@
     {
       "name": "verify_file_detached_stream",
       "parameters": "args: StreamingDetachedVerifyArgs",
-      "result": "VerifyResult",
+      "result": "serde_json::Value",
       "module": "stream_commands"
     },
     {
