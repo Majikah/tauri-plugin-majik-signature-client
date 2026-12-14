@@ -647,7 +647,7 @@ pub async fn sign_file_embedded_stream<R: Runtime>(
                 streaming,
                 move |client, stream| {
                     client
-                        .sign_file_embedded_stream(
+                        .sign_file_embedded_stream_v1(
                             &input_path,
                             &output_path,
                             &options,
@@ -695,7 +695,7 @@ pub async fn sign_file_detached_stream<R: Runtime>(
                 streaming,
                 move |client, stream| {
                     client
-                        .sign_file_detached_stream(
+                        .sign_file_detached_stream_v1(
                             &input_path,
                             &output_path,
                             &options,
@@ -745,7 +745,7 @@ pub async fn sign_file_embedded_stream_with_prior<R: Runtime>(
                 streaming,
                 move |client, stream| {
                     client
-                        .sign_file_embedded_stream_with_prior(
+                        .sign_file_embedded_stream_with_prior_v1(
                             &input_path,
                             &output_path,
                             &prior_file_path,
@@ -796,7 +796,7 @@ pub async fn sign_file_detached_stream_with_prior<R: Runtime>(
                 streaming,
                 move |client, stream| {
                     client
-                        .sign_file_detached_stream_with_prior(
+                        .sign_file_detached_stream_with_prior_v1(
                             &input_path,
                             &output_path,
                             &prior_file_path,
@@ -1288,7 +1288,7 @@ pub async fn sign_batch_detached_paths_stream<R: Runtime>(
                 progress_id,
                 cancellation,
                 streaming,
-                move |client, stream_options| match client.sign_batch_detached_paths_stream(
+                move |client, stream_options| match client.sign_batch_detached_paths_stream_v1(
                     &inputs,
                     &batch_options,
                     &context,
