@@ -17,7 +17,7 @@ SECRET = "Zeroizing<String>"
 cmd("open_session", "", f"ops::SigOpenedSession", "ops::open_session(c)")
 cmd("get_snapshot", "", f"{KEY}::ipc::Snapshot", "ops::snapshot(c)")
 # Compatibility alias used by MajikSignatureClientTauri.snapshotSignatureClient().
-cmd("snapshot", "", f"{KEY}::ipc::Snapshot", "Ok(ops::snapshot(c))")
+cmd("snapshot", "", f"{KEY}::ipc::Snapshot", "ops::snapshot(c)")
 cmd("hydrate", "", f"{SIG}::HydrateReport", "ops::hydrate(c)")
 cmd("generate_mnemonic", f"strength: u32, language: Option<{KEY}::MnemonicLanguage>", "String",
     f"Ok({KEY}::ipc::generate_mnemonic(c.keys(), strength, language)?)")
