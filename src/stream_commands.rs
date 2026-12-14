@@ -35,7 +35,7 @@ type Res<T> = Result<T, SignatureClientError>;
 
 /// All limits are revalidated in Rust even when the TypeScript facade checks first.
 const MIN_CHUNK_SIZE: usize = 64 * 1024;
-/// Matches the Rust client 1.6.0 streaming implementation.
+/// Maximum chunk size supported by the current Rust client streaming API.
 const MAX_CHUNK_SIZE: usize = 64 * 1024 * 1024;
 const MAX_ENVELOPE_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_MAP_BYTES: u64 = 64 * 1024 * 1024;
