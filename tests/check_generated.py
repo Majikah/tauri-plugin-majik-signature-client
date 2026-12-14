@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import shutil
@@ -118,6 +119,14 @@ def main() -> None:
             if not actual.exists() or not regenerated.exists():
                 fail(f"missing generated file: {relative}")
             if actual.read_bytes() != regenerated.read_bytes():
+                if relative in rust_files:
+                    diff = difflib.unified_diff(
+                        actual.read_text(encoding="utf-8").splitlines(keepends=True),
+                        regenerated.read_text(encoding="utf-8").splitlines(keepends=True),
+                        fromfile=f"checked-in/{relative}",
+                        tofile=f"generated/{relative}",
+                    )
+                    print("".join(list(diff)[:240]), file=sys.stderr)
                 fail(f"generated file is stale: {relative}; run python3 gen.py")
 
     commands_source = (ROOT / "src/commands.rs").read_text(encoding="utf-8")
