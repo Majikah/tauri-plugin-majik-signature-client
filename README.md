@@ -189,6 +189,12 @@ Separate output mode requires outputDir instead of mapOutputPath and writes uniq
 
 The plugin revalidates streaming inputs in Rust independently of TypeScript facade checks. This includes path/metadata bounds, 1–128 character restricted ASCII operation IDs, a maximum of four active or queued streaming operations, and envelope/MJKSMAP size limits.
 
+## SignRoom V4 file metadata
+
+The `encrypt_signroom_file` command encrypts a shared MJKB V4 container for the session owner and pinned recipients. Its result includes `recordId` and a full schema-v1 `fileJson` record, alongside the encrypted file, plaintext content hash, original filename, MIME type, and encrypted size. The JSON schema version is independent of the MJKB wire version.
+
+The `fileJson` object follows the Rust client's TypeScript-compatible `MajikFileJSON` record shape. It is application metadata for persistence and hydration; the authenticated metadata inside the MJKB V4 container remains authoritative for decryption and integrity. The companion TypeScript facade should model `recordId` and `fileJson` on its `EncryptSignRoomFileResult` type.
+
 ## Command surface
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
