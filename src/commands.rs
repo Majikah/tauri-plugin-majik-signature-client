@@ -753,7 +753,7 @@ pub async fn list_groups(
     state: Handle<'_>,
     include_system: Option<bool>,
     sorted_by_name: Option<bool>,
-) -> Res<Vec<majik_signature_client::majik_key_client::SerializedMajikContactV2Group>> {
+) -> Res<Vec<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup>> {
     state
         .run(move |c: &mut SignatureClient| {
             ops::list_groups(
@@ -770,7 +770,7 @@ pub async fn list_groups(
 pub async fn get_group(
     state: Handle<'_>,
     id: String,
-) -> Res<Option<majik_signature_client::majik_key_client::SerializedMajikContactV2Group>> {
+) -> Res<Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup>> {
     state
         .run(move |c: &mut SignatureClient| ops::get_group(c, &id))
         .await
@@ -792,7 +792,7 @@ pub async fn get_contacts_in_group(
 pub async fn create_group(
     state: Handle<'_>,
     args: CreateGroupArgs,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| ops::create_group(c, args))
         .await
@@ -811,7 +811,7 @@ pub async fn remove_group(state: Handle<'_>, id: String) -> Res<ApiResponseDto> 
 pub async fn update_group_meta(
     state: Handle<'_>,
     args: UpdateGroupMetaArgs,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| ops::update_group_meta(c, args))
         .await
@@ -823,7 +823,7 @@ pub async fn add_contact_to_group(
     state: Handle<'_>,
     group_id: String,
     contact_id: String,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| ops::add_contact_to_group(c, &group_id, &contact_id))
         .await
@@ -835,7 +835,7 @@ pub async fn add_contacts_to_group(
     state: Handle<'_>,
     group_id: String,
     contact_ids: Vec<String>,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| ops::add_contacts_to_group(c, &group_id, contact_ids))
         .await
@@ -847,7 +847,7 @@ pub async fn remove_contact_from_group(
     state: Handle<'_>,
     group_id: String,
     contact_id: String,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| {
             ops::remove_contact_from_group(c, &group_id, &contact_id)
@@ -862,7 +862,7 @@ pub async fn move_contact_between_groups(
     contact_id: String,
     from_group_id: String,
     to_group_id: String,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| {
             ops::move_contact_between_groups(c, &contact_id, &from_group_id, &to_group_id)
@@ -875,7 +875,7 @@ pub async fn move_contact_between_groups(
 pub async fn add_contact_to_favorites(
     state: Handle<'_>,
     contact_id: String,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| ops::add_contact_to_favorites(c, &contact_id))
         .await
@@ -886,7 +886,7 @@ pub async fn add_contact_to_favorites(
 pub async fn remove_contact_from_favorites(
     state: Handle<'_>,
     contact_id: String,
-) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2Group> {
+) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup> {
     state
         .run(move |c: &mut SignatureClient| ops::remove_contact_from_favorites(c, &contact_id))
         .await
