@@ -2,15 +2,15 @@
 
 [![Developed by Zelijah](https://img.shields.io/badge/Developed%20by-Zelijah-red?logo=github&logoColor=white&style=for-the-badge)](https://thezelijah.world) ![GitHub Sponsors](https://img.shields.io/github/sponsors/jedlsf?style=for-the-badge&label=Sponsors&link=https%3A%2F%2Fgithub.com%2Fsponsors%2Fjedlsf)
 
-[![Crates.io](https://img.shields.io/crates/v/tauri-plugin-majik-signature-client?logo=rust)](https://crates.io/crates/tauri-plugin-majik-signature-client) ![crates downloads](https://img.shields.io/crates/d/tauri-plugin-majik-signature-client?logo=rust&color=D34516&label=Downloads) [![Socket Badge](https://badge.socket.dev/cargo/package/tauri-plugin-majik-signature-client)](https://badge.socket.dev/cargo/package/tauri-plugin-majik-signature-client) [![Documentation](https://docs.rs/tauri-plugin-majik-signature-client/badge.svg)](https://docs.rs/majik-signature-client) [![License](https://img.shields.io/badge/License-Apache_2.0-D34516.svg)](./LICENSE) ![Rust](https://img.shields.io/badge/Rust-1.92%2B-D34516)
+[![Crates.io](https://img.shields.io/crates/v/tauri-plugin-majik-signature-client?logo=rust)](https://crates.io/crates/tauri-plugin-majik-signature-client) ![crates downloads](https://img.shields.io/crates/d/tauri-plugin-majik-signature-client?logo=rust&color=D34516&label=Downloads) [![Socket Badge](https://badge.socket.dev/cargo/package/tauri-plugin-majik-signature-client)](https://badge.socket.dev/cargo/package/tauri-plugin-majik-signature-client) [![Documentation](https://docs.rs/tauri-plugin-majik-signature-client/badge.svg)](https://docs.rs/majik-signature-client) [![License](https://img.shields.io/badge/License-Apache_2.0-D34516.svg)](./LICENSE) ![Rust](https://img.shields.io/badge/Rust-1.95%2B-D34516)
 
 [![IANA MJKSIG](https://img.shields.io/badge/IANA-vnd.majikah.mjksig-green?style=for-the-badge)](https://www.iana.org/assignments/media-types/application/vnd.majikah.mjksig) [![IANA MJKSMAP](https://img.shields.io/badge/IANA-vnd.majikah.mjksmap-green?style=for-the-badge)](https://www.iana.org/assignments/media-types/application/vnd.majikah.mjksmap)
 
 
 **Majikah's Tauri v2 plugin for `majik-signature-client`.** It exposes the Rust signature client to a Tauri webview through typed Tauri commands, a primary event channel, and a dedicated streaming progress channel. Key management, signing, verification, contacts, groups, stamps, logs, preferences, and backup/restore remain in Rust.
 
-- **Crate version:** `2.2.0`
-- **Rust client:** `majik-signature-client = 2.1.0`
+- **Crate version:** `2.3.0`
+- **Rust client:** `majik-signature-client = 2.3.0`
 - **Tauri:** `2.13.0`
 - **Commands:** 160 (including crypto-agile key registry, encrypted MJKKEY transfer, compatibility aliases, and native streaming operations)
 - **Event channel:** `majik-signature-client:event`
@@ -21,7 +21,7 @@
 
 ```toml
 [dependencies]
-tauri-plugin-majik-signature-client = "2.2.0"
+tauri-plugin-majik-signature-client = "2.3.0"
 ```
 
 The plugin depends on the published `majik-signature-client` crate. It does not require a sibling checkout or a local `path` dependency.
@@ -122,6 +122,18 @@ The plugin profiles available RAM (including common cgroup v1/v2 limits) and rec
 The `get_system_profile` and `get_recommended_streaming_config` commands expose the same profile and recommendation for diagnostics; streaming commands resolve the recommendation internally at operation start.
 
 Each streaming request carries a unique `operationId`, native `inputPath` and `outputPath` values, and optional `streaming` settings: `chunkSize` (64 KiB–64 MiB; omitted defaults to a system recommendation; 1 MiB is the Rust client fallback) and `maxBytes` (no default total-file-size cap). Signing accepts an `overwrite` flag; it defaults to `false`. Revision methods require `priorFilePath`; the legacy in-memory `priorFile` / `priorSignedFile` option is rejected for these methods.
+
+### Signature protocol selection
+
+The single-file embedded and detached streaming commands default to signature protocol V2, matching `majik-signature-client 2.3.0`. The returned `signature` is the complete V1 or V2 record and includes `protocolVersion`.
+
+- Omit `protocolVersion` or set it to `2` to create V2 signatures.
+- Set `protocolVersion: 1` to explicitly create a legacy V1 signature.
+- Use the optional `v2` object for `algorithms`, `hashAlgorithm`, `policy`, `expectedSigners`, `fileVersion`, and detached `tsa` / `trustedTsaSigner` options.
+- V2 verification is version-aware and returns the full `FileVerificationV2` structure, including per-signer key sources, content validity, policy integrity, revision-chain integrity and seal integrity. Use `target.accountId`, `target.contactId`, or `v2.expectedSigners` to provide independent trust. Embedded signer keys are not independent identity proof.
+- `sign_file_embedded_stream_with_prior` and `sign_file_detached_stream_with_prior` remain V1 compatibility commands. V2 revision continuation can use an existing V2 envelope in the input file or explicit V2 file-version metadata; a separate native prior-file-path V2 overload is not part of client 2.3.0 yet.
+- Native-path `sign_batch_detached_paths_stream` and `verify_mjks_map_paths_stream` remain V1 streaming compatibility operations. The V2 reader-based batch APIs are not the same as a format-aware native-path batch API and are not silently substituted here.
+
 
 Progress is emitted on the dedicated `majik-signature-client:stream-progress` event channel as `{ type: "stream-progress", payload: { operationId, bytesProcessed, totalBytes } }`. This separate channel avoids refreshing the signature read-model for high-frequency progress notifications. Invoke `cancel_stream` with the same `operationId` to request cancellation. Cancellation is checked between bounded read/write steps and can be requested without acquiring the signature client's mutex. The returned signing result contains signature metadata and output path/size only, never the source file bytes.
 
