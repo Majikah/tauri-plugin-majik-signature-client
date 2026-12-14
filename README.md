@@ -14,7 +14,7 @@
 
 ```toml
 [dependencies]
-tauri-plugin-majik-signature-client = "1.6.0"
+tauri-plugin-majik-signature-client = "2.1.0"
 ```
 
 The plugin depends on the published `majik-signature-client` crate. It does not require a sibling checkout or a local `path` dependency.
