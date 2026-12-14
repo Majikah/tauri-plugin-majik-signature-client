@@ -1,6 +1,6 @@
 [package]
 name = "tauri-plugin-majik-signature-client"
-version = "2.2.0"
+version = "2.3.0"
 edition = "2021"
 rust-version = "1.95"
 description = "Tauri v2 plugin exposing Majikah's Rust signature client to webview applications."
@@ -28,11 +28,12 @@ include = [
 ]
 
 [dependencies]
-majik-signature-client = "2.1.0"
+majik-signature-client = "2.3.0"
 tauri = { version = "2.13.1", default-features = false }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 zeroize = { version = "1.9.2", features = ["serde"] }
+jiff = "1.1.1"
 sysinfo = "=0.40.5"
 
 [build-dependencies]
