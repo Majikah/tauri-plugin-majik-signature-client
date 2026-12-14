@@ -37,7 +37,7 @@ pub async fn snapshot(
     state: Handle<'_>,
 ) -> Res<majik_signature_client::majik_key_client::ipc::Snapshot> {
     state
-        .run(move |c: &mut SignatureClient| Ok(ops::snapshot(c)))
+        .run(move |c: &mut SignatureClient| ops::snapshot(c))
         .await
 }
 
