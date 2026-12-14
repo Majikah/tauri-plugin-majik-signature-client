@@ -344,6 +344,127 @@ pub async fn has_signing_capability(state: Handle<'_>, id: Option<String>) -> Re
 
 #[tauri::command]
 #[allow(unused_variables)]
+pub async fn supported_key_ids(
+    state: Handle<'_>,
+) -> Res<Vec<majik_signature_client::majik_key_client::KeyId>> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            Ok(majik_signature_client::majik_key_client::ipc::supported_key_ids())
+        })
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn list_account_keys(
+    state: Handle<'_>,
+    id: String,
+) -> Res<Vec<majik_signature_client::majik_key_client::KeyInfo>> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            Ok(
+                majik_signature_client::majik_key_client::ipc::list_account_keys(
+                    c.keys_mut(),
+                    &id,
+                )?,
+            )
+        })
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn has_account_key(
+    state: Handle<'_>,
+    id: String,
+    key_id: majik_signature_client::majik_key_client::KeyId,
+) -> Res<bool> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            Ok(
+                majik_signature_client::majik_key_client::ipc::has_account_key(
+                    c.keys_mut(),
+                    &id,
+                    key_id,
+                )?,
+            )
+        })
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn has_account_keys(
+    state: Handle<'_>,
+    id: String,
+    key_ids: Vec<majik_signature_client::majik_key_client::KeyId>,
+) -> Res<bool> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            Ok(
+                majik_signature_client::majik_key_client::ipc::has_account_keys(
+                    c.keys_mut(),
+                    &id,
+                    &key_ids,
+                )?,
+            )
+        })
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn add_account_keys(
+    state: Handle<'_>,
+    args: majik_signature_client::majik_key_client::ipc::AddAccountKeysArgs,
+) -> Res<Vec<majik_signature_client::majik_key_client::KeyId>> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            Ok(
+                majik_signature_client::majik_key_client::ipc::add_account_keys(
+                    c.keys_mut(),
+                    &args,
+                )?,
+            )
+        })
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn export_account_mjkkey(state: Handle<'_>, id: String) -> Res<Vec<u8>> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            Ok(
+                majik_signature_client::majik_key_client::ipc::export_account_mjkkey(
+                    c.keys_mut(),
+                    &id,
+                )?,
+            )
+        })
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn import_account_mjkkey(
+    state: Handle<'_>,
+    args: majik_signature_client::majik_key_client::ipc::ImportAccountMJKKEYArgs,
+) -> Res<majik_signature_client::majik_key_client::ImportedAccount> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            Ok(
+                majik_signature_client::majik_key_client::ipc::import_account_mjkkey(
+                    c.keys_mut(),
+                    args,
+                )?,
+            )
+        })
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
 pub async fn reset_data(state: Handle<'_>) -> Res<()> {
     state
         .run(move |c: &mut SignatureClient| ops::reset_data(c))
