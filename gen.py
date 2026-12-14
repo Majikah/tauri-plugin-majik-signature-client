@@ -86,7 +86,7 @@ cmd("resolve_signer_label", "signer_id: String", "String", "Ok(ops::resolve_sign
 
 # ── contacts ──
 SC = f"{KEY}::SerializedMajikContactV2"
-SG = f"{KEY}::SerializedMajikContactV2Group"
+SG = f"{CON}::SerializedMajikContactGroup"
 cmd("list_contacts", "sorted_by_label: Option<bool>, majikah_only: Option<bool>", f"Vec<{SC}>",
     "ops::list_contacts(c, sorted_by_label.unwrap_or(false), majikah_only.unwrap_or(false))")
 cmd("get_contact", "id: String", f"Option<{SC}>", "ops::get_contact(c, &id)")
