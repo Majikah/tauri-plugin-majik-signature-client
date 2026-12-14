@@ -265,9 +265,9 @@ The contract check verifies both generated command groups, their Tauri handler r
 
 ## Compatibility
 
-- `tauri-plugin-majik-signature-client` `1.6.0`
-- `majik-signature-client` `1.6.0`
-- Tauri `2.12.7`
+- `tauri-plugin-majik-signature-client` `2.1.0`
+- `majik-signature-client` `2.1.0`
+- Tauri `2.13.x`
 - Rust `1.95` or newer
 
 ## License
