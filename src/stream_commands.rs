@@ -206,7 +206,7 @@ pub struct StreamingSignV2OptionsDto {
 
 /// V2 signer source accepted by native streaming commands.
 #[derive(Debug, Clone, Deserialize)]
-#[serde(untagged)]
+#[serde(untagged, rename_all_fields = "camelCase")]
 pub enum StreamingSignerRefV2Dto {
     /// Resolve a locally stored contact.
     Contact { contact_id: String },
@@ -1884,6 +1884,25 @@ pub async fn verify_mjks_map_paths_stream<R: Runtime>(
 #[cfg(test)]
 mod boundary_tests {
     use super::*;
+
+    #[test]
+    fn parses_v2_signer_references_with_camel_case_ipc_fields() {
+        let account: StreamingSignerRefV2Dto =
+            serde_json::from_value(serde_json::json!({ "accountId": "account-123" }))
+                .expect("account reference should deserialize");
+        assert!(matches!(
+            account,
+            StreamingSignerRefV2Dto::Account { account_id } if account_id == "account-123"
+        ));
+
+        let contact: StreamingSignerRefV2Dto =
+            serde_json::from_value(serde_json::json!({ "contactId": "contact-123" }))
+                .expect("contact reference should deserialize");
+        assert!(matches!(
+            contact,
+            StreamingSignerRefV2Dto::Contact { contact_id } if contact_id == "contact-123"
+        ));
+    }
 
     #[test]
     fn rejects_empty_overlong_and_unsafe_native_paths() {
