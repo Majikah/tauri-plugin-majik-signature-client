@@ -170,6 +170,32 @@ Allows every majik-signature-client command.
 <tr>
 <td>
 
+`majik-signature-client:allow-add-account-keys`
+
+</td>
+<td>
+
+Enables the add_account_keys command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-add-account-keys`
+
+</td>
+<td>
+
+Denies the add_account_keys command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-add-contact`
 
 </td>
@@ -1002,6 +1028,32 @@ Denies the ensure_identity_unlocked command without any pre-configured scope.
 <tr>
 <td>
 
+`majik-signature-client:allow-export-account-mjkkey`
+
+</td>
+<td>
+
+Enables the export_account_mjkkey command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-export-account-mjkkey`
+
+</td>
+<td>
+
+Denies the export_account_mjkkey command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-export-account-mnemonic-backup`
 
 </td>
@@ -1652,6 +1704,58 @@ Denies the get_user_app_preferences command without any pre-configured scope.
 <tr>
 <td>
 
+`majik-signature-client:allow-has-account-key`
+
+</td>
+<td>
+
+Enables the has_account_key command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-has-account-key`
+
+</td>
+<td>
+
+Denies the has_account_key command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-has-account-keys`
+
+</td>
+<td>
+
+Enables the has_account_keys command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-has-account-keys`
+
+</td>
+<td>
+
+Denies the has_account_keys command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-has-signing-capability`
 
 </td>
@@ -1775,6 +1879,32 @@ Enables the import_account_from_mnemonic_backup command without any pre-configur
 <td>
 
 Denies the import_account_from_mnemonic_backup command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-import-account-mjkkey`
+
+</td>
+<td>
+
+Enables the import_account_mjkkey command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-import-account-mjkkey`
+
+</td>
+<td>
+
+Denies the import_account_mjkkey command without any pre-configured scope.
 
 </td>
 </tr>
@@ -2087,6 +2217,32 @@ Enables the keystore_restore command without any pre-configured scope.
 <td>
 
 Denies the keystore_restore command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-list-account-keys`
+
+</td>
+<td>
+
+Enables the list_account_keys command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-list-account-keys`
+
+</td>
+<td>
+
+Denies the list_account_keys command without any pre-configured scope.
 
 </td>
 </tr>
@@ -3517,6 +3673,32 @@ Enables the strip_signature command without any pre-configured scope.
 <td>
 
 Denies the strip_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-supported-key-ids`
+
+</td>
+<td>
+
+Enables the supported_key_ids command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-supported-key-ids`
+
+</td>
+<td>
+
+Denies the supported_key_ids command without any pre-configured scope.
 
 </td>
 </tr>

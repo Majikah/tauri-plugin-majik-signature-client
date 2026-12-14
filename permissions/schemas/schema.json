@@ -295,6 +295,18 @@
       "type": "string",
       "oneOf": [
         {
+          "description": "Enables the add_account_keys command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-add-account-keys",
+          "markdownDescription": "Enables the add_account_keys command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the add_account_keys command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-add-account-keys",
+          "markdownDescription": "Denies the add_account_keys command without any pre-configured scope."
+        },
+        {
           "description": "Enables the add_contact command without any pre-configured scope.",
           "type": "string",
           "const": "allow-add-contact",
@@ -679,6 +691,18 @@
           "markdownDescription": "Denies the ensure_identity_unlocked command without any pre-configured scope."
         },
         {
+          "description": "Enables the export_account_mjkkey command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-export-account-mjkkey",
+          "markdownDescription": "Enables the export_account_mjkkey command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the export_account_mjkkey command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-export-account-mjkkey",
+          "markdownDescription": "Denies the export_account_mjkkey command without any pre-configured scope."
+        },
+        {
           "description": "Enables the export_account_mnemonic_backup command without any pre-configured scope.",
           "type": "string",
           "const": "allow-export-account-mnemonic-backup",
@@ -979,6 +1003,30 @@
           "markdownDescription": "Denies the get_user_app_preferences command without any pre-configured scope."
         },
         {
+          "description": "Enables the has_account_key command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-has-account-key",
+          "markdownDescription": "Enables the has_account_key command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the has_account_key command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-has-account-key",
+          "markdownDescription": "Denies the has_account_key command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the has_account_keys command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-has-account-keys",
+          "markdownDescription": "Enables the has_account_keys command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the has_account_keys command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-has-account-keys",
+          "markdownDescription": "Denies the has_account_keys command without any pre-configured scope."
+        },
+        {
           "description": "Enables the has_signing_capability command without any pre-configured scope.",
           "type": "string",
           "const": "allow-has-signing-capability",
@@ -1037,6 +1085,18 @@
           "type": "string",
           "const": "deny-import-account-from-mnemonic-backup",
           "markdownDescription": "Denies the import_account_from_mnemonic_backup command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the import_account_mjkkey command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-import-account-mjkkey",
+          "markdownDescription": "Enables the import_account_mjkkey command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the import_account_mjkkey command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-import-account-mjkkey",
+          "markdownDescription": "Denies the import_account_mjkkey command without any pre-configured scope."
         },
         {
           "description": "Enables the import_contact_from_json command without any pre-configured scope.",
@@ -1181,6 +1241,18 @@
           "type": "string",
           "const": "deny-keystore-restore",
           "markdownDescription": "Denies the keystore_restore command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the list_account_keys command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-list-account-keys",
+          "markdownDescription": "Enables the list_account_keys command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the list_account_keys command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-list-account-keys",
+          "markdownDescription": "Denies the list_account_keys command without any pre-configured scope."
         },
         {
           "description": "Enables the list_activity_logs command without any pre-configured scope.",
@@ -1841,6 +1913,18 @@
           "type": "string",
           "const": "deny-strip-signature",
           "markdownDescription": "Denies the strip_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the supported_key_ids command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-supported-key-ids",
+          "markdownDescription": "Enables the supported_key_ids command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the supported_key_ids command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-supported-key-ids",
+          "markdownDescription": "Denies the supported_key_ids command without any pre-configured scope."
         },
         {
           "description": "Enables the unblock_contact command without any pre-configured scope.",

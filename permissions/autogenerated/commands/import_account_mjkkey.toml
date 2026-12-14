@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-import-account-mjkkey"
+description = "Enables the import_account_mjkkey command without any pre-configured scope."
+commands.allow = ["import_account_mjkkey"]
+
+[[permission]]
+identifier = "deny-import-account-mjkkey"
+description = "Denies the import_account_mjkkey command without any pre-configured scope."
+commands.deny = ["import_account_mjkkey"]

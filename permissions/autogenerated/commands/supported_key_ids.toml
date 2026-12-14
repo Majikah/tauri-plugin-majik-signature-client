@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-supported-key-ids"
+description = "Enables the supported_key_ids command without any pre-configured scope."
+commands.allow = ["supported_key_ids"]
+
+[[permission]]
+identifier = "deny-supported-key-ids"
+description = "Denies the supported_key_ids command without any pre-configured scope."
+commands.deny = ["supported_key_ids"]
