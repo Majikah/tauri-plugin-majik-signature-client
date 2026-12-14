@@ -2,9 +2,9 @@
 
 **Majikah's Tauri v2 plugin for `majik-signature-client`.** It exposes the Rust signature client to a Tauri webview through typed Tauri commands, a primary event channel, and a dedicated streaming progress channel. Key management, signing, verification, contacts, groups, stamps, logs, preferences, and backup/restore remain in Rust.
 
-- **Crate version:** `1.6.0`
-- **Rust client:** `majik-signature-client = 1.6.0`
-- **Tauri:** `2.12.7`
+- **Crate version:** `2.1.0`
+- **Rust client:** `majik-signature-client = 2.1.0`
+- **Tauri:** `2.13.0`
 - **Commands:** 153 (including key-client commands, compatibility aliases, and native streaming operations)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
