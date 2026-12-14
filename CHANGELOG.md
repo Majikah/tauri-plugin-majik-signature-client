@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.2.0
+
+- Expose crypto-agile key registry operations through seven new Tauri commands.
+- Add encrypted MJKKEY account import/export while keeping private key bytes inside the Rust client.
+- Require mnemonic provenance and passphrase authority when adding algorithms to an existing account.
+- Update generated command handlers, registration, build permissions, default permissions and command contract to 160 commands.
+
 ## 2.1.0
 
 - Upgrade to the published `majik-signature-client 2.1.0` crate and align the plugin release line.
