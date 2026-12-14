@@ -6,7 +6,7 @@ This policy covers the Tauri v2 plugin and its webview-to-Rust IPC boundary. It 
 
 | Version | Status |
 | --- | --- |
-| 2.1.x | Current supported release line; use the latest patch |
+| 2.2.x | Current supported release line; use the latest patch |
 | Earlier versions | Upgrade to the latest supported release |
 
 This project is independently maintained. Security response and fixes are best-effort, not a contractual SLA.
