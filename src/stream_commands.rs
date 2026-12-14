@@ -491,6 +491,130 @@ fn validate_file_input_metadata(input: &FileInput, field: &str) -> Res<()> {
 }
 
 
+fn validate_streaming_v2_signer_refs(refs: Option<&[StreamingSignerRefV2Dto]>) -> Res<()> {
+    let Some(refs) = refs else {
+        return Ok(());
+    };
+    if refs.len() > MAX_BATCH_EXPECTED_SIGNERS {
+        return Err(SignatureClientError::Invalid(
+            "V2 expectedSigners exceeds the configured streaming limit.".into(),
+        ));
+    }
+    for (index, reference) in refs.iter().enumerate() {
+        match reference {
+            StreamingSignerRefV2Dto::Contact { contact_id } => {
+                validate_bounded_text(contact_id, "v2.expectedSigners.contactId", 256)?;
+            }
+            StreamingSignerRefV2Dto::Account { account_id } => {
+                validate_bounded_text(account_id, "v2.expectedSigners.accountId", 256)?;
+            }
+            StreamingSignerRefV2Dto::Expected(expected) => {
+                validate_v2_expected_signer(expected, &format!("v2.expectedSigners[{index}]"))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_v2_expected_signer(expected: &ExpectedSignerV2, field: &str) -> Res<()> {
+    validate_bounded_text(&expected.signer_id, &format!("{field}.signerId"), 256)?;
+    if expected.keys.is_empty() || expected.keys.len() > 32 {
+        return Err(SignatureClientError::Invalid(format!(
+            "{field}.keys must contain 1–32 registered signature keys."
+        )));
+    }
+    let mut seen = std::collections::HashSet::with_capacity(expected.keys.len());
+    for (index, key) in expected.keys.iter().enumerate() {
+        validate_bounded_text(&key.id, &format!("{field}.keys[{index}].id"), 128)?;
+        validate_bounded_text(&key.public_key, &format!("{field}.keys[{index}].publicKey"), 32_768)?;
+        if !seen.insert(key.id.as_str()) {
+            return Err(SignatureClientError::Invalid(format!(
+                "{field}.keys contains a duplicate algorithm identifier."
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn validate_streaming_v2_sign_options(
+    base: &SignFileOptionsDto,
+    extra: Option<&StreamingSignV2OptionsDto>,
+) -> Res<()> {
+    validate_sign_file_dto(base)?;
+    if base.expected_signers.as_ref().is_some_and(|refs| !refs.is_empty()) {
+        return Err(SignatureClientError::Invalid(
+            "V2 streaming signer references must be supplied through v2.expectedSigners.".into(),
+        ));
+    }
+    if base.prior_signed_file.is_some() {
+        return Err(SignatureClientError::Invalid(
+            "V2 streaming does not accept the legacy priorSignedFile input.".into(),
+        ));
+    }
+    if let Some(extra) = extra {
+        let encoded = serde_json::to_vec(extra)?;
+        if encoded.len() as u64 > MAX_ENVELOPE_BYTES {
+            return Err(SignatureClientError::Invalid(
+                "V2 streaming options exceed the 16 MiB metadata limit.".into(),
+            ));
+        }
+        if let Some(algorithms) = extra.algorithms.as_deref() {
+            if algorithms.len() > 32 {
+                return Err(SignatureClientError::Invalid(
+                    "V2 algorithms exceeds the 32-entry limit.".into(),
+                ));
+            }
+            let mut seen = std::collections::HashSet::with_capacity(algorithms.len());
+            for algorithm in algorithms {
+                validate_bounded_text(algorithm, "v2.algorithms[]", 128)?;
+                if !seen.insert(algorithm.as_str()) {
+                    return Err(SignatureClientError::Invalid(
+                        "V2 algorithms must not contain duplicates.".into(),
+                    ));
+                }
+            }
+        }
+        if let Some(hash) = extra.hash_algorithm.as_deref() {
+            validate_bounded_text(hash, "v2.hashAlgorithm", 128)?;
+        }
+        validate_streaming_v2_signer_refs(extra.expected_signers.as_deref())?;
+        if let Some(signer) = extra.trusted_tsa_signer.as_ref() {
+            validate_v2_expected_signer(signer, "v2.trustedTsaSigner")?;
+        }
+        if let Some(envelope) = extra.existing_envelope.as_ref() {
+            validate_file_input_metadata(envelope, "v2.existingEnvelope")?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_streaming_v2_verify_options(
+    base: &VerifyTargetDto,
+    extra: Option<&StreamingVerifyV2OptionsDto>,
+) -> Res<()> {
+    if base.address.is_some() {
+        return Err(SignatureClientError::Invalid(
+            "V2 streaming verification requires algorithm-indexed signer keys; wallet address targets are not supported.".into(),
+        ));
+    }
+    if let Some(extra) = extra {
+        let encoded = serde_json::to_vec(extra)?;
+        if encoded.len() as u64 > MAX_ENVELOPE_BYTES {
+            return Err(SignatureClientError::Invalid(
+                "V2 verification options exceed the 16 MiB metadata limit.".into(),
+            ));
+        }
+        validate_streaming_v2_signer_refs(extra.expected_signers.as_deref())?;
+        if let Some(expected_signer_id) = extra.expected_signer_id.as_deref() {
+            validate_bounded_text(expected_signer_id, "v2.expectedSignerId", 256)?;
+        }
+        if let Some(mime_type) = extra.mime_type.as_deref() {
+            validate_bounded_text(mime_type, "v2.mimeType", 1_024)?;
+        }
+    }
+    Ok(())
+}
+
 fn resolve_streaming_v2_signers(
     client: &SignatureClient,
     refs: Option<&[StreamingSignerRefV2Dto]>,
@@ -928,6 +1052,9 @@ pub async fn sign_file_embedded_stream<R: Runtime>(
     if !matches!(version, 1 | 2) {
         return Err(SignatureClientError::Invalid("protocolVersion must be 1 or 2.".into()));
     }
+    if version == 2 {
+        validate_streaming_v2_sign_options(&options, v2.as_ref())?;
+    }
     if version == 1 && v2.is_some() {
         return Err(SignatureClientError::Invalid("V2 options cannot be combined with protocolVersion: 1.".into()));
     }
@@ -968,6 +1095,21 @@ async fn sign_file_detached_stream<R: Runtime>(
     let version = protocol_version.unwrap_or(2);
     if !matches!(version, 1 | 2) {
         return Err(SignatureClientError::Invalid("protocolVersion must be 1 or 2.".into()));
+    }
+    if version == 2 {
+        validate_detached_sign_dto(&options)?;
+        if options.expected_signers.as_ref().is_some_and(|refs| !refs.is_empty())
+            || options.existing_envelope.is_some()
+            || options.prior_file.is_some()
+            || options.tsa.is_some()
+            || options.session_context_hash.is_some()
+        {
+            return Err(SignatureClientError::Invalid(
+                "V2 detached streaming uses v2.expectedSigners, v2.existingEnvelope and v2.tsa; legacy detached options cannot be mixed with the V2 option object.".into(),
+            ));
+        }
+        let base = sign_detached_base_options(&options);
+        validate_streaming_v2_sign_options(&base, v2.as_ref())?;
     }
     if version == 1 && v2.is_some() {
         return Err(SignatureClientError::Invalid("V2 options cannot be combined with protocolVersion: 1.".into()));
@@ -1127,6 +1269,9 @@ pub async fn verify_file_embedded_stream<R: Runtime>(
     if !matches!(version, 1 | 2) {
         return Err(SignatureClientError::Invalid("protocolVersion must be 1 or 2.".into()));
     }
+    if version == 2 {
+        validate_streaming_v2_verify_options(&target, v2.as_ref())?;
+    }
     let progress_id = operation_id.clone();
 
     state
@@ -1168,6 +1313,9 @@ async fn verify_file_detached_stream<R: Runtime>(
     let version = protocol_version.unwrap_or(2);
     if !matches!(version, 1 | 2) {
         return Err(SignatureClientError::Invalid("protocolVersion must be 1 or 2.".into()));
+    }
+    if version == 2 {
+        validate_streaming_v2_verify_options(&target, v2.as_ref())?;
     }
     let progress_id = operation_id.clone();
 
