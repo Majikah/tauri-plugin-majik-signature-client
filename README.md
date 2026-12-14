@@ -21,7 +21,7 @@ The plugin depends on the published `majik-signature-client` crate. It does not 
 
 ## Register the plugin with a shared SQLite connection
 
-The signature client and the host application must use the same SQLite connection when they share the app database. The `SharedConnection` type exported by `majik-signature-client` is an `Arc<Mutex<rusqlite::Connection>>`.
+The signature client and the host application must use the same SQLite connection when they share the app database. The `SharedConnection` type exported by `majik-signature-client` is an `Arc<Mutex<rusqlite::Connection>>`. The client 2.1.x line uses `rusqlite 0.44.x`; host applications that construct the connection directly should use the same rusqlite line.
 
 ```rust
 use std::sync::{Arc, Mutex};
