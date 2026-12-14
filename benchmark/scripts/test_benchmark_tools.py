@@ -91,8 +91,8 @@ class ReportTests(unittest.TestCase):
         document = {
             "schema_version": 1,
             "benchmark": "tauri-plugin-majik-signature-client",
-            "plugin_version": "1.6.0",
-            "client_version": "1.6.0",
+            "plugin_version": "2.1.0",
+            "client_version": "2.1.0",
             "created_at_utc": "2026-12-01T00:00:00Z",
             "settings": {
                 "repeat": 2,

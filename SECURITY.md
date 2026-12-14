@@ -6,7 +6,7 @@ This policy covers the Tauri v2 plugin and its webview-to-Rust IPC boundary. It 
 
 | Version | Status |
 | --- | --- |
-| 1.6.x | Current supported release line; use the latest patch |
+| 2.1.x | Current supported release line; use the latest patch |
 | Earlier versions | Upgrade to the latest supported release |
 
 This project is independently maintained. Security response and fixes are best-effort, not a contractual SLA.
@@ -38,7 +38,7 @@ Include the affected plugin version, host OS, Tauri version, relevant command/ev
 | --- | --- |
 | Streaming operation ID | 1–128 restricted ASCII bytes |
 | Native path | 4,096 UTF-16 code units |
-| Streaming chunk size | 64 KiB–64 MiB (matches Rust client 1.6.0) |
+| Streaming chunk size | 64 KiB–64 MiB (current Rust client limit) |
 | Active or queued streaming operations | 4 |
 | Native-path batch entries | 1–10,000 |
 | Manifest/native path | 4,096 UTF-16 code units per value |

@@ -27,7 +27,7 @@ pub async fn get_snapshot(
     state: Handle<'_>,
 ) -> Res<majik_signature_client::majik_key_client::ipc::Snapshot> {
     state
-        .run(move |c: &mut SignatureClient| Ok(ops::snapshot(c)))
+        .run(move |c: &mut SignatureClient| ops::snapshot(c))
         .await
 }
 
@@ -37,7 +37,7 @@ pub async fn snapshot(
     state: Handle<'_>,
 ) -> Res<majik_signature_client::majik_key_client::ipc::Snapshot> {
     state
-        .run(move |c: &mut SignatureClient| Ok(ops::snapshot(c)))
+        .run(move |c: &mut SignatureClient| ops::snapshot(c))
         .await
 }
 
@@ -597,8 +597,7 @@ pub async fn list_contacts(
     state: Handle<'_>,
     sorted_by_label: Option<bool>,
     majikah_only: Option<bool>,
-) -> Res<Vec<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>>
-{
+) -> Res<Vec<majik_signature_client::majik_key_client::SerializedMajikContactV2>> {
     state
         .run(move |c: &mut SignatureClient| {
             ops::list_contacts(
@@ -615,8 +614,7 @@ pub async fn list_contacts(
 pub async fn get_contact(
     state: Handle<'_>,
     id: String,
-) -> Res<Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>>
-{
+) -> Res<Option<majik_signature_client::majik_key_client::SerializedMajikContactV2>> {
     state
         .run(move |c: &mut SignatureClient| ops::get_contact(c, &id))
         .await
@@ -627,8 +625,7 @@ pub async fn get_contact(
 pub async fn get_contact_by_fingerprint(
     state: Handle<'_>,
     fingerprint: String,
-) -> Res<Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>>
-{
+) -> Res<Option<majik_signature_client::majik_key_client::SerializedMajikContactV2>> {
     state
         .run(move |c: &mut SignatureClient| ops::get_contact_by_fingerprint(c, &fingerprint))
         .await
@@ -639,8 +636,7 @@ pub async fn get_contact_by_fingerprint(
 pub async fn get_contact_by_address(
     state: Handle<'_>,
     address: String,
-) -> Res<Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>>
-{
+) -> Res<Option<majik_signature_client::majik_key_client::SerializedMajikContactV2>> {
     state
         .run(move |c: &mut SignatureClient| ops::get_contact_by_address(c, &address))
         .await
@@ -650,7 +646,7 @@ pub async fn get_contact_by_address(
 #[allow(unused_variables)]
 pub async fn add_contact(
     state: Handle<'_>,
-    contact: majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact,
+    contact: majik_signature_client::majik_key_client::SerializedMajikContactV2,
 ) -> Res<()> {
     state
         .run(move |c: &mut SignatureClient| ops::add_contact(c, contact))
@@ -723,7 +719,7 @@ pub async fn set_majikah_status(
     state: Handle<'_>,
     id: String,
     status: bool,
-) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact> {
+) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2> {
     state
         .run(move |c: &mut SignatureClient| ops::set_majikah_status(c, &id, status))
         .await
@@ -734,7 +730,7 @@ pub async fn set_majikah_status(
 pub async fn block_contact(
     state: Handle<'_>,
     id: String,
-) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact> {
+) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2> {
     state
         .run(move |c: &mut SignatureClient| ops::block_contact(c, &id))
         .await
@@ -745,7 +741,7 @@ pub async fn block_contact(
 pub async fn unblock_contact(
     state: Handle<'_>,
     id: String,
-) -> Res<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact> {
+) -> Res<majik_signature_client::majik_key_client::SerializedMajikContactV2> {
     state
         .run(move |c: &mut SignatureClient| ops::unblock_contact(c, &id))
         .await
@@ -791,8 +787,7 @@ pub async fn get_group(
 pub async fn get_contacts_in_group(
     state: Handle<'_>,
     id: String,
-) -> Res<Vec<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>>
-{
+) -> Res<Vec<majik_signature_client::majik_key_client::SerializedMajikContactV2>> {
     state
         .run(move |c: &mut SignatureClient| ops::get_contacts_in_group(c, &id))
         .await

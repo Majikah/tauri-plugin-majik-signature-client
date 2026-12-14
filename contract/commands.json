@@ -1,6 +1,6 @@
 {
   "plugin": "majik-signature-client",
-  "version": "1.6.0",
+  "version": "2.1.0",
   "eventChannel": "majik-signature-client:event",
   "streamProgressEventChannel": "majik-signature-client:stream-progress",
   "eventTypes": [
@@ -254,26 +254,26 @@
     {
       "name": "list_contacts",
       "parameters": "sorted_by_label: Option<bool>, majikah_only: Option<bool>",
-      "result": "Vec<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>"
+      "result": "Vec<majik_signature_client::majik_key_client::SerializedMajikContactV2>"
     },
     {
       "name": "get_contact",
       "parameters": "id: String",
-      "result": "Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>"
+      "result": "Option<majik_signature_client::majik_key_client::SerializedMajikContactV2>"
     },
     {
       "name": "get_contact_by_fingerprint",
       "parameters": "fingerprint: String",
-      "result": "Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>"
+      "result": "Option<majik_signature_client::majik_key_client::SerializedMajikContactV2>"
     },
     {
       "name": "get_contact_by_address",
       "parameters": "address: String",
-      "result": "Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>"
+      "result": "Option<majik_signature_client::majik_key_client::SerializedMajikContactV2>"
     },
     {
       "name": "add_contact",
-      "parameters": "contact: majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact",
+      "parameters": "contact: majik_signature_client::majik_key_client::SerializedMajikContactV2",
       "result": "()"
     },
     {
@@ -314,17 +314,17 @@
     {
       "name": "set_majikah_status",
       "parameters": "id: String, status: bool",
-      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact"
+      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2"
     },
     {
       "name": "block_contact",
       "parameters": "id: String",
-      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact"
+      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2"
     },
     {
       "name": "unblock_contact",
       "parameters": "id: String",
-      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact"
+      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2"
     },
     {
       "name": "list_groups",
@@ -339,7 +339,7 @@
     {
       "name": "get_contacts_in_group",
       "parameters": "id: String",
-      "result": "Vec<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContact>"
+      "result": "Vec<majik_signature_client::majik_key_client::SerializedMajikContactV2>"
     },
     {
       "name": "create_group",

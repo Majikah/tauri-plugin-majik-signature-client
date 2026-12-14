@@ -9,9 +9,9 @@
 
 **Majikah's Tauri v2 plugin for `majik-signature-client`.** It exposes the Rust signature client to a Tauri webview through typed Tauri commands, a primary event channel, and a dedicated streaming progress channel. Key management, signing, verification, contacts, groups, stamps, logs, preferences, and backup/restore remain in Rust.
 
-- **Crate version:** `1.6.0`
-- **Rust client:** `majik-signature-client = 1.6.0`
-- **Tauri:** `2.12.7`
+- **Crate version:** `2.1.0`
+- **Rust client:** `majik-signature-client = 2.1.0`
+- **Tauri:** `2.13.0`
 - **Commands:** 153 (including key-client commands, compatibility aliases, and native streaming operations)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
@@ -21,14 +21,14 @@
 
 ```toml
 [dependencies]
-tauri-plugin-majik-signature-client = "1.6.0"
+tauri-plugin-majik-signature-client = "2.1.0"
 ```
 
 The plugin depends on the published `majik-signature-client` crate. It does not require a sibling checkout or a local `path` dependency.
 
 ## Register the plugin with a shared SQLite connection
 
-The signature client and the host application must use the same SQLite connection when they share the app database. The `SharedConnection` type exported by `majik-signature-client` is an `Arc<Mutex<rusqlite::Connection>>`.
+The signature client and the host application must use the same SQLite connection when they share the app database. The `SharedConnection` type exported by `majik-signature-client` is an `Arc<Mutex<rusqlite::Connection>>`. The client 2.1.x line uses `rusqlite 0.44.x`; host applications that construct the connection directly should use the same rusqlite line.
 
 ```rust
 use std::sync::{Arc, Mutex};
@@ -192,17 +192,21 @@ const verification = await client.verifyMjksMapPathsStream({
 unsubscribe();
 \x60\x60\x60
 
-Separate output mode requires outputDir instead of mapOutputPath and writes unique numbered sidecars. MJKSMAP verification requires a trusted account, contact or address key; it does not fall back to a self-reported key. Batch inputs are limited to 10,000 entries, 4,096 UTF-16 code units per native/manifest path, 1,024 UTF-16 code units per MIME value, and 8 MiB aggregate path/MIME request metadata. MJKSMAP input is capped at 64 MiB. Chunk sizes are limited to 64 KiB–64 MiB to match the Rust 1.6.0 client. maxBytesPerFile is optional; when omitted, there is no arbitrary total-size cap per source file.
+Separate output mode requires outputDir instead of mapOutputPath and writes unique numbered sidecars. MJKSMAP verification requires a trusted account, contact or address key; it does not fall back to a self-reported key. Batch inputs are limited to 10,000 entries, 4,096 UTF-16 code units per native/manifest path, 1,024 UTF-16 code units per MIME value, and 8 MiB aggregate path/MIME request metadata. MJKSMAP input is capped at 64 MiB. Chunk sizes are limited to 64 KiB–64 MiB, matching the current Rust client API. maxBytesPerFile is optional; when omitted, there is no arbitrary total-size cap per source file.
 
 The plugin revalidates streaming inputs in Rust independently of TypeScript facade checks. This includes path/metadata bounds, 1–128 character restricted ASCII operation IDs, a maximum of four active or queued streaming operations, and envelope/MJKSMAP size limits.
 
-**Release-order note:** crates.io currently serves the Rust client at 1.5.1. This repository pins the merged 1.6.0 Git source for CI through a development patch. Publish majik-signature-client 1.6.0 first. Cargo strips the patch table from a packaged plugin manifest, so the released plugin will resolve the crates.io 1.6.0 dependency. Do not publish this plugin until that upstream version is available.
+## SignRoom V4 file metadata
+
+The `encrypt_signroom_file` command encrypts a shared MJKB V4 container for the session owner and pinned recipients. Its result includes `recordId` and a full schema-v1 `fileJson` record, alongside the encrypted file, plaintext content hash, original filename, MIME type, and encrypted size. The JSON schema version is independent of the MJKB wire version.
+
+The `fileJson` object follows the Rust client's TypeScript-compatible `MajikFileJSON` record shape. It is application metadata for persistence and hydration; the authenticated metadata inside the MJKB V4 container remains authoritative for decryption and integrity. The companion TypeScript facade should model `recordId` and `fileJson` on its `EncryptSignRoomFileResult` type.
 
 ## Command surface
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 151 commands cover:
+The 153 commands cover:
 
 | Area | Operations |
 |---|---|
@@ -268,9 +272,9 @@ The contract check verifies both generated command groups, their Tauri handler r
 
 ## Compatibility
 
-- `tauri-plugin-majik-signature-client` `1.6.0`
-- `majik-signature-client` `1.6.0`
-- Tauri `2.12.7`
+- `tauri-plugin-majik-signature-client` `2.1.0`
+- `majik-signature-client` `2.1.0`
+- Tauri `2.13.x`
 - Rust `1.95` or newer
 
 ---

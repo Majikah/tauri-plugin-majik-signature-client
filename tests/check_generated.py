@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import difflib
 import json
 import re
 import shutil
@@ -42,8 +43,8 @@ def main() -> None:
 
     if contract.get("plugin") != "majik-signature-client":
         fail("unexpected plugin name in contract")
-    if contract.get("version") != "1.6.0":
-        fail("command contract version is not 1.6.0")
+    if contract.get("version") != "2.1.0":
+        fail("command contract version is not 2.1.0")
     if contract.get("eventChannel") != "majik-signature-client:event":
         fail("unexpected event channel")
     if contract.get("streamProgressEventChannel") != "majik-signature-client:stream-progress":
@@ -71,9 +72,12 @@ def main() -> None:
             text=True,
         )
 
-        # gen.py emits compact Rust source; the checked-in files are rustfmt-formatted.
-        # Normalize generated Rust before byte-for-byte comparison.
-        for rust_file in ("src/commands.rs", "src/lib.rs", "build.rs"):
+        # gen.py emits compact Rust source. Normalize both generated and checked-in
+        # Rust before comparing so this check validates content, not formatting.
+        # Repository formatting remains enforced separately by cargo fmt --check.
+        rust_files = (Path("src/commands.rs"), Path("src/lib.rs"), Path("build.rs"))
+        normalized_root = temp_root / "checked-in"
+        for rust_file in rust_files:
             subprocess.run(
                 [
                     "rustfmt",
@@ -90,12 +94,40 @@ def main() -> None:
                 text=True,
             )
 
+            normalized = normalized_root / rust_file
+            normalized.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / rust_file, normalized)
+            subprocess.run(
+                [
+                    "rustfmt",
+                    "--edition",
+                    "2021",
+                    "--config",
+                    "skip_children=true",
+                    rust_file,
+                ],
+                cwd=normalized_root,
+                check=True,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+            )
+
         for relative in GENERATED:
-            actual = ROOT / relative
+            actual = (normalized_root / relative) if relative in rust_files else (ROOT / relative)
             regenerated = temp_root / relative
             if not actual.exists() or not regenerated.exists():
                 fail(f"missing generated file: {relative}")
-            if actual.read_bytes() != regenerated.read_bytes():
+            if relative in rust_files:
+                # Rustfmt may preserve the checked-in file's platform line endings.
+                # Compare normalized text here; cargo fmt --check separately validates formatting.
+                matches = (
+                    actual.read_text(encoding="utf-8")
+                    == regenerated.read_text(encoding="utf-8")
+                )
+            else:
+                matches = actual.read_bytes() == regenerated.read_bytes()
+            if not matches:
                 fail(f"generated file is stale: {relative}; run python3 gen.py")
 
     commands_source = (ROOT / "src/commands.rs").read_text(encoding="utf-8")

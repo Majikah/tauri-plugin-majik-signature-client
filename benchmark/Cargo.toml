@@ -11,8 +11,8 @@ publish = false
 anyhow = "1"
 chrono = { version = "0.4", features = ["clock", "serde"] }
 clap = { version = "4.5", features = ["derive"] }
-majik-signature-client = "1.6.0"
-rusqlite = { version = "0.43.0", features = ["bundled"] }
+majik-signature-client = "2.1.0"
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sysinfo = { version = "=0.40.5", features = ["gpu"] }
@@ -22,5 +22,3 @@ tauri-plugin-majik-signature-client = { path = ".." }
 [build-dependencies]
 tauri-build = "=2.8.0"
 
-[patch.crates-io]
-majik-signature-client = { git = "https://github.com/Majikah/majik-signature-client-rs", rev = "26371f08f9fea236386652d4ca6018d86fa5e6f2" }
