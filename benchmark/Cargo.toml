@@ -22,5 +22,3 @@ tauri-plugin-majik-signature-client = { path = ".." }
 [build-dependencies]
 tauri-build = "=2.8.0"
 
-[patch.crates-io]
-majik-signature-client = { git = "https://github.com/Majikah/majik-signature-client-rs", rev = "26371f08f9fea236386652d4ca6018d86fa5e6f2" }
