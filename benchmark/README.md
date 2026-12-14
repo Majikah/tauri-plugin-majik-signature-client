@@ -130,6 +130,6 @@ cargo test --manifest-path benchmark/Cargo.toml --release
 cargo check --manifest-path benchmark/Cargo.toml --release
 ```
 
-CI compiles and tests the harness but does not run large-file benchmarks. Machine-specific inputs must be configured locally.
+CI runs the benchmark tooling tests and compile-checks the independent Rust benchmark workspace, but does not execute large-file workloads. Machine-specific inputs must be configured locally.
 
 The benchmark crate is an independent Cargo workspace nested under benchmark. It depends on the plugin by local path and enables Tauri's test feature only for the benchmark target; this does not alter the plugin's production dependency feature set.
