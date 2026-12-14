@@ -329,12 +329,12 @@
     {
       "name": "list_groups",
       "parameters": "include_system: Option<bool>, sorted_by_name: Option<bool>",
-      "result": "Vec<majik_signature_client::majik_key_client::SerializedMajikContactV2Group>"
+      "result": "Vec<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup>"
     },
     {
       "name": "get_group",
       "parameters": "id: String",
-      "result": "Option<majik_signature_client::majik_key_client::SerializedMajikContactV2Group>"
+      "result": "Option<majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup>"
     },
     {
       "name": "get_contacts_in_group",
@@ -344,7 +344,7 @@
     {
       "name": "create_group",
       "parameters": "args: CreateGroupArgs",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "remove_group",
@@ -354,37 +354,37 @@
     {
       "name": "update_group_meta",
       "parameters": "args: UpdateGroupMetaArgs",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "add_contact_to_group",
       "parameters": "group_id: String, contact_id: String",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "add_contacts_to_group",
       "parameters": "group_id: String, contact_ids: Vec<String>",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "remove_contact_from_group",
       "parameters": "group_id: String, contact_id: String",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "move_contact_between_groups",
       "parameters": "contact_id: String, from_group_id: String, to_group_id: String",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "add_contact_to_favorites",
       "parameters": "contact_id: String",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "remove_contact_from_favorites",
       "parameters": "contact_id: String",
-      "result": "majik_signature_client::majik_key_client::SerializedMajikContactV2Group"
+      "result": "majik_signature_client::majik_contact_manager::majik_contact::SerializedMajikContactGroup"
     },
     {
       "name": "create_stamp",
