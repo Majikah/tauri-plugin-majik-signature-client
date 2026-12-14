@@ -42,8 +42,8 @@ def main() -> None:
 
     if contract.get("plugin") != "majik-signature-client":
         fail("unexpected plugin name in contract")
-    if contract.get("version") != "1.6.0":
-        fail("command contract version is not 1.6.0")
+    if contract.get("version") != "2.1.0":
+        fail("command contract version is not 2.1.0")
     if contract.get("eventChannel") != "majik-signature-client:event":
         fail("unexpected event channel")
     if contract.get("streamProgressEventChannel") != "majik-signature-client:stream-progress":
