@@ -75,7 +75,7 @@ def main() -> None:
         # gen.py emits compact Rust source. Normalize both generated and checked-in
         # Rust before comparing so this check validates content, not formatting.
         # Repository formatting remains enforced separately by cargo fmt --check.
-        rust_files = ("src/commands.rs", "src/lib.rs", "build.rs")
+        rust_files = (Path("src/commands.rs"), Path("src/lib.rs"), Path("build.rs"))
         normalized_root = temp_root / "checked-in"
         for rust_file in rust_files:
             subprocess.run(
