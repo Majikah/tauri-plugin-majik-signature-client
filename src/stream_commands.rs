@@ -552,12 +552,6 @@ fn validate_streaming_v2_sign_options(
         ));
     }
     if let Some(extra) = extra {
-        let encoded = serde_json::to_vec(extra)?;
-        if encoded.len() as u64 > MAX_ENVELOPE_BYTES {
-            return Err(SignatureClientError::Invalid(
-                "V2 streaming options exceed the 16 MiB metadata limit.".into(),
-            ));
-        }
         if let Some(algorithms) = extra.algorithms.as_deref() {
             if algorithms.len() > 32 {
                 return Err(SignatureClientError::Invalid(
@@ -580,6 +574,11 @@ fn validate_streaming_v2_sign_options(
         validate_streaming_v2_signer_refs(extra.expected_signers.as_deref())?;
         if let Some(signer) = extra.trusted_tsa_signer.as_ref() {
             validate_v2_expected_signer(signer, "v2.trustedTsaSigner")?;
+            if extra.tsa.is_none() {
+                return Err(SignatureClientError::Invalid(
+                    "v2.trustedTsaSigner requires a v2.tsa token.".into(),
+                ));
+            }
         }
         if let Some(envelope) = extra.existing_envelope.as_ref() {
             validate_file_input_metadata(envelope, "v2.existingEnvelope")?;
@@ -598,12 +597,6 @@ fn validate_streaming_v2_verify_options(
         ));
     }
     if let Some(extra) = extra {
-        let encoded = serde_json::to_vec(extra)?;
-        if encoded.len() as u64 > MAX_ENVELOPE_BYTES {
-            return Err(SignatureClientError::Invalid(
-                "V2 verification options exceed the 16 MiB metadata limit.".into(),
-            ));
-        }
         validate_streaming_v2_signer_refs(extra.expected_signers.as_deref())?;
         if let Some(expected_signer_id) = extra.expected_signer_id.as_deref() {
             validate_bounded_text(expected_signer_id, "v2.expectedSignerId", 256)?;
@@ -722,9 +715,9 @@ fn streaming_v2_verify_options(
             contact_id: contact_id.clone(),
         });
     }
-    if base.address.is_some() {
+    if base.address.is_some() || base.public_key_base64.is_some() {
         return Err(SignatureClientError::Invalid(
-            "V2 streaming verification requires algorithm-indexed signer keys; wallet address targets are not supported.".into(),
+            "V2 streaming verification requires algorithm-indexed signer keys; use v2.expectedSigners or a local account/contact instead of legacy address/publicKeyBase64 targets.".into(),
         ));
     }
     let expected_signers = resolve_streaming_v2_signers(client, Some(&refs), None)?;
@@ -743,7 +736,11 @@ fn streaming_v2_verify_options(
         .transpose()?;
     Ok((
         VerifyFileV2Options {
-            expected_signers: (!expected_signers.is_empty()).then_some(expected_signers),
+            expected_signers: if expected_signers.is_empty() && allow_embedded_signers {
+                None
+            } else {
+                Some(expected_signers)
+            },
             allow_embedded_signers,
             now,
             mime_type: extra.mime_type.or_else(|| base.mime_type.clone()),
@@ -1054,6 +1051,11 @@ pub async fn sign_file_embedded_stream<R: Runtime>(
     }
     if version == 2 {
         validate_streaming_v2_sign_options(&options, v2.as_ref())?;
+        if v2.as_ref().is_some_and(|extra| extra.tsa.is_some() || extra.trusted_tsa_signer.is_some()) {
+            return Err(SignatureClientError::Invalid(
+                "V2 TSA options are supported only for detached streaming signing.".into(),
+            ));
+        }
     }
     if version == 1 && v2.is_some() {
         return Err(SignatureClientError::Invalid("V2 options cannot be combined with protocolVersion: 1.".into()));
