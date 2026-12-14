@@ -9,10 +9,10 @@
 
 **Majikah's Tauri v2 plugin for `majik-signature-client`.** It exposes the Rust signature client to a Tauri webview through typed Tauri commands, a primary event channel, and a dedicated streaming progress channel. Key management, signing, verification, contacts, groups, stamps, logs, preferences, and backup/restore remain in Rust.
 
-- **Crate version:** `2.1.0`
+- **Crate version:** `2.2.0`
 - **Rust client:** `majik-signature-client = 2.1.0`
 - **Tauri:** `2.13.0`
-- **Commands:** 153 (including key-client commands, compatibility aliases, and native streaming operations)
+- **Commands:** 160 (including crypto-agile key registry, encrypted MJKKEY transfer, compatibility aliases, and native streaming operations)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
 - **License:** Apache-2.0
@@ -21,7 +21,7 @@
 
 ```toml
 [dependencies]
-tauri-plugin-majik-signature-client = "2.1.0"
+tauri-plugin-majik-signature-client = "2.2.0"
 ```
 
 The plugin depends on the published `majik-signature-client` crate. It does not require a sibling checkout or a local `path` dependency.
@@ -202,15 +202,29 @@ The `encrypt_signroom_file` command encrypts a shared MJKB V4 container for the 
 
 The `fileJson` object follows the Rust client's TypeScript-compatible `MajikFileJSON` record shape. It is application metadata for persistence and hydration; the authenticated metadata inside the MJKB V4 container remains authoritative for decryption and integrity. The companion TypeScript facade should model `recordId` and `fileJson` on its `EncryptSignRoomFileResult` type.
 
+## Crypto-agile key registry and MJKKEY
+
+The plugin exposes the same crypto-agile key registry operations as the underlying Majik Key Client:
+
+- `supported_key_ids` lists the algorithms supported by the installed core.
+- `list_account_keys` returns an account's registered key metadata and public keys. It does not return private key bytes.
+- `has_account_key` and `has_account_keys` check whether one or more algorithms are registered for an account.
+- `add_account_keys` enables additional algorithms on an existing account. It requires the account ID, requested key IDs, mnemonic and current passphrase. The native argument type zeroizes the mnemonic and passphrase when dropped.
+- `export_account_mjkkey` returns the complete account as an encrypted MJKKEY container. The underlying client locks and persists the account before returning the encrypted bytes.
+- `import_account_mjkkey` accepts the encrypted container bytes and optional contact metadata. The imported account remains locked until explicitly unlocked.
+
+These operations are backed by `majik-key-client 1.4.0` through `majik-signature-client 2.1.0`. The plugin only forwards typed inputs and results; private key material remains inside the Rust account model.
+
 ## Command surface
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 153 commands cover:
+The 160 commands cover:
 
 | Area | Operations |
 |---|---|
 | Session and accounts | Open session, snapshot, hydrate, mnemonic generation, account creation/import/export, account selection, lock/unlock, passphrase changes, capability checks, keystore migration and restore |
+| Crypto-agile key registry | List supported key IDs and account key metadata, query key presence, add registry keys, and import/export encrypted MJKKEY account containers |
 | State and preferences | Client state get/set/remove/list; get/set/reset user preferences |
 | Signing sessions | Begin, end, force-end and inspect signing sessions |
 | Contacts and groups | Contact lookup/CRUD/import/export, Majikah status, block/unblock, group CRUD and membership/favorites operations |
