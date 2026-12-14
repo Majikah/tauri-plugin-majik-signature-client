@@ -185,7 +185,7 @@ const verification = await client.verifyMjksMapPathsStream({
 unsubscribe();
 \x60\x60\x60
 
-Separate output mode requires outputDir instead of mapOutputPath and writes unique numbered sidecars. MJKSMAP verification requires a trusted account, contact or address key; it does not fall back to a self-reported key. Batch inputs are limited to 10,000 entries, 4,096 UTF-16 code units per native/manifest path, 1,024 UTF-16 code units per MIME value, and 8 MiB aggregate path/MIME request metadata. MJKSMAP input is capped at 64 MiB. Chunk sizes are limited to 64 KiB–64 MiB to match the Rust 1.6.0 client. maxBytesPerFile is optional; when omitted, there is no arbitrary total-size cap per source file.
+Separate output mode requires outputDir instead of mapOutputPath and writes unique numbered sidecars. MJKSMAP verification requires a trusted account, contact or address key; it does not fall back to a self-reported key. Batch inputs are limited to 10,000 entries, 4,096 UTF-16 code units per native/manifest path, 1,024 UTF-16 code units per MIME value, and 8 MiB aggregate path/MIME request metadata. MJKSMAP input is capped at 64 MiB. Chunk sizes are limited to 64 KiB–64 MiB, matching the current Rust client API. maxBytesPerFile is optional; when omitted, there is no arbitrary total-size cap per source file.
 
 The plugin revalidates streaming inputs in Rust independently of TypeScript facade checks. This includes path/metadata bounds, 1–128 character restricted ASCII operation IDs, a maximum of four active or queued streaming operations, and envelope/MJKSMAP size limits.
 
