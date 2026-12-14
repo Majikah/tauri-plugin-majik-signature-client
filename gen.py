@@ -15,9 +15,9 @@ SECRET = "Zeroizing<String>"
 
 # ── session & account (key-client commands, same names as the key plugin) ──
 cmd("open_session", "", f"ops::SigOpenedSession", "ops::open_session(c)")
-cmd("get_snapshot", "", f"{KEY}::ipc::Snapshot", "Ok(ops::snapshot(c))")
+cmd("get_snapshot", "", f"{KEY}::ipc::Snapshot", "ops::snapshot(c)")
 # Compatibility alias used by MajikSignatureClientTauri.snapshotSignatureClient().
-cmd("snapshot", "", f"{KEY}::ipc::Snapshot", "Ok(ops::snapshot(c))")
+cmd("snapshot", "", f"{KEY}::ipc::Snapshot", "ops::snapshot(c)")
 cmd("hydrate", "", f"{SIG}::HydrateReport", "ops::hydrate(c)")
 cmd("generate_mnemonic", f"strength: u32, language: Option<{KEY}::MnemonicLanguage>", "String",
     f"Ok({KEY}::ipc::generate_mnemonic(c.keys(), strength, language)?)")
@@ -85,7 +85,7 @@ cmd("update_own_account_meta", f"id: String, meta: {CON}::MajikContactMeta", "()
 cmd("resolve_signer_label", "signer_id: String", "String", "Ok(ops::resolve_signer_label(c, &signer_id))")
 
 # ── contacts ──
-SC = f"{CON}::SerializedMajikContact"
+SC = f"{KEY}::SerializedMajikContactV2"
 SG = f"{CON}::SerializedMajikContactGroup"
 cmd("list_contacts", "sorted_by_label: Option<bool>, majikah_only: Option<bool>", f"Vec<{SC}>",
     "ops::list_contacts(c, sorted_by_label.unwrap_or(false), majikah_only.unwrap_or(false))")
@@ -334,7 +334,7 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
 Path("contract").mkdir(exist_ok=True)
 contract = {
     "plugin": "majik-signature-client",
-    "version": "1.6.0",
+    "version": "2.1.0",
     "eventChannel": "majik-signature-client:event",
     "streamProgressEventChannel": "majik-signature-client:stream-progress",
     "eventTypes": [
