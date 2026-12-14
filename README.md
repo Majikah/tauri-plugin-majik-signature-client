@@ -199,7 +199,7 @@ The `fileJson` object follows the Rust client's TypeScript-compatible `MajikFile
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 151 commands cover:
+The 153 commands cover:
 
 | Area | Operations |
 |---|---|
