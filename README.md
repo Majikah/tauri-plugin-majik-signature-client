@@ -1,5 +1,12 @@
 # tauri-plugin-majik-signature-client
 
+[![Developed by Zelijah](https://img.shields.io/badge/Developed%20by-Zelijah-red?logo=github&logoColor=white&style=for-the-badge)](https://thezelijah.world) ![GitHub Sponsors](https://img.shields.io/github/sponsors/jedlsf?style=for-the-badge&label=Sponsors&link=https%3A%2F%2Fgithub.com%2Fsponsors%2Fjedlsf)
+
+[![Crates.io](https://img.shields.io/crates/v/tauri-plugin-majik-signature-client?logo=rust)](https://crates.io/crates/tauri-plugin-majik-signature-client) ![crates downloads](https://img.shields.io/crates/d/tauri-plugin-majik-signature-client?logo=rust&color=D34516&label=Downloads) [![Socket Badge](https://badge.socket.dev/cargo/package/tauri-plugin-majik-signature-client)](https://badge.socket.dev/cargo/package/tauri-plugin-majik-signature-client) [![Documentation](https://docs.rs/tauri-plugin-majik-signature-client/badge.svg)](https://docs.rs/majik-signature-client) [![License](https://img.shields.io/badge/License-Apache_2.0-D34516.svg)](./LICENSE) ![Rust](https://img.shields.io/badge/Rust-1.92%2B-D34516)
+
+[![IANA MJKSIG](https://img.shields.io/badge/IANA-vnd.majikah.mjksig-green?style=for-the-badge)](https://www.iana.org/assignments/media-types/application/vnd.majikah.mjksig) [![IANA MJKSMAP](https://img.shields.io/badge/IANA-vnd.majikah.mjksmap-green?style=for-the-badge)](https://www.iana.org/assignments/media-types/application/vnd.majikah.mjksmap)
+
+
 **Majikah's Tauri v2 plugin for `majik-signature-client`.** It exposes the Rust signature client to a Tauri webview through typed Tauri commands, a primary event channel, and a dedicated streaming progress channel. Key management, signing, verification, contacts, groups, stamps, logs, preferences, and backup/restore remain in Rust.
 
 - **Crate version:** `1.6.0`
@@ -266,11 +273,26 @@ The contract check verifies both generated command groups, their Tauri handler r
 - Tauri `2.12.7`
 - Rust `1.95` or newer
 
+---
+
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+[Apache-2.0](LICENSE) — free for personal and commercial use.
 
+---
 
-## Security
+## Author
 
-The Rust plugin treats the IPC payload as untrusted even when calls originate from the companion TypeScript package. Native file paths are resolved with the host process's filesystem privileges; this plugin does not provide a filesystem sandbox. Configure Tauri capabilities and OS permissions accordingly. See [SECURITY.md](SECURITY.md) for the trust model, bounded input policies and vulnerability-reporting instructions.
+Developed by **Josef Elijah Fabian (Zelijah)** | [Majikah Solutions OPC](https://majikah.solutions/about)
+
+**Developer**: [Josef Elijah Fabian](https://github.com/jedlsf)
+**GitHub**: [https://github.com/Majikah](https://github.com/Majikah)
+**Project Repository**: [https://github.com/Majikah/tauri-plugin-majik-signature-client](https://github.com/Majikah/tauri-plugin-majik-signature-client)
+
+---
+
+## Contact
+
+- **Business Email**: [business@majikah.solutions](mailto:business@majikah.solutions)
+- **Official Website**: [https://www.thezelijah.world](https://www.thezelijah.world)
+- **Majikah Ecosystem**: [https://majikah.solutions](https://majikah.solutions)
