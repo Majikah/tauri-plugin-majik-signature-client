@@ -334,7 +334,7 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
 Path("contract").mkdir(exist_ok=True)
 contract = {
     "plugin": "majik-signature-client",
-    "version": "1.6.0",
+    "version": "2.1.0",
     "eventChannel": "majik-signature-client:event",
     "streamProgressEventChannel": "majik-signature-client:stream-progress",
     "eventTypes": [
