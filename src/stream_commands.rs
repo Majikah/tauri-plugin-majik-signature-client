@@ -16,8 +16,8 @@ use majik_signature_client::ipc::dto::{
 use majik_signature_client::ipc::input::{FileInput, LoadLimits};
 use majik_signature_client::logs::HistorySource;
 use majik_signature_client::majik_signature::{
-    BatchSignMode, BatchSignOptions, BatchSignResult, EnvelopeInput, EnvelopePolicyOptionsV2,
-    ExpectedSignerV2, MajikSignatureJSON, SignFileV2Options, VerifyFileV2Options,
+    BatchSignMode, BatchSignOptions, BatchSignResult, EnvelopeInput, EnvelopeInputV2,
+    EnvelopePolicyOptionsV2, ExpectedSignerV2, SignFileV2Options, VerifyFileV2Options,
     StreamingHashProgress,
 };
 use majik_signature_client::majik_signature::core::hash::HashAlgorithmId;
@@ -191,6 +191,8 @@ pub struct StreamingSignV2OptionsDto {
     pub policy: Option<EnvelopePolicyOptionsV2>,
     /// Trusted signer references or complete algorithm-indexed public-key descriptors.
     pub expected_signers: Option<Vec<StreamingSignerRefV2Dto>>,
+    /// Existing detached V2 MJKSIG container to extend; bounded to MAX_ENVELOPE_BYTES.
+    pub existing_envelope: Option<FileInput>,
     /// Optional exact next file-version entry supplied by a workflow service.
     pub file_version: Option<FileVersionV2Input>,
     /// Optional V2 TSA token for detached signing.
@@ -536,6 +538,19 @@ fn streaming_v2_sign_options(
         extra.expected_signers.as_deref(),
         extra.algorithms.as_deref(),
     )?;
+    let existing_envelope = extra
+        .existing_envelope
+        .as_ref()
+        .map(|input| {
+            validate_file_input_metadata(input, "v2.existingEnvelope")?;
+            input
+                .load_with(LoadLimits {
+                    max_bytes: MAX_ENVELOPE_BYTES,
+                    allow_empty: false,
+                })
+                .map(|loaded| EnvelopeInputV2::Mjksig(loaded.bytes))
+        })
+        .transpose()?;
     Ok(SignFileV2Options {
         algorithms: extra.algorithms,
         hash_algorithm,
@@ -543,7 +558,7 @@ fn streaming_v2_sign_options(
         timestamp: base.timestamp.clone(),
         valid_until: base.valid_until.clone(),
         session_context_hash: None,
-        existing_envelope: None,
+        existing_envelope,
         file_version: extra.file_version,
         message: base.message.clone(),
         mime_type: base.mime_type.clone(),
