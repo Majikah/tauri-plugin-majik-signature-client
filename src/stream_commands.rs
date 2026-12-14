@@ -1082,7 +1082,8 @@ pub async fn sign_file_embedded_stream<R: Runtime>(
         .await
 }
 
-async fn sign_file_detached_stream<R: Runtime>(
+#[tauri::command]
+pub async fn sign_file_detached_stream<R: Runtime>(
     state: State<'_, SigHandle>,
     app: AppHandle<R>,
     args: StreamingDetachedSignArgs,
@@ -1153,7 +1154,8 @@ async fn sign_file_detached_stream<R: Runtime>(
         .await
 }
 
-async fn sign_file_embedded_stream_with_prior<R: Runtime>(
+#[tauri::command]
+pub async fn sign_file_embedded_stream_with_prior<R: Runtime>(
     state: State<'_, SigHandle>,
     app: AppHandle<R>,
     args: StreamingEmbeddedRevisionArgs,
@@ -1302,7 +1304,8 @@ pub async fn verify_file_embedded_stream<R: Runtime>(
         .await
 }
 
-async fn verify_file_detached_stream<R: Runtime>(
+#[tauri::command]
+pub async fn verify_file_detached_stream<R: Runtime>(
     state: State<'_, SigHandle>,
     app: AppHandle<R>,
     args: StreamingDetachedVerifyArgs,
