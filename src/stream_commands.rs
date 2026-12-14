@@ -26,7 +26,7 @@ use majik_signature_client::{
     write_atomic_bytes, BatchStreamingFileOptions, SignDetachedFileOptions, SignFileOptions,
     SignatureClient, SignatureClientError, StreamingBatchPathInput, StreamingBatchProgress,
     StreamingDetachedSignResult, StreamingDetachedSignResultV2, StreamingEmbeddedSignResult,
-    StreamingEmbeddedSignResultV2, StreamingFileOptions, StreamingOutput, SignerRefV2, VerifyResult,
+    StreamingEmbeddedSignResultV2, StreamingFileOptions, StreamingOutput, OpContext, SignerRefV2, VerifyResult,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
@@ -1285,7 +1285,10 @@ pub async fn verify_file_embedded_stream<R: Runtime>(
                     streaming_verification_value(1, result)
                 } else {
                     let (options, expected_signer_id) = streaming_v2_verify_options(client, &target, v2.clone())?;
-                    let context = CtxDto::default().to_ctx();
+                    let context = OpContext {
+                        source: source.unwrap_or(HistorySource::Gui),
+                        ..Default::default()
+                    };
                     let result = client.verify_file_embedded_stream(
                         &input_path, Some(&options), &context, stream,
                     )?;
@@ -1331,7 +1334,10 @@ async fn verify_file_detached_stream<R: Runtime>(
                     streaming_verification_value(1, result)
                 } else {
                     let (options, expected_signer_id) = streaming_v2_verify_options(client, &target, v2.clone())?;
-                    let context = CtxDto::default().to_ctx();
+                    let context = OpContext {
+                        source: source.unwrap_or(HistorySource::Gui),
+                        ..Default::default()
+                    };
                     let result = client.verify_file_detached_stream(
                         &input_path, &envelope_path, Some(&options), &context, stream,
                     )?;
