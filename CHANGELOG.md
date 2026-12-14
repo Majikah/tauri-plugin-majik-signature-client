@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0
+
+- Upgrade to the published `majik-signature-client 2.1.0` crate and align the plugin release line.
+- Remove local Git dependency overrides so normal builds and packaged releases resolve the registry crate.
+- Align the plugin and benchmark SQLite dependency with the client's `rusqlite 0.44.x` type.
+- Expose the client's V4 SignRoom result through the existing command, including `recordId` and the complete `fileJson` metadata record.
+- Refresh the generated command contract and release documentation.
+
 ## 1.6.0
 
 - Align the Tauri plugin and Rust client dependency at 1.6.0.
