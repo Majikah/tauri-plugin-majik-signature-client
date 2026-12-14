@@ -479,7 +479,7 @@ fn main() -> Result<()> {
     let document = RunDocument {
         schema_version: 1,
         benchmark: "tauri-plugin-majik-signature-client",
-        plugin_version: "2.1.0",
+        plugin_version: "2.2.0",
         client_version: "2.1.0",
         created_at_utc: created_at.to_rfc3339(),
         settings: json!({
