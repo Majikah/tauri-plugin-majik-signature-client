@@ -189,8 +189,6 @@ Separate output mode requires outputDir instead of mapOutputPath and writes uniq
 
 The plugin revalidates streaming inputs in Rust independently of TypeScript facade checks. This includes path/metadata bounds, 1–128 character restricted ASCII operation IDs, a maximum of four active or queued streaming operations, and envelope/MJKSMAP size limits.
 
-**Release-order note:** crates.io currently serves the Rust client at 1.5.1. This repository pins the merged 1.6.0 Git source for CI through a development patch. Publish majik-signature-client 1.6.0 first. Cargo strips the patch table from a packaged plugin manifest, so the released plugin will resolve the crates.io 1.6.0 dependency. Do not publish this plugin until that upstream version is available.
-
 ## Command surface
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
