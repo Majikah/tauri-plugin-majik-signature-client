@@ -26,6 +26,13 @@ Allows every majik-signature-client command.
 - `allow-replace-passphrase`
 - `allow-ensure-identity-unlocked`
 - `allow-has-signing-capability`
+- `allow-supported-key-ids`
+- `allow-list-account-keys`
+- `allow-has-account-key`
+- `allow-has-account-keys`
+- `allow-add-account-keys`
+- `allow-export-account-mjkkey`
+- `allow-import-account-mjkkey`
 - `allow-reset-data`
 - `allow-state-get`
 - `allow-state-set`
