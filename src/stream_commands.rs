@@ -29,7 +29,7 @@ use majik_signature_client::{
     SignFileOptions, SignatureClient, SignatureClientError, SignerRefV2, StreamingBatchPathInput,
     StreamingBatchProgress, StreamingDetachedSignResult, StreamingDetachedSignResultV2,
     StreamingEmbeddedSignResult, StreamingEmbeddedSignResultV2, StreamingFileOptions,
-    StreamingOutput, VerifyResult,
+    StreamingOutput,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
@@ -730,9 +730,9 @@ fn streaming_v2_verify_options(
             contact_id: contact_id.clone(),
         });
     }
-    if base.address.is_some() || base.public_key_base64.is_some() {
+    if base.address.is_some() {
         return Err(SignatureClientError::Invalid(
-            "V2 streaming verification requires algorithm-indexed signer keys; use v2.expectedSigners or a local account/contact instead of legacy address/publicKeyBase64 targets.".into(),
+            "V2 streaming verification requires algorithm-indexed signer keys; use v2.expectedSigners or a local account/contact instead of legacy address targets.".into(),
         ));
     }
     let expected_signers = resolve_streaming_v2_signers(client, Some(&refs), None)?;
@@ -815,6 +815,67 @@ fn streaming_verification_value<T: serde::Serialize>(
         "protocolVersion".into(),
         serde_json::Value::from(protocol_version),
     );
+    Ok(value)
+}
+
+
+fn streaming_v2_verification_value(
+    protocol_version: u8,
+    verification: majik_signature_client::majik_signature::FileVerificationV2,
+) -> Res<serde_json::Value> {
+    let majik_signature_client::majik_signature::FileVerificationV2 {
+        valid,
+        revision_aware,
+        file_content_valid,
+        results,
+        envelope,
+        handler,
+        mime_type,
+        policy_integrity,
+        version_chain_integrity,
+        seal_integrity,
+        reason,
+    } = verification;
+
+    let results: Res<Vec<serde_json::Value>> = results
+        .into_iter()
+        .map(|entry| {
+            let key_source = match entry.key_source {
+                majik_signature_client::majik_signature::VerificationKeySourceV2::Caller => "caller",
+                majik_signature_client::majik_signature::VerificationKeySourceV2::Embedded => "embedded",
+            };
+            Ok(serde_json::json!({
+                "verification": serde_json::to_value(entry.verification)?,
+                "keySource": key_source,
+                "handler": entry.handler,
+                "commitmentOnly": entry.commitment_only,
+                "revisionVersion": entry.revision_version,
+            }))
+        })
+        .collect();
+    let results = results?;
+
+    let mut value = serde_json::json!({
+        "protocolVersion": protocol_version,
+        "valid": valid,
+        "revisionAware": revision_aware,
+        "fileContentValid": file_content_valid,
+        "results": results,
+        "handler": handler,
+        "mimeType": mime_type,
+        "policyIntegrity": serde_json::to_value(policy_integrity)?,
+        "versionChainIntegrity": serde_json::to_value(version_chain_integrity)?,
+        "sealIntegrity": serde_json::to_value(seal_integrity)?,
+        "reason": reason,
+    });
+
+    if let Some(envelope) = envelope {
+        let object = value.as_object_mut().ok_or_else(|| {
+            SignatureClientError::Invalid("V2 streaming verification result is not a JSON object.".into())
+        })?;
+        object.insert("envelope".into(), serde_json::to_value(envelope)?);
+    }
+
     Ok(value)
 }
 
@@ -1426,7 +1487,7 @@ pub async fn verify_file_embedded_stream<R: Runtime>(
                         )?;
                         let result =
                             apply_expected_v2_signer(result, expected_signer_id.as_deref());
-                        streaming_verification_value(2, result)
+                        streaming_v2_verification_value(2, result)
                     }
                 },
             )
@@ -1501,7 +1562,7 @@ pub async fn verify_file_detached_stream<R: Runtime>(
                         )?;
                         let result =
                             apply_expected_v2_signer(result, expected_signer_id.as_deref());
-                        streaming_verification_value(2, result)
+                        streaming_v2_verification_value(2, result)
                     }
                 },
             )
