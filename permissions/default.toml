@@ -161,8 +161,8 @@ permissions = [
     "allow-get-recommended-streaming-config",
     "allow-sign-batch-detached-paths-stream",
     "allow-verify-mjks-map-paths-stream",
-    "allow-verify-v2-mjks-map-paths-stream",
-    "allow-sign-batch-detached-paths-stream-v2",
-    "allow-sign-file-detached-stream-with-prior-v2",
     "allow-sign-file-embedded-stream-with-prior-v2",
+    "allow-sign-file-detached-stream-with-prior-v2",
+    "allow-sign-batch-detached-paths-stream-v2",
+    "allow-verify-v2-mjks-map-paths-stream",
 ]

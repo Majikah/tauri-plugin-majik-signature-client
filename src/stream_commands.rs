@@ -1471,96 +1471,6 @@ pub async fn sign_file_detached_stream_with_prior<R: Runtime>(
         .await
 }
 
-/// Continue an embedded V2 revision using the prior signed file's native path.
-#[tauri::command]
-pub async fn sign_file_embedded_stream_with_prior_v2<R: Runtime>(
-    state: State<'_, SigHandle>,
-    app: AppHandle<R>,
-    args: StreamingEmbeddedRevisionV2Args,
-) -> Res<StreamingSignResultDto> {
-    let StreamingEmbeddedRevisionV2Args {
-        operation_id, input_path, output_path, prior_file_path, v2, options, ctx, streaming, overwrite,
-    } = args;
-    validate_operation_id(&operation_id)?;
-    validate_native_path(&input_path, "inputPath")?;
-    validate_native_path(&output_path, "outputPath")?;
-    validate_native_path(&prior_file_path, "priorFilePath")?;
-    validate_streaming_options(&streaming)?;
-    validate_streaming_v2_sign_options(&options, v2.as_ref())?;
-    let progress_id = operation_id.clone();
-
-    state
-        .run_stream(operation_id, move |client, cancellation| {
-            let sign_options = streaming_v2_sign_options(client, &options, v2)?;
-            let context = ctx.to_ctx();
-            run_with_streaming_options(
-                client, app, progress_id, cancellation, streaming,
-                move |client, stream| {
-                    client
-                        .sign_file_embedded_stream_with_prior_v2(
-                            &input_path, &output_path, &prior_file_path, &sign_options,
-                            &context, stream, overwrite,
-                        )
-                        .map(StreamingSignResultDto::from)
-                },
-            )
-        })
-        .await
-}
-
-/// Continue a detached V2 revision using its prior source path and V2 sidecar envelope.
-#[tauri::command]
-pub async fn sign_file_detached_stream_with_prior_v2<R: Runtime>(
-    state: State<'_, SigHandle>,
-    app: AppHandle<R>,
-    args: StreamingDetachedRevisionV2Args,
-) -> Res<StreamingSignResultDto> {
-    let StreamingDetachedRevisionV2Args {
-        operation_id, input_path, output_path, prior_file_path, v2, options, ctx, streaming, overwrite,
-    } = args;
-    validate_operation_id(&operation_id)?;
-    validate_native_path(&input_path, "inputPath")?;
-    validate_native_path(&output_path, "outputPath")?;
-    validate_native_path(&prior_file_path, "priorFilePath")?;
-    validate_streaming_options(&streaming)?;
-    validate_detached_sign_dto(&options)?;
-    if options.expected_signers.as_ref().is_some_and(|refs| !refs.is_empty())
-        || options.existing_envelope.is_some()
-        || options.prior_file.is_some()
-        || options.tsa.is_some()
-    {
-        return Err(SignatureClientError::Invalid(
-            "V2 detached prior-path options must use v2.expectedSigners and v2.existingEnvelope; legacy envelope, prior-file, signer, and TSA fields are not accepted.".into(),
-        ));
-    }
-    validate_streaming_v2_sign_options(&sign_detached_base_options(&options), v2.as_ref())?;
-    if v2.as_ref().is_some_and(|value| value.tsa.is_some() || value.trusted_tsa_signer.is_some()) {
-        return Err(SignatureClientError::Invalid(
-            "The V2 prior-path revision API does not accept TSA attachment options.".into(),
-        ));
-    }
-    let progress_id = operation_id.clone();
-
-    state
-        .run_stream(operation_id, move |client, cancellation| {
-            let base = sign_detached_base_options(&options);
-            let sign_options = streaming_v2_sign_options(client, &base, v2)?;
-            let context = ctx.to_ctx();
-            run_with_streaming_options(
-                client, app, progress_id, cancellation, streaming,
-                move |client, stream| {
-                    client
-                        .sign_file_detached_stream_with_prior_v2(
-                            &input_path, &output_path, &prior_file_path, &sign_options,
-                            &context, stream, overwrite,
-                        )
-                        .map(StreamingSignResultDto::from)
-                },
-            )
-        })
-        .await
-}
-
 #[tauri::command]
 pub async fn verify_file_embedded_stream<R: Runtime>(
     state: State<'_, SigHandle>,
@@ -2384,6 +2294,96 @@ pub async fn verify_mjks_map_paths_stream<R: Runtime>(
                         },
                         missing_from_batch: result.missing_from_batch,
                     })
+                },
+            )
+        })
+        .await
+}
+
+/// Continue an embedded V2 revision using the prior signed file's native path.
+#[tauri::command]
+pub async fn sign_file_embedded_stream_with_prior_v2<R: Runtime>(
+    state: State<'_, SigHandle>,
+    app: AppHandle<R>,
+    args: StreamingEmbeddedRevisionV2Args,
+) -> Res<StreamingSignResultDto> {
+    let StreamingEmbeddedRevisionV2Args {
+        operation_id, input_path, output_path, prior_file_path, v2, options, ctx, streaming, overwrite,
+    } = args;
+    validate_operation_id(&operation_id)?;
+    validate_native_path(&input_path, "inputPath")?;
+    validate_native_path(&output_path, "outputPath")?;
+    validate_native_path(&prior_file_path, "priorFilePath")?;
+    validate_streaming_options(&streaming)?;
+    validate_streaming_v2_sign_options(&options, v2.as_ref())?;
+    let progress_id = operation_id.clone();
+
+    state
+        .run_stream(operation_id, move |client, cancellation| {
+            let sign_options = streaming_v2_sign_options(client, &options, v2)?;
+            let context = ctx.to_ctx();
+            run_with_streaming_options(
+                client, app, progress_id, cancellation, streaming,
+                move |client, stream| {
+                    client
+                        .sign_file_embedded_stream_with_prior_v2(
+                            &input_path, &output_path, &prior_file_path, &sign_options,
+                            &context, stream, overwrite,
+                        )
+                        .map(StreamingSignResultDto::from)
+                },
+            )
+        })
+        .await
+}
+
+/// Continue a detached V2 revision using its prior source path and V2 sidecar envelope.
+#[tauri::command]
+pub async fn sign_file_detached_stream_with_prior_v2<R: Runtime>(
+    state: State<'_, SigHandle>,
+    app: AppHandle<R>,
+    args: StreamingDetachedRevisionV2Args,
+) -> Res<StreamingSignResultDto> {
+    let StreamingDetachedRevisionV2Args {
+        operation_id, input_path, output_path, prior_file_path, v2, options, ctx, streaming, overwrite,
+    } = args;
+    validate_operation_id(&operation_id)?;
+    validate_native_path(&input_path, "inputPath")?;
+    validate_native_path(&output_path, "outputPath")?;
+    validate_native_path(&prior_file_path, "priorFilePath")?;
+    validate_streaming_options(&streaming)?;
+    validate_detached_sign_dto(&options)?;
+    if options.expected_signers.as_ref().is_some_and(|refs| !refs.is_empty())
+        || options.existing_envelope.is_some()
+        || options.prior_file.is_some()
+        || options.tsa.is_some()
+    {
+        return Err(SignatureClientError::Invalid(
+            "V2 detached prior-path options must use v2.expectedSigners and v2.existingEnvelope; legacy envelope, prior-file, signer, and TSA fields are not accepted.".into(),
+        ));
+    }
+    validate_streaming_v2_sign_options(&sign_detached_base_options(&options), v2.as_ref())?;
+    if v2.as_ref().is_some_and(|value| value.tsa.is_some() || value.trusted_tsa_signer.is_some()) {
+        return Err(SignatureClientError::Invalid(
+            "The V2 prior-path revision API does not accept TSA attachment options.".into(),
+        ));
+    }
+    let progress_id = operation_id.clone();
+
+    state
+        .run_stream(operation_id, move |client, cancellation| {
+            let base = sign_detached_base_options(&options);
+            let sign_options = streaming_v2_sign_options(client, &base, v2)?;
+            let context = ctx.to_ctx();
+            run_with_streaming_options(
+                client, app, progress_id, cancellation, streaming,
+                move |client, stream| {
+                    client
+                        .sign_file_detached_stream_with_prior_v2(
+                            &input_path, &output_path, &prior_file_path, &sign_options,
+                            &context, stream, overwrite,
+                        )
+                        .map(StreamingSignResultDto::from)
                 },
             )
         })
