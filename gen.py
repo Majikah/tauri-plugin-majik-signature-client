@@ -247,8 +247,8 @@ STREAMING_COMMANDS = [
     ("sign_file_detached_stream", "args: StreamingDetachedSignArgs", "StreamingSignResultDto"),
     ("sign_file_embedded_stream_with_prior", "args: StreamingEmbeddedRevisionArgs", "StreamingSignResultDto"),
     ("sign_file_detached_stream_with_prior", "args: StreamingDetachedRevisionArgs", "StreamingSignResultDto"),
-    ("verify_file_embedded_stream", "args: StreamingVerifyArgs", "VerifyResult"),
-    ("verify_file_detached_stream", "args: StreamingDetachedVerifyArgs", "VerifyResult"),
+    ("verify_file_embedded_stream", "args: StreamingVerifyArgs", "serde_json::Value"),
+    ("verify_file_detached_stream", "args: StreamingDetachedVerifyArgs", "serde_json::Value"),
     ("cancel_stream", "operation_id: String", "bool"),
     ("get_system_profile", "", "SystemProfile"),
     ("get_recommended_streaming_config", "", "RecommendedStreamingConfig"),
@@ -347,7 +347,7 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
 Path("contract").mkdir(exist_ok=True)
 contract = {
     "plugin": "majik-signature-client",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "eventChannel": "majik-signature-client:event",
     "streamProgressEventChannel": "majik-signature-client:stream-progress",
     "eventTypes": [

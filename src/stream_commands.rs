@@ -15,15 +15,21 @@ use majik_signature_client::ipc::dto::{
 };
 use majik_signature_client::ipc::input::{FileInput, LoadLimits};
 use majik_signature_client::logs::HistorySource;
+use majik_signature_client::majik_signature::core::hash::HashAlgorithmId;
+use majik_signature_client::majik_signature::protocol::v2::types::{
+    FileVersionV2Input, MajikTimestampV2,
+};
 use majik_signature_client::majik_signature::{
-    BatchSignMode, BatchSignOptions, BatchSignResult, EnvelopeInput, MajikSignatureJSON,
-    StreamingHashProgress,
+    BatchSignMode, BatchSignOptions, BatchSignResult, EnvelopeInput, EnvelopeInputV2,
+    EnvelopePolicyOptionsV2, ExpectedSignerV2, SignFileV2Options, StreamingHashProgress,
+    VerifyFileV2Options,
 };
 use majik_signature_client::{
-    write_atomic_bytes, BatchStreamingFileOptions, SignDetachedFileOptions, SignFileOptions,
-    SignatureClient, SignatureClientError, StreamingBatchPathInput, StreamingBatchProgress,
-    StreamingDetachedSignResult, StreamingEmbeddedSignResult, StreamingFileOptions,
-    StreamingOutput, VerifyResult,
+    write_atomic_bytes, BatchStreamingFileOptions, OpContext, SignDetachedFileOptions,
+    SignFileOptions, SignatureClient, SignatureClientError, SignerRefV2, StreamingBatchPathInput,
+    StreamingBatchProgress, StreamingDetachedSignResult, StreamingDetachedSignResultV2,
+    StreamingEmbeddedSignResult, StreamingEmbeddedSignResultV2, StreamingFileOptions,
+    StreamingOutput,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
@@ -64,6 +70,12 @@ pub struct StreamingEmbeddedSignArgs {
     pub operation_id: String,
     pub input_path: String,
     pub output_path: String,
+    /// Omit or use 2 for current V2 streaming; use 1 for explicit legacy V1 output.
+    #[serde(default)]
+    pub protocol_version: Option<u8>,
+    /// Algorithm-agile options used when protocolVersion is 2.
+    #[serde(default)]
+    pub v2: Option<StreamingSignV2OptionsDto>,
     #[serde(default)]
     pub options: SignFileOptionsDto,
     #[serde(default)]
@@ -80,6 +92,12 @@ pub struct StreamingDetachedSignArgs {
     pub operation_id: String,
     pub input_path: String,
     pub output_path: String,
+    /// Omit or use 2 for current V2 streaming; use 1 for explicit legacy V1 output.
+    #[serde(default)]
+    pub protocol_version: Option<u8>,
+    /// Algorithm-agile options used when protocolVersion is 2.
+    #[serde(default)]
+    pub v2: Option<StreamingSignV2OptionsDto>,
     #[serde(default)]
     pub options: SignDetachedOptionsDto,
     #[serde(default)]
@@ -129,6 +147,12 @@ pub struct StreamingDetachedRevisionArgs {
 pub struct StreamingVerifyArgs {
     pub operation_id: String,
     pub input_path: String,
+    /// Omit or use 2 for version-aware V2 streaming verification; use 1 for legacy V1 only.
+    #[serde(default)]
+    pub protocol_version: Option<u8>,
+    /// Additional V2 trust and format options.
+    #[serde(default)]
+    pub v2: Option<StreamingVerifyV2OptionsDto>,
     #[serde(default)]
     pub target: VerifyTargetDto,
     #[serde(default)]
@@ -143,12 +167,72 @@ pub struct StreamingDetachedVerifyArgs {
     pub operation_id: String,
     pub input_path: String,
     pub envelope_path: String,
+    /// Omit or use 2 for version-aware V2 streaming verification; use 1 for legacy V1 only.
+    #[serde(default)]
+    pub protocol_version: Option<u8>,
+    /// Additional V2 trust and format options.
+    #[serde(default)]
+    pub v2: Option<StreamingVerifyV2OptionsDto>,
     #[serde(default)]
     pub target: VerifyTargetDto,
     #[serde(default)]
     pub source: Option<HistorySource>,
     #[serde(default)]
     pub streaming: StreamingFileOptionsDto,
+}
+
+/// Algorithm-agile options for native-path V2 streaming operations.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamingSignV2OptionsDto {
+    /// Registered signature algorithm IDs; omission uses Ed25519 + ML-DSA-87.
+    pub algorithms: Option<Vec<String>>,
+    /// Namespaced V2 hash algorithm ID, e.g. "hash:sha-512".
+    pub hash_algorithm: Option<String>,
+    /// Optional signer admission and algorithm policy for a new envelope.
+    pub policy: Option<EnvelopePolicyOptionsV2>,
+    /// Trusted signer references or complete algorithm-indexed public-key descriptors.
+    pub expected_signers: Option<Vec<StreamingSignerRefV2Dto>>,
+    /// Existing detached V2 MJKSIG container to extend; bounded to MAX_ENVELOPE_BYTES.
+    pub existing_envelope: Option<FileInput>,
+    /// Optional exact next file-version entry supplied by a workflow service.
+    pub file_version: Option<FileVersionV2Input>,
+    /// Optional V2 TSA token for detached signing.
+    pub tsa: Option<MajikTimestampV2>,
+    /// Independently trusted TSA signer used to validate the token before attachment.
+    pub trusted_tsa_signer: Option<ExpectedSignerV2>,
+    /// Force the generic universal-trailer handler.
+    #[serde(default)]
+    pub force_fallback: bool,
+}
+
+/// V2 signer source accepted by native streaming commands.
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged, rename_all_fields = "camelCase")]
+pub enum StreamingSignerRefV2Dto {
+    /// Resolve a locally stored contact.
+    Contact { contact_id: String },
+    /// Resolve a locally stored account.
+    Account { account_id: String },
+    /// Use an independently supplied algorithm-indexed public-key set.
+    Expected(ExpectedSignerV2),
+}
+
+/// Additional V2 verification policy for native-path streaming.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamingVerifyV2OptionsDto {
+    /// Additional expected signer references or independently trusted public keys.
+    pub expected_signers: Option<Vec<StreamingSignerRefV2Dto>>,
+    /// Permit embedded keys for signers not supplied by the caller.
+    pub allow_embedded_signers: Option<bool>,
+    /// Require this signer to be present and valid in the returned result.
+    pub expected_signer_id: Option<String>,
+    /// MIME type override.
+    pub mime_type: Option<String>,
+    /// Force the generic universal-trailer handler.
+    #[serde(default)]
+    pub force_fallback: bool,
 }
 
 #[derive(Serialize)]
@@ -161,7 +245,8 @@ struct StreamingOutputDto {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct StreamingSignResultDto {
-    signature: MajikSignatureJSON,
+    signature: serde_json::Value,
+    protocol_version: u8,
     output: StreamingOutputDto,
     source_size_bytes: u64,
     handler: String,
@@ -171,7 +256,26 @@ pub struct StreamingSignResultDto {
 impl From<StreamingEmbeddedSignResult> for StreamingSignResultDto {
     fn from(result: StreamingEmbeddedSignResult) -> Self {
         Self {
-            signature: result.signature.to_json(),
+            signature: serde_json::to_value(result.signature.to_json())
+                .expect("signature JSON is serializable"),
+            protocol_version: 1,
+            output: StreamingOutputDto {
+                path: result.output.path,
+                size_bytes: result.output.size_bytes,
+            },
+            source_size_bytes: result.source_size_bytes,
+            handler: result.handler,
+            mime_type: result.mime_type,
+        }
+    }
+}
+
+impl From<StreamingEmbeddedSignResultV2> for StreamingSignResultDto {
+    fn from(result: StreamingEmbeddedSignResultV2) -> Self {
+        Self {
+            signature: serde_json::to_value(result.signature.to_json())
+                .expect("signature JSON is serializable"),
+            protocol_version: 2,
             output: StreamingOutputDto {
                 path: result.output.path,
                 size_bytes: result.output.size_bytes,
@@ -186,7 +290,26 @@ impl From<StreamingEmbeddedSignResult> for StreamingSignResultDto {
 impl From<StreamingDetachedSignResult> for StreamingSignResultDto {
     fn from(result: StreamingDetachedSignResult) -> Self {
         Self {
-            signature: result.signature.to_json(),
+            signature: serde_json::to_value(result.signature.to_json())
+                .expect("signature JSON is serializable"),
+            protocol_version: 1,
+            output: StreamingOutputDto {
+                path: result.output.path,
+                size_bytes: result.output.size_bytes,
+            },
+            source_size_bytes: result.source_size_bytes,
+            handler: result.handler,
+            mime_type: result.mime_type,
+        }
+    }
+}
+
+impl From<StreamingDetachedSignResultV2> for StreamingSignResultDto {
+    fn from(result: StreamingDetachedSignResultV2) -> Self {
+        Self {
+            signature: serde_json::to_value(result.signature.to_json())
+                .expect("signature JSON is serializable"),
+            protocol_version: 2,
             output: StreamingOutputDto {
                 path: result.output.path,
                 size_bytes: result.output.size_bytes,
@@ -371,6 +494,394 @@ fn validate_file_input_metadata(input: &FileInput, field: &str) -> Res<()> {
         }
     }
     Ok(())
+}
+
+fn validate_streaming_v2_signer_refs(refs: Option<&[StreamingSignerRefV2Dto]>) -> Res<()> {
+    let Some(refs) = refs else {
+        return Ok(());
+    };
+    if refs.len() > MAX_BATCH_EXPECTED_SIGNERS {
+        return Err(SignatureClientError::Invalid(
+            "V2 expectedSigners exceeds the configured streaming limit.".into(),
+        ));
+    }
+    for (index, reference) in refs.iter().enumerate() {
+        match reference {
+            StreamingSignerRefV2Dto::Contact { contact_id } => {
+                validate_bounded_text(contact_id, "v2.expectedSigners.contactId", 256)?;
+            }
+            StreamingSignerRefV2Dto::Account { account_id } => {
+                validate_bounded_text(account_id, "v2.expectedSigners.accountId", 256)?;
+            }
+            StreamingSignerRefV2Dto::Expected(expected) => {
+                validate_v2_expected_signer(expected, &format!("v2.expectedSigners[{index}]"))?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn validate_v2_expected_signer(expected: &ExpectedSignerV2, field: &str) -> Res<()> {
+    validate_bounded_text(&expected.signer_id, &format!("{field}.signerId"), 256)?;
+    if expected.keys.is_empty() || expected.keys.len() > 32 {
+        return Err(SignatureClientError::Invalid(format!(
+            "{field}.keys must contain 1–32 registered signature keys."
+        )));
+    }
+    let mut seen = std::collections::HashSet::with_capacity(expected.keys.len());
+    for (index, key) in expected.keys.iter().enumerate() {
+        validate_bounded_text(&key.id, &format!("{field}.keys[{index}].id"), 128)?;
+        validate_bounded_text(
+            &key.public_key,
+            &format!("{field}.keys[{index}].publicKey"),
+            32_768,
+        )?;
+        if !seen.insert(key.id.as_str()) {
+            return Err(SignatureClientError::Invalid(format!(
+                "{field}.keys contains a duplicate algorithm identifier."
+            )));
+        }
+    }
+    Ok(())
+}
+
+fn validate_streaming_v2_sign_options(
+    base: &SignFileOptionsDto,
+    extra: Option<&StreamingSignV2OptionsDto>,
+) -> Res<()> {
+    validate_sign_file_dto(base)?;
+    if base
+        .expected_signers
+        .as_ref()
+        .is_some_and(|refs| !refs.is_empty())
+    {
+        return Err(SignatureClientError::Invalid(
+            "V2 streaming signer references must be supplied through v2.expectedSigners.".into(),
+        ));
+    }
+    if base.prior_signed_file.is_some() {
+        return Err(SignatureClientError::Invalid(
+            "V2 streaming does not accept the legacy priorSignedFile input.".into(),
+        ));
+    }
+    if let Some(extra) = extra {
+        if let Some(algorithms) = extra.algorithms.as_deref() {
+            if algorithms.len() > 32 {
+                return Err(SignatureClientError::Invalid(
+                    "V2 algorithms exceeds the 32-entry limit.".into(),
+                ));
+            }
+            let mut seen = std::collections::HashSet::with_capacity(algorithms.len());
+            for algorithm in algorithms {
+                validate_bounded_text(algorithm, "v2.algorithms[]", 128)?;
+                if !seen.insert(algorithm.as_str()) {
+                    return Err(SignatureClientError::Invalid(
+                        "V2 algorithms must not contain duplicates.".into(),
+                    ));
+                }
+            }
+        }
+        if let Some(hash) = extra.hash_algorithm.as_deref() {
+            validate_bounded_text(hash, "v2.hashAlgorithm", 128)?;
+        }
+        validate_streaming_v2_signer_refs(extra.expected_signers.as_deref())?;
+        if let Some(signer) = extra.trusted_tsa_signer.as_ref() {
+            validate_v2_expected_signer(signer, "v2.trustedTsaSigner")?;
+            if extra.tsa.is_none() {
+                return Err(SignatureClientError::Invalid(
+                    "v2.trustedTsaSigner requires a v2.tsa token.".into(),
+                ));
+            }
+        }
+        if let Some(envelope) = extra.existing_envelope.as_ref() {
+            validate_file_input_metadata(envelope, "v2.existingEnvelope")?;
+        }
+    }
+    Ok(())
+}
+
+fn validate_streaming_v2_verify_options(
+    base: &VerifyTargetDto,
+    extra: Option<&StreamingVerifyV2OptionsDto>,
+) -> Res<()> {
+    if base.address.is_some() {
+        return Err(SignatureClientError::Invalid(
+            "V2 streaming verification requires algorithm-indexed signer keys; wallet address targets are not supported.".into(),
+        ));
+    }
+    if let Some(extra) = extra {
+        validate_streaming_v2_signer_refs(extra.expected_signers.as_deref())?;
+        if let Some(expected_signer_id) = extra.expected_signer_id.as_deref() {
+            validate_bounded_text(expected_signer_id, "v2.expectedSignerId", 256)?;
+        }
+        if let Some(mime_type) = extra.mime_type.as_deref() {
+            validate_bounded_text(mime_type, "v2.mimeType", 1_024)?;
+        }
+    }
+    Ok(())
+}
+
+fn resolve_streaming_v2_signers(
+    client: &SignatureClient,
+    refs: Option<&[StreamingSignerRefV2Dto]>,
+    algorithms: Option<&[String]>,
+) -> Res<Vec<ExpectedSignerV2>> {
+    let Some(refs) = refs else {
+        return Ok(Vec::new());
+    };
+    if refs.len() > MAX_BATCH_EXPECTED_SIGNERS {
+        return Err(SignatureClientError::Invalid(
+            "expectedSigners exceeds the configured streaming limit.".into(),
+        ));
+    }
+    let mut output = Vec::with_capacity(refs.len());
+    for reference in refs {
+        let signer = match reference {
+            StreamingSignerRefV2Dto::Contact { contact_id } => client
+                .build_expected_signers_v2(&[SignerRefV2::Contact(contact_id)], algorithms)?
+                .into_iter()
+                .next()
+                .ok_or_else(|| {
+                    SignatureClientError::Invalid("Contact has no registered signing keys.".into())
+                })?,
+            StreamingSignerRefV2Dto::Account { account_id } => {
+                client.expected_signer_v2_for_account(Some(account_id), algorithms)?
+            }
+            StreamingSignerRefV2Dto::Expected(expected) => expected.clone(),
+        };
+        output.push(signer);
+    }
+    Ok(output)
+}
+
+fn streaming_v2_sign_options(
+    client: &SignatureClient,
+    base: &SignFileOptionsDto,
+    extra: Option<StreamingSignV2OptionsDto>,
+) -> Res<SignFileV2Options> {
+    let extra = extra.unwrap_or_default();
+    let hash_algorithm = extra
+        .hash_algorithm
+        .as_deref()
+        .map(HashAlgorithmId::parse)
+        .transpose()?;
+    let expected_signers = resolve_streaming_v2_signers(
+        client,
+        extra.expected_signers.as_deref(),
+        extra.algorithms.as_deref(),
+    )?;
+    let existing_envelope = extra
+        .existing_envelope
+        .as_ref()
+        .map(|input| {
+            validate_file_input_metadata(input, "v2.existingEnvelope")?;
+            input
+                .load_with(LoadLimits {
+                    max_bytes: MAX_ENVELOPE_BYTES,
+                    allow_empty: false,
+                })
+                .map(|loaded| EnvelopeInputV2::Mjksig(loaded.bytes))
+        })
+        .transpose()?;
+    Ok(SignFileV2Options {
+        algorithms: extra.algorithms,
+        hash_algorithm,
+        content_type: base.content_type.clone(),
+        timestamp: base.timestamp.clone(),
+        valid_until: base.valid_until.clone(),
+        session_context_hash: None,
+        existing_envelope,
+        file_version: extra.file_version,
+        message: base.message.clone(),
+        mime_type: base.mime_type.clone(),
+        force_fallback: extra.force_fallback,
+        policy: extra.policy,
+        expected_signers: (!expected_signers.is_empty()).then_some(expected_signers),
+    })
+}
+
+fn sign_detached_base_options(dto: &SignDetachedOptionsDto) -> SignFileOptionsDto {
+    SignFileOptionsDto {
+        content_type: dto.content_type.clone(),
+        timestamp: dto.timestamp.clone(),
+        mime_type: dto.mime_type.clone(),
+        expected_signers: None,
+        valid_until: dto.valid_until.clone(),
+        prior_signed_file: None,
+        message: dto.message.clone(),
+        save_history: dto.save_history,
+    }
+}
+
+fn streaming_v2_verify_options(
+    client: &SignatureClient,
+    base: &VerifyTargetDto,
+    extra: Option<StreamingVerifyV2OptionsDto>,
+) -> Res<(VerifyFileV2Options, Option<String>)> {
+    let extra = extra.unwrap_or_default();
+    let mut refs = extra.expected_signers.unwrap_or_default();
+    if let Some(account_id) = base.account_id.as_ref() {
+        refs.push(StreamingSignerRefV2Dto::Account {
+            account_id: account_id.clone(),
+        });
+    }
+    if let Some(contact_id) = base.contact_id.as_ref() {
+        refs.push(StreamingSignerRefV2Dto::Contact {
+            contact_id: contact_id.clone(),
+        });
+    }
+    if base.address.is_some() {
+        return Err(SignatureClientError::Invalid(
+            "V2 streaming verification requires algorithm-indexed signer keys; use v2.expectedSigners or a local account/contact instead of legacy address targets.".into(),
+        ));
+    }
+    let expected_signers = resolve_streaming_v2_signers(client, Some(&refs), None)?;
+    let expected_signer_id = extra
+        .expected_signer_id
+        .or_else(|| base.expected_signer_id.clone());
+    let allow_embedded_signers = extra
+        .allow_embedded_signers
+        .unwrap_or(expected_signers.is_empty() || expected_signer_id.is_some());
+    let now = base
+        .now
+        .as_deref()
+        .map(|value| {
+            value.parse::<jiff::Timestamp>().map_err(|_| {
+                SignatureClientError::Invalid(format!("Invalid \"now\" timestamp: {value}"))
+            })
+        })
+        .transpose()?;
+    Ok((
+        VerifyFileV2Options {
+            expected_signers: if expected_signers.is_empty() && allow_embedded_signers {
+                None
+            } else {
+                Some(expected_signers)
+            },
+            allow_embedded_signers,
+            now,
+            mime_type: extra.mime_type.or_else(|| base.mime_type.clone()),
+            force_fallback: extra.force_fallback,
+        },
+        expected_signer_id,
+    ))
+}
+
+fn apply_expected_v2_signer(
+    mut result: majik_signature_client::majik_signature::FileVerificationV2,
+    expected_signer_id: Option<&str>,
+) -> majik_signature_client::majik_signature::FileVerificationV2 {
+    if let Some(expected_signer_id) = expected_signer_id {
+        match result
+            .results
+            .iter()
+            .find(|entry| entry.verification.signer_id.as_deref() == Some(expected_signer_id))
+        {
+            Some(selected) => {
+                result.valid = selected.verification.valid
+                    && result.policy_integrity.valid
+                    && result.version_chain_integrity.valid
+                    && result.seal_integrity.valid;
+                if !result.valid {
+                    result.reason = selected
+                        .verification
+                        .reason
+                        .clone()
+                        .or_else(|| result.policy_integrity.reason.clone())
+                        .or_else(|| result.version_chain_integrity.reason.clone())
+                        .or_else(|| result.seal_integrity.reason.clone());
+                }
+            }
+            None => {
+                result.valid = false;
+                result.reason = Some(format!(
+                    "No V2 signature was found for expected signer {expected_signer_id}"
+                ));
+            }
+        }
+    }
+    result
+}
+
+fn streaming_verification_value<T: serde::Serialize>(
+    protocol_version: u8,
+    verification: T,
+) -> Res<serde_json::Value> {
+    let mut value = serde_json::to_value(verification)?;
+    let object = value.as_object_mut().ok_or_else(|| {
+        SignatureClientError::Invalid("Streaming verification result is not a JSON object.".into())
+    })?;
+    object.insert(
+        "protocolVersion".into(),
+        serde_json::Value::from(protocol_version),
+    );
+    Ok(value)
+}
+
+fn streaming_v2_verification_value(
+    protocol_version: u8,
+    verification: majik_signature_client::majik_signature::FileVerificationV2,
+) -> Res<serde_json::Value> {
+    let majik_signature_client::majik_signature::FileVerificationV2 {
+        valid,
+        revision_aware,
+        file_content_valid,
+        results,
+        envelope,
+        handler,
+        mime_type,
+        policy_integrity,
+        version_chain_integrity,
+        seal_integrity,
+        reason,
+    } = verification;
+
+    let results: Res<Vec<serde_json::Value>> = results
+        .into_iter()
+        .map(|entry| {
+            let key_source = match entry.key_source {
+                majik_signature_client::majik_signature::VerificationKeySourceV2::Caller => {
+                    "caller"
+                }
+                majik_signature_client::majik_signature::VerificationKeySourceV2::Embedded => {
+                    "embedded"
+                }
+            };
+            Ok(serde_json::json!({
+                "verification": serde_json::to_value(entry.verification)?,
+                "keySource": key_source,
+                "handler": entry.handler,
+                "commitmentOnly": entry.commitment_only,
+                "revisionVersion": entry.revision_version,
+            }))
+        })
+        .collect();
+    let results = results?;
+
+    let mut value = serde_json::json!({
+        "protocolVersion": protocol_version,
+        "valid": valid,
+        "revisionAware": revision_aware,
+        "fileContentValid": file_content_valid,
+        "results": results,
+        "handler": handler,
+        "mimeType": mime_type,
+        "policyIntegrity": serde_json::to_value(policy_integrity)?,
+        "versionChainIntegrity": serde_json::to_value(version_chain_integrity)?,
+        "sealIntegrity": serde_json::to_value(seal_integrity)?,
+        "reason": reason,
+    });
+
+    if let Some(envelope) = envelope {
+        let object = value.as_object_mut().ok_or_else(|| {
+            SignatureClientError::Invalid(
+                "V2 streaming verification result is not a JSON object.".into(),
+            )
+        })?;
+        object.insert("envelope".into(), serde_json::to_value(envelope)?);
+    }
+
+    Ok(value)
 }
 
 fn validate_sign_file_dto(dto: &SignFileOptionsDto) -> Res<()> {
@@ -624,6 +1135,8 @@ pub async fn sign_file_embedded_stream<R: Runtime>(
         operation_id,
         input_path,
         output_path,
+        protocol_version,
+        v2,
         options,
         ctx,
         streaming,
@@ -633,11 +1146,32 @@ pub async fn sign_file_embedded_stream<R: Runtime>(
     validate_native_path(&input_path, "inputPath")?;
     validate_native_path(&output_path, "outputPath")?;
     validate_streaming_options(&streaming)?;
+    let version = protocol_version.unwrap_or(2);
+    if !matches!(version, 1 | 2) {
+        return Err(SignatureClientError::Invalid(
+            "protocolVersion must be 1 or 2.".into(),
+        ));
+    }
+    if version == 2 {
+        validate_streaming_v2_sign_options(&options, v2.as_ref())?;
+        if v2
+            .as_ref()
+            .is_some_and(|extra| extra.tsa.is_some() || extra.trusted_tsa_signer.is_some())
+        {
+            return Err(SignatureClientError::Invalid(
+                "V2 TSA options are supported only for detached streaming signing.".into(),
+            ));
+        }
+    }
+    if version == 1 && v2.is_some() {
+        return Err(SignatureClientError::Invalid(
+            "V2 options cannot be combined with protocolVersion: 1.".into(),
+        ));
+    }
     let progress_id = operation_id.clone();
 
     state
         .run_stream(operation_id, move |client, cancellation| {
-            let options = sign_file_options(client, options)?;
             let context = ctx.to_ctx();
             run_with_streaming_options(
                 client,
@@ -646,16 +1180,31 @@ pub async fn sign_file_embedded_stream<R: Runtime>(
                 cancellation,
                 streaming,
                 move |client, stream| {
-                    client
-                        .sign_file_embedded_stream_v1(
-                            &input_path,
-                            &output_path,
-                            &options,
-                            &context,
-                            stream,
-                            overwrite,
-                        )
-                        .map(StreamingSignResultDto::from)
+                    if version == 1 {
+                        let options = sign_file_options(client, options.clone())?;
+                        client
+                            .sign_file_embedded_stream_v1(
+                                &input_path,
+                                &output_path,
+                                &options,
+                                &context,
+                                stream,
+                                overwrite,
+                            )
+                            .map(StreamingSignResultDto::from)
+                    } else {
+                        let options = streaming_v2_sign_options(client, &options, v2.clone())?;
+                        client
+                            .sign_file_embedded_stream(
+                                &input_path,
+                                &output_path,
+                                &options,
+                                &context,
+                                stream,
+                                overwrite,
+                            )
+                            .map(StreamingSignResultDto::from)
+                    }
                 },
             )
         })
@@ -672,6 +1221,8 @@ pub async fn sign_file_detached_stream<R: Runtime>(
         operation_id,
         input_path,
         output_path,
+        protocol_version,
+        v2,
         options,
         ctx,
         streaming,
@@ -681,11 +1232,39 @@ pub async fn sign_file_detached_stream<R: Runtime>(
     validate_native_path(&input_path, "inputPath")?;
     validate_native_path(&output_path, "outputPath")?;
     validate_streaming_options(&streaming)?;
+    let version = protocol_version.unwrap_or(2);
+    if !matches!(version, 1 | 2) {
+        return Err(SignatureClientError::Invalid(
+            "protocolVersion must be 1 or 2.".into(),
+        ));
+    }
+    if version == 2 {
+        validate_detached_sign_dto(&options)?;
+        if options
+            .expected_signers
+            .as_ref()
+            .is_some_and(|refs| !refs.is_empty())
+            || options.existing_envelope.is_some()
+            || options.prior_file.is_some()
+            || options.tsa.is_some()
+            || options.session_context_hash.is_some()
+        {
+            return Err(SignatureClientError::Invalid(
+                "V2 detached streaming uses v2.expectedSigners, v2.existingEnvelope and v2.tsa; legacy detached options cannot be mixed with the V2 option object.".into(),
+            ));
+        }
+        let base = sign_detached_base_options(&options);
+        validate_streaming_v2_sign_options(&base, v2.as_ref())?;
+    }
+    if version == 1 && v2.is_some() {
+        return Err(SignatureClientError::Invalid(
+            "V2 options cannot be combined with protocolVersion: 1.".into(),
+        ));
+    }
     let progress_id = operation_id.clone();
 
     state
         .run_stream(operation_id, move |client, cancellation| {
-            let options = detached_file_options(client, options)?;
             let context = ctx.to_ctx();
             run_with_streaming_options(
                 client,
@@ -694,16 +1273,54 @@ pub async fn sign_file_detached_stream<R: Runtime>(
                 cancellation,
                 streaming,
                 move |client, stream| {
-                    client
-                        .sign_file_detached_stream_v1(
-                            &input_path,
-                            &output_path,
-                            &options,
-                            &context,
-                            stream,
-                            overwrite,
-                        )
-                        .map(StreamingSignResultDto::from)
+                    if version == 1 {
+                        let options = detached_file_options(client, options.clone())?;
+                        client
+                            .sign_file_detached_stream_v1(
+                                &input_path,
+                                &output_path,
+                                &options,
+                                &context,
+                                stream,
+                                overwrite,
+                            )
+                            .map(StreamingSignResultDto::from)
+                    } else {
+                        if options.tsa.is_some() {
+                            return Err(SignatureClientError::Invalid(
+                                "V2 detached streaming requires the V2 tsa option under v2.".into(),
+                            ));
+                        }
+                        let extra = v2.clone().unwrap_or_default();
+                        let tsa = extra.tsa.clone();
+                        let trusted_tsa_signer = extra.trusted_tsa_signer.clone();
+                        let base = sign_detached_base_options(&options);
+                        let sign_options = streaming_v2_sign_options(client, &base, Some(extra))?;
+                        match tsa.as_ref() {
+                            Some(token) => client
+                                .sign_file_detached_stream_with_tsa(
+                                    &input_path,
+                                    &output_path,
+                                    &sign_options,
+                                    token,
+                                    trusted_tsa_signer.as_ref(),
+                                    &context,
+                                    stream,
+                                    overwrite,
+                                )
+                                .map(StreamingSignResultDto::from),
+                            None => client
+                                .sign_file_detached_stream(
+                                    &input_path,
+                                    &output_path,
+                                    &sign_options,
+                                    &context,
+                                    stream,
+                                    overwrite,
+                                )
+                                .map(StreamingSignResultDto::from),
+                        }
+                    }
                 },
             )
         })
@@ -817,10 +1434,12 @@ pub async fn verify_file_embedded_stream<R: Runtime>(
     state: State<'_, SigHandle>,
     app: AppHandle<R>,
     args: StreamingVerifyArgs,
-) -> Res<VerifyResult> {
+) -> Res<serde_json::Value> {
     let StreamingVerifyArgs {
         operation_id,
         input_path,
+        protocol_version,
+        v2,
         target,
         source,
         streaming,
@@ -829,11 +1448,19 @@ pub async fn verify_file_embedded_stream<R: Runtime>(
     validate_native_path(&input_path, "inputPath")?;
     validate_verification_target(&target)?;
     validate_streaming_options(&streaming)?;
+    let version = protocol_version.unwrap_or(2);
+    if !matches!(version, 1 | 2) {
+        return Err(SignatureClientError::Invalid(
+            "protocolVersion must be 1 or 2.".into(),
+        ));
+    }
+    if version == 2 {
+        validate_streaming_v2_verify_options(&target, v2.as_ref())?;
+    }
     let progress_id = operation_id.clone();
 
     state
         .run_stream(operation_id, move |client, cancellation| {
-            let target = ResolvedTarget::new(client, &target)?;
             run_with_streaming_options(
                 client,
                 app,
@@ -841,12 +1468,32 @@ pub async fn verify_file_embedded_stream<R: Runtime>(
                 cancellation,
                 streaming,
                 move |client, stream| {
-                    client.verify_file_embedded_stream(
-                        &input_path,
-                        &target.target(None),
-                        stream,
-                        source.unwrap_or(HistorySource::Gui),
-                    )
+                    if version == 1 {
+                        let target = ResolvedTarget::new(client, &target)?;
+                        let result = client.verify_file_embedded_stream_v1(
+                            &input_path,
+                            &target.target(None),
+                            stream,
+                            source.unwrap_or(HistorySource::Gui),
+                        )?;
+                        streaming_verification_value(1, result)
+                    } else {
+                        let (options, expected_signer_id) =
+                            streaming_v2_verify_options(client, &target, v2.clone())?;
+                        let context = OpContext {
+                            source: source.unwrap_or(HistorySource::Gui),
+                            ..Default::default()
+                        };
+                        let result = client.verify_file_embedded_stream(
+                            &input_path,
+                            Some(&options),
+                            &context,
+                            stream,
+                        )?;
+                        let result =
+                            apply_expected_v2_signer(result, expected_signer_id.as_deref());
+                        streaming_v2_verification_value(2, result)
+                    }
                 },
             )
         })
@@ -858,11 +1505,13 @@ pub async fn verify_file_detached_stream<R: Runtime>(
     state: State<'_, SigHandle>,
     app: AppHandle<R>,
     args: StreamingDetachedVerifyArgs,
-) -> Res<VerifyResult> {
+) -> Res<serde_json::Value> {
     let StreamingDetachedVerifyArgs {
         operation_id,
         input_path,
         envelope_path,
+        protocol_version,
+        v2,
         target,
         source,
         streaming,
@@ -872,11 +1521,19 @@ pub async fn verify_file_detached_stream<R: Runtime>(
     validate_native_path(&envelope_path, "envelopePath")?;
     validate_verification_target(&target)?;
     validate_streaming_options(&streaming)?;
+    let version = protocol_version.unwrap_or(2);
+    if !matches!(version, 1 | 2) {
+        return Err(SignatureClientError::Invalid(
+            "protocolVersion must be 1 or 2.".into(),
+        ));
+    }
+    if version == 2 {
+        validate_streaming_v2_verify_options(&target, v2.as_ref())?;
+    }
     let progress_id = operation_id.clone();
 
     state
         .run_stream(operation_id, move |client, cancellation| {
-            let target = ResolvedTarget::new(client, &target)?;
             run_with_streaming_options(
                 client,
                 app,
@@ -884,13 +1541,34 @@ pub async fn verify_file_detached_stream<R: Runtime>(
                 cancellation,
                 streaming,
                 move |client, stream| {
-                    client.verify_file_detached_stream(
-                        &input_path,
-                        &envelope_path,
-                        &target.target(None),
-                        stream,
-                        source.unwrap_or(HistorySource::Gui),
-                    )
+                    if version == 1 {
+                        let target = ResolvedTarget::new(client, &target)?;
+                        let result = client.verify_file_detached_stream_v1(
+                            &input_path,
+                            &envelope_path,
+                            &target.target(None),
+                            stream,
+                            source.unwrap_or(HistorySource::Gui),
+                        )?;
+                        streaming_verification_value(1, result)
+                    } else {
+                        let (options, expected_signer_id) =
+                            streaming_v2_verify_options(client, &target, v2.clone())?;
+                        let context = OpContext {
+                            source: source.unwrap_or(HistorySource::Gui),
+                            ..Default::default()
+                        };
+                        let result = client.verify_file_detached_stream(
+                            &input_path,
+                            &envelope_path,
+                            Some(&options),
+                            &context,
+                            stream,
+                        )?;
+                        let result =
+                            apply_expected_v2_signer(result, expected_signer_id.as_deref());
+                        streaming_v2_verification_value(2, result)
+                    }
                 },
             )
         })
@@ -1430,6 +2108,25 @@ pub async fn verify_mjks_map_paths_stream<R: Runtime>(
 #[cfg(test)]
 mod boundary_tests {
     use super::*;
+
+    #[test]
+    fn parses_v2_signer_references_with_camel_case_ipc_fields() {
+        let account: StreamingSignerRefV2Dto =
+            serde_json::from_value(serde_json::json!({ "accountId": "account-123" }))
+                .expect("account reference should deserialize");
+        assert!(matches!(
+            account,
+            StreamingSignerRefV2Dto::Account { account_id } if account_id == "account-123"
+        ));
+
+        let contact: StreamingSignerRefV2Dto =
+            serde_json::from_value(serde_json::json!({ "contactId": "contact-123" }))
+                .expect("contact reference should deserialize");
+        assert!(matches!(
+            contact,
+            StreamingSignerRefV2Dto::Contact { contact_id } if contact_id == "contact-123"
+        ));
+    }
 
     #[test]
     fn rejects_empty_overlong_and_unsafe_native_paths() {

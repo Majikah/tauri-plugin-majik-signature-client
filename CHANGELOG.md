@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.0
+
+- Upgrade the Rust client dependency to the published `majik-signature-client 2.3.0`.
+- Make embedded and detached native-path single-file streaming V2-default, matching the Rust and TypeScript client protocol contract.
+- Preserve explicit V1 single-file streaming through `protocolVersion: 1`; V2 verification returns the complete algorithm-aware file-verification and envelope-integrity result.
+- Accept algorithm selection, tagged hash selection, V2 signer policies, trusted signer references, file-version metadata and V2 TSA inputs over the streaming IPC boundary.
+- Keep prior-path revision commands and native-path batch streaming as explicit legacy V1 compatibility workflows until equivalent V2 native-path APIs are available.
+
 ## 2.2.0
 
 - Expose crypto-agile key registry operations through seven new Tauri commands.

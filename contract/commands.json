@@ -1,6 +1,6 @@
 {
   "plugin": "majik-signature-client",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "eventChannel": "majik-signature-client:event",
   "streamProgressEventChannel": "majik-signature-client:stream-progress",
   "eventTypes": [
@@ -798,13 +798,13 @@
     {
       "name": "verify_file_embedded_stream",
       "parameters": "args: StreamingVerifyArgs",
-      "result": "VerifyResult",
+      "result": "serde_json::Value",
       "module": "stream_commands"
     },
     {
       "name": "verify_file_detached_stream",
       "parameters": "args: StreamingDetachedVerifyArgs",
-      "result": "VerifyResult",
+      "result": "serde_json::Value",
       "module": "stream_commands"
     },
     {
