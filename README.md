@@ -113,8 +113,9 @@ Use the streaming commands when files may be large (including multi-gigabyte MOV
 | `sign_file_detached_stream` | Stream-sign a file and atomically publish a small `.mjksig` sidecar |
 | `verify_file_embedded_stream` | Verify an embedded signature from a native path |
 | `verify_file_detached_stream` | Verify a native file against a native `.mjksig` sidecar |
-| `sign_file_embedded_stream_with_prior` | Verify a previous signed file path and append an embedded revision |
-| `sign_file_detached_stream_with_prior` | Verify a prior file path and sidecar, then append a detached revision |
+| `sign_file_embedded_stream_with_prior` / `sign_file_detached_stream_with_prior` | V1 compatibility revision workflows |
+| `sign_file_embedded_stream_with_prior_v2` | Verify the prior V2 signed file path and append an embedded V2 revision |
+| `sign_file_detached_stream_with_prior_v2` | Verify the prior file path and V2 sidecar, then append a detached V2 revision |
 | `cancel_stream` | Cancel an active streaming operation by its operation ID |
 
 The plugin profiles available RAM (including common cgroup v1/v2 limits) and recommends a bounded automatic chunk size. It uses `sysinfo` 0.40.4, whose `System::new()` can fail; a failed probe falls back to finite cgroup memory limits when available, otherwise to a conservative low-memory recommendation. Explicit TypeScript `chunkSize` overrides are honored within 64 KiB–64 MiB. If an allocation returns the stable `memoryAllocation` error, the plugin retries with the lower system recommendation and then progressively smaller sizes unless `strictChunkSize` is enabled. Progress events identify the attempt and effective chunk size so the frontend can reset progress when a retry begins. Fallible allocation catches ordinary reservation failures; no in-process Rust strategy can guarantee recovery if the operating system terminates the process under severe memory pressure.
@@ -123,7 +124,7 @@ The `get_system_profile` and `get_recommended_streaming_config` commands expose 
 
 Each streaming request carries a unique `operationId`, native `inputPath` and `outputPath` values, and optional `streaming` settings: `chunkSize` (64 KiB–64 MiB; omitted defaults to a system recommendation; 1 MiB is the Rust client fallback) and `maxBytes` (no default total-file-size cap). Signing accepts an `overwrite` flag; it defaults to `false`. Revision methods require `priorFilePath`; the legacy in-memory `priorFile` / `priorSignedFile` option is rejected for these methods.
 
-### Signature protocol selection
+### Signature protocol selection (2.3.1)
 
 The single-file embedded and detached streaming commands default to signature protocol V2, matching `majik-signature-client 2.3.0`. The returned `signature` is the complete V1 or V2 record and includes `protocolVersion`.
 
@@ -131,8 +132,9 @@ The single-file embedded and detached streaming commands default to signature pr
 - Set `protocolVersion: 1` to explicitly create a legacy V1 signature.
 - Use the optional `v2` object for `algorithms`, `hashAlgorithm`, `policy`, `expectedSigners`, `fileVersion`, and detached `tsa` / `trustedTsaSigner` options.
 - V2 verification is version-aware and returns the full `FileVerificationV2` structure, including per-signer key sources, content validity, policy integrity, revision-chain integrity and seal integrity. Use `target.accountId`, `target.contactId`, or `v2.expectedSigners` to provide independent trust. Embedded signer keys are not independent identity proof.
-- `sign_file_embedded_stream_with_prior` and `sign_file_detached_stream_with_prior` remain V1 compatibility commands. V2 revision continuation can use an existing V2 envelope in the input file or explicit V2 file-version metadata; a separate native prior-file-path V2 overload is not part of client 2.3.0 yet.
-- Native-path `sign_batch_detached_paths_stream` and `verify_mjks_map_paths_stream` remain V1 streaming compatibility operations. The V2 reader-based batch APIs are not the same as a format-aware native-path batch API and are not silently substituted here.
+- The original `sign_file_embedded_stream_with_prior` and `sign_file_detached_stream_with_prior` commands remain V1 compatibility operations. Use the explicit `_v2` command variants for prior-path V2 revisions.
+- The original `sign_batch_detached_paths_stream` and `verify_mjks_map_paths_stream` commands remain V1 compatibility operations. Use `sign_batch_detached_paths_stream_v2` and `verify_v2_mjks_map_paths_stream` for format-aware native-path V2 batches.
+- V2 MJKSMAP verification accepts algorithm-indexed `expectedSigners`; embedded keys are self-asserted and must be explicitly enabled when no independent signer keys are supplied. `requiredAlgorithms` enforces the complete exact algorithm set; `mimeType` is a fallback only when an input has no explicit MIME override.
 
 
 Progress is emitted on the dedicated `majik-signature-client:stream-progress` event channel as `{ type: "stream-progress", payload: { operationId, bytesProcessed, totalBytes } }`. This separate channel avoids refreshing the signature read-model for high-frequency progress notifications. Invoke `cancel_stream` with the same `operationId` to request cancellation. Cancellation is checked between bounded read/write steps and can be requested without acquiring the signature client's mutex. The returned signing result contains signature metadata and output path/size only, never the source file bytes.
@@ -169,9 +171,9 @@ try {
 ```
 
 
-## Native-path streaming batches (1.6.0)
+## Native-path streaming batches (V1 and V2)
 
-Version 1.6.0 adds native detached batch signing and MJKSMAP streaming verification. Source documents remain on disk and do not cross the webview IPC boundary. The Rust core validates the full manifest metadata before opening source files.
+Version 1.6.0 adds native detached batch signing and MJKSMAP streaming verification. Source documents remain on disk and do not cross the webview IPC boundary. The Rust core validates the full manifest metadata before opening source files. Version 2.3.1 adds explicit V2 variants; the original command names remain V1 compatibility paths.
 
 \x60\x60\x60ts
 const unsubscribe = client.onStreamProgress((progress) => {
@@ -231,7 +233,7 @@ These operations are backed by `majik-key-client 1.4.0` through `majik-signature
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 160 commands cover:
+The 164 commands cover:
 
 | Area | Operations |
 |---|---|

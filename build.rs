@@ -159,6 +159,10 @@ const COMMANDS: &[&str] = &[
     "get_recommended_streaming_config",
     "sign_batch_detached_paths_stream",
     "verify_mjks_map_paths_stream",
+    "verify_v2_mjks_map_paths_stream",
+    "sign_batch_detached_paths_stream_v2",
+    "sign_file_detached_stream_with_prior_v2",
+    "sign_file_embedded_stream_with_prior_v2",
 ];
 
 fn main() {

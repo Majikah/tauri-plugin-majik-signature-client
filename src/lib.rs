@@ -193,6 +193,10 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
             stream_commands::get_recommended_streaming_config,
             stream_commands::sign_batch_detached_paths_stream,
             stream_commands::verify_mjks_map_paths_stream,
+            stream_commands::sign_file_embedded_stream_with_prior_v2,
+            stream_commands::sign_file_detached_stream_with_prior_v2,
+            stream_commands::sign_batch_detached_paths_stream_v2,
+            stream_commands::verify_v2_mjks_map_paths_stream,
         ])
         .setup(move |app, _api| {
             let client = SignatureClient::with_sqlite(conn)?;
