@@ -1,6 +1,6 @@
 {
   "plugin": "majik-signature-client",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "eventChannel": "majik-signature-client:event",
   "streamProgressEventChannel": "majik-signature-client:stream-progress",
   "eventTypes": [
@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 160,
+  "commandCount": 164,
   "commands": [
     {
       "name": "open_session",
@@ -835,6 +835,30 @@
       "name": "verify_mjks_map_paths_stream",
       "parameters": "args: StreamingBatchVerifyArgs",
       "result": "MapVerifyDto",
+      "module": "stream_commands"
+    },
+    {
+      "name": "sign_file_embedded_stream_with_prior_v2",
+      "parameters": "args: StreamingEmbeddedRevisionV2Args",
+      "result": "StreamingSignResultDto",
+      "module": "stream_commands"
+    },
+    {
+      "name": "sign_file_detached_stream_with_prior_v2",
+      "parameters": "args: StreamingDetachedRevisionV2Args",
+      "result": "StreamingSignResultDto",
+      "module": "stream_commands"
+    },
+    {
+      "name": "sign_batch_detached_paths_stream_v2",
+      "parameters": "args: StreamingBatchSignV2Args",
+      "result": "StreamingBatchSignResultDto",
+      "module": "stream_commands"
+    },
+    {
+      "name": "verify_v2_mjks_map_paths_stream",
+      "parameters": "args: StreamingBatchVerifyV2Args",
+      "result": "serde_json::Value",
       "module": "stream_commands"
     }
   ]

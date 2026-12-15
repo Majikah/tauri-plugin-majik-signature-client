@@ -16,20 +16,24 @@ use majik_signature_client::ipc::dto::{
 use majik_signature_client::ipc::input::{FileInput, LoadLimits};
 use majik_signature_client::logs::HistorySource;
 use majik_signature_client::majik_signature::core::hash::HashAlgorithmId;
+use majik_signature_client::majik_signature::protocol::v2::batch::{
+    BatchSignModeV2, BatchSignOptionsV2, BatchSignResultV2,
+};
+use majik_signature_client::majik_signature::protocol::v2::mjksmap::MajikSignatureMapV2;
 use majik_signature_client::majik_signature::protocol::v2::types::{
     FileVersionV2Input, MajikTimestampV2,
 };
 use majik_signature_client::majik_signature::{
     BatchSignMode, BatchSignOptions, BatchSignResult, EnvelopeInput, EnvelopeInputV2,
-    EnvelopePolicyOptionsV2, ExpectedSignerV2, SignFileV2Options, StreamingHashProgress,
-    VerifyFileV2Options,
+    EnvelopePolicyOptionsV2, ExpectedSignerV2, FileVerifyResultV2, FileVerifyStatusV2,
+    SignFileV2Options, StreamingHashProgress, VerificationKeySourceV2, VerifyFileV2Options,
 };
 use majik_signature_client::{
-    write_atomic_bytes, BatchStreamingFileOptions, OpContext, SignDetachedFileOptions,
-    SignFileOptions, SignatureClient, SignatureClientError, SignerRefV2, StreamingBatchPathInput,
-    StreamingBatchProgress, StreamingDetachedSignResult, StreamingDetachedSignResultV2,
-    StreamingEmbeddedSignResult, StreamingEmbeddedSignResultV2, StreamingFileOptions,
-    StreamingOutput,
+    write_atomic_bytes, BatchStreamingFileOptions, MjksMapStreamingVerifyOptionsV2, OpContext,
+    SignDetachedFileOptions, SignFileOptions, SignatureClient, SignatureClientError, SignerRefV2,
+    StreamingBatchPathInput, StreamingBatchProgress, StreamingDetachedSignResult,
+    StreamingDetachedSignResultV2, StreamingEmbeddedSignResult, StreamingEmbeddedSignResultV2,
+    StreamingFileOptions, StreamingOutput,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
@@ -132,6 +136,44 @@ pub struct StreamingDetachedRevisionArgs {
     pub input_path: String,
     pub output_path: String,
     pub prior_file_path: String,
+    #[serde(default)]
+    pub options: SignDetachedOptionsDto,
+    #[serde(default)]
+    pub ctx: CtxDto,
+    #[serde(default)]
+    pub streaming: StreamingFileOptionsDto,
+    #[serde(default)]
+    pub overwrite: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamingEmbeddedRevisionV2Args {
+    pub operation_id: String,
+    pub input_path: String,
+    pub output_path: String,
+    pub prior_file_path: String,
+    #[serde(default)]
+    pub v2: Option<StreamingSignV2OptionsDto>,
+    #[serde(default)]
+    pub options: SignFileOptionsDto,
+    #[serde(default)]
+    pub ctx: CtxDto,
+    #[serde(default)]
+    pub streaming: StreamingFileOptionsDto,
+    #[serde(default)]
+    pub overwrite: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamingDetachedRevisionV2Args {
+    pub operation_id: String,
+    pub input_path: String,
+    pub output_path: String,
+    pub prior_file_path: String,
+    #[serde(default)]
+    pub v2: Option<StreamingSignV2OptionsDto>,
     #[serde(default)]
     pub options: SignDetachedOptionsDto,
     #[serde(default)]
@@ -1655,6 +1697,72 @@ pub struct StreamingBatchVerifyArgs {
     pub streaming: Option<BatchStreamingFileOptionsDto>,
 }
 
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct BatchDetachedOptionsV2WireDto {
+    pub mode: Option<BatchModeDto>,
+    #[serde(default)]
+    pub continue_on_error: bool,
+    pub algorithms: Option<Vec<String>>,
+    pub hash_algorithm: Option<String>,
+    pub content_type: Option<String>,
+    pub timestamp: Option<String>,
+    pub valid_until: Option<String>,
+    pub policy: Option<EnvelopePolicyOptionsV2>,
+    pub expected_signers: Option<Vec<StreamingSignerRefV2Dto>>,
+    pub message: Option<String>,
+    pub mime_type: Option<String>,
+    #[serde(default)]
+    pub force_fallback: bool,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamingBatchSignV2Args {
+    pub operation_id: String,
+    pub inputs: Vec<StreamingBatchPathInputDto>,
+    #[serde(default)]
+    pub options: BatchDetachedOptionsV2WireDto,
+    #[serde(default)]
+    pub ctx: Option<CtxDto>,
+    #[serde(default)]
+    pub streaming: Option<BatchStreamingFileOptionsDto>,
+    pub map_output_path: Option<String>,
+    pub output_dir: Option<String>,
+    #[serde(default)]
+    pub overwrite: bool,
+}
+
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamingMjksMapVerifyV2OptionsDto {
+    pub expected_signers: Option<Vec<StreamingSignerRefV2Dto>>,
+    #[serde(default)]
+    pub allow_embedded_signers: bool,
+    pub expected_signer_id: Option<String>,
+    pub now: Option<String>,
+    #[serde(default)]
+    pub require_all_present: bool,
+    pub mime_type: Option<String>,
+    #[serde(default)]
+    pub force_fallback: bool,
+    pub required_algorithms: Option<Vec<String>>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct StreamingBatchVerifyV2Args {
+    pub operation_id: String,
+    pub map_path: String,
+    pub inputs: Vec<StreamingBatchPathInputDto>,
+    #[serde(default)]
+    pub v2: Option<StreamingMjksMapVerifyV2OptionsDto>,
+    #[serde(default)]
+    pub ctx: Option<CtxDto>,
+    #[serde(default)]
+    pub streaming: Option<BatchStreamingFileOptionsDto>,
+}
+
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct BatchStreamingOutputDto {
@@ -1685,6 +1793,105 @@ pub struct StreamingBatchSignResultDto {
     map: Option<BatchStreamingOutputDto>,
     signatures: Vec<BatchStreamingSignatureOutputDto>,
     failures: Vec<FailureDto>,
+}
+
+fn validate_v2_batch_sign_options(options: &BatchDetachedOptionsV2WireDto) -> Res<()> {
+    validate_signing_metadata(
+        options.content_type.as_deref(),
+        options.timestamp.as_deref(),
+        options.mime_type.as_deref(),
+        options.valid_until.as_deref(),
+        options.message.as_deref(),
+        options.expected_signers.as_ref().map_or(0, Vec::len),
+    )?;
+    validate_streaming_v2_signer_refs(options.expected_signers.as_deref())?;
+    if let Some(algorithms) = options.algorithms.as_deref() {
+        if algorithms.len() > 32 {
+            return Err(SignatureClientError::Invalid(
+                "V2 algorithms exceeds the 32-entry limit.".into(),
+            ));
+        }
+        let mut seen = HashSet::with_capacity(algorithms.len());
+        for algorithm in algorithms {
+            validate_bounded_text(algorithm, "options.algorithms[]", 128)?;
+            if !seen.insert(algorithm.as_str()) {
+                return Err(SignatureClientError::Invalid(
+                    "V2 algorithms must not contain duplicates.".into(),
+                ));
+            }
+        }
+    }
+    if let Some(hash) = options.hash_algorithm.as_deref() {
+        validate_bounded_text(hash, "options.hashAlgorithm", 128)?;
+    }
+    Ok(())
+}
+
+fn streaming_v2_batch_sign_options(
+    client: &SignatureClient,
+    options: BatchDetachedOptionsV2WireDto,
+) -> Res<BatchSignOptionsV2> {
+    let expected_signers = resolve_streaming_v2_signers(
+        client,
+        options.expected_signers.as_deref(),
+        options.algorithms.as_deref(),
+    )?;
+    let hash_algorithm = options
+        .hash_algorithm
+        .as_deref()
+        .map(HashAlgorithmId::parse)
+        .transpose()?;
+    Ok(BatchSignOptionsV2 {
+        mode: Some(match options.mode.unwrap_or(BatchModeDto::Map) {
+            BatchModeDto::Map => BatchSignModeV2::Map,
+            BatchModeDto::Separate => BatchSignModeV2::Separate,
+        }),
+        continue_on_error: options.continue_on_error,
+        algorithms: options.algorithms,
+        hash_algorithm,
+        content_type: options.content_type,
+        timestamp: options.timestamp,
+        valid_until: options.valid_until,
+        session_context_hash: None,
+        policy: options.policy,
+        expected_signers: (!expected_signers.is_empty()).then_some(expected_signers),
+        message: options.message,
+        mime_type: options.mime_type,
+        force_fallback: options.force_fallback,
+    })
+}
+
+fn validate_v2_map_verify_options(options: &StreamingMjksMapVerifyV2OptionsDto) -> Res<()> {
+    validate_streaming_v2_signer_refs(options.expected_signers.as_deref())?;
+    if let Some(signer_id) = options.expected_signer_id.as_deref() {
+        validate_bounded_text(signer_id, "v2.expectedSignerId", 256)?;
+    }
+    if let Some(now) = options.now.as_deref() {
+        validate_bounded_text(now, "v2.now", 128)?;
+        now.parse::<jiff::Timestamp>().map_err(|_| {
+            SignatureClientError::Invalid(format!("Invalid \"now\" timestamp: {now}"))
+        })?;
+    }
+    if let Some(mime_type) = options.mime_type.as_deref() {
+        validate_bounded_text(mime_type, "v2.mimeType", 1_024)?;
+    }
+    if let Some(algorithms) = options.required_algorithms.as_deref() {
+        if algorithms.len() > 32 {
+            return Err(SignatureClientError::Invalid(
+                "v2.requiredAlgorithms exceeds the 32-entry limit.".into(),
+            ));
+        }
+        let mut seen = HashSet::with_capacity(algorithms.len());
+        for algorithm in algorithms {
+            validate_bounded_text(algorithm, "v2.requiredAlgorithms[]", 128)?;
+            if !seen.insert(algorithm.as_str()) {
+                return Err(SignatureClientError::Invalid(
+                    "v2.requiredAlgorithms must not contain duplicates.".into(),
+                ));
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Normalize aliases and reject manifest traversal before any native source is opened.
@@ -2105,6 +2312,382 @@ pub async fn verify_mjks_map_paths_stream<R: Runtime>(
         .await
 }
 
+/// Continue an embedded V2 revision using the prior signed file's native path.
+#[tauri::command]
+pub async fn sign_file_embedded_stream_with_prior_v2<R: Runtime>(
+    state: State<'_, SigHandle>,
+    app: AppHandle<R>,
+    args: StreamingEmbeddedRevisionV2Args,
+) -> Res<StreamingSignResultDto> {
+    let StreamingEmbeddedRevisionV2Args {
+        operation_id,
+        input_path,
+        output_path,
+        prior_file_path,
+        v2,
+        options,
+        ctx,
+        streaming,
+        overwrite,
+    } = args;
+    validate_operation_id(&operation_id)?;
+    validate_native_path(&input_path, "inputPath")?;
+    validate_native_path(&output_path, "outputPath")?;
+    validate_native_path(&prior_file_path, "priorFilePath")?;
+    validate_streaming_options(&streaming)?;
+    validate_streaming_v2_sign_options(&options, v2.as_ref())?;
+    let progress_id = operation_id.clone();
+
+    state
+        .run_stream(operation_id, move |client, cancellation| {
+            let sign_options = streaming_v2_sign_options(client, &options, v2)?;
+            let context = ctx.to_ctx();
+            run_with_streaming_options(
+                client,
+                app,
+                progress_id,
+                cancellation,
+                streaming,
+                move |client, stream| {
+                    client
+                        .sign_file_embedded_stream_with_prior_v2(
+                            &input_path,
+                            &output_path,
+                            &prior_file_path,
+                            &sign_options,
+                            &context,
+                            stream,
+                            overwrite,
+                        )
+                        .map(StreamingSignResultDto::from)
+                },
+            )
+        })
+        .await
+}
+
+/// Continue a detached V2 revision using its prior source path and V2 sidecar envelope.
+#[tauri::command]
+pub async fn sign_file_detached_stream_with_prior_v2<R: Runtime>(
+    state: State<'_, SigHandle>,
+    app: AppHandle<R>,
+    args: StreamingDetachedRevisionV2Args,
+) -> Res<StreamingSignResultDto> {
+    let StreamingDetachedRevisionV2Args {
+        operation_id,
+        input_path,
+        output_path,
+        prior_file_path,
+        v2,
+        options,
+        ctx,
+        streaming,
+        overwrite,
+    } = args;
+    validate_operation_id(&operation_id)?;
+    validate_native_path(&input_path, "inputPath")?;
+    validate_native_path(&output_path, "outputPath")?;
+    validate_native_path(&prior_file_path, "priorFilePath")?;
+    validate_streaming_options(&streaming)?;
+    validate_detached_sign_dto(&options)?;
+    if options
+        .expected_signers
+        .as_ref()
+        .is_some_and(|refs| !refs.is_empty())
+        || options.existing_envelope.is_some()
+        || options.prior_file.is_some()
+        || options.tsa.is_some()
+    {
+        return Err(SignatureClientError::Invalid(
+            "V2 detached prior-path options must use v2.expectedSigners and v2.existingEnvelope; legacy envelope, prior-file, signer, and TSA fields are not accepted.".into(),
+        ));
+    }
+    validate_streaming_v2_sign_options(&sign_detached_base_options(&options), v2.as_ref())?;
+    if v2
+        .as_ref()
+        .is_some_and(|value| value.tsa.is_some() || value.trusted_tsa_signer.is_some())
+    {
+        return Err(SignatureClientError::Invalid(
+            "The V2 prior-path revision API does not accept TSA attachment options.".into(),
+        ));
+    }
+    let progress_id = operation_id.clone();
+
+    state
+        .run_stream(operation_id, move |client, cancellation| {
+            let base = sign_detached_base_options(&options);
+            let sign_options = streaming_v2_sign_options(client, &base, v2)?;
+            let context = ctx.to_ctx();
+            run_with_streaming_options(
+                client,
+                app,
+                progress_id,
+                cancellation,
+                streaming,
+                move |client, stream| {
+                    client
+                        .sign_file_detached_stream_with_prior_v2(
+                            &input_path,
+                            &output_path,
+                            &prior_file_path,
+                            &sign_options,
+                            &context,
+                            stream,
+                            overwrite,
+                        )
+                        .map(StreamingSignResultDto::from)
+                },
+            )
+        })
+        .await
+}
+
+/// Sign native source paths into a V2 MJKSMAP or detached V2 sidecars.
+#[tauri::command]
+pub async fn sign_batch_detached_paths_stream_v2<R: Runtime>(
+    state: State<'_, SigHandle>,
+    app: AppHandle<R>,
+    args: StreamingBatchSignV2Args,
+) -> Res<StreamingBatchSignResultDto> {
+    validate_operation_id(&args.operation_id)?;
+    validate_batch_inputs(&args.inputs)?;
+    let streaming = args.streaming.clone().unwrap_or_default();
+    validate_batch_streaming_options(&streaming)?;
+    validate_v2_batch_sign_options(&args.options)?;
+    match args.options.mode.unwrap_or(BatchModeDto::Map) {
+        BatchModeDto::Map => validate_native_path(
+            args.map_output_path.as_deref().unwrap_or(""),
+            "mapOutputPath",
+        )?,
+        BatchModeDto::Separate => {
+            let output_dir = args.output_dir.as_deref().unwrap_or("");
+            validate_native_path(output_dir, "outputDir")?;
+            if !Path::new(output_dir).is_dir() {
+                return Err(SignatureClientError::Invalid(
+                    "outputDir must be an existing directory".into(),
+                ));
+            }
+        }
+    }
+    let operation_id = args.operation_id.clone();
+    let inputs = batch_inputs(&args.inputs);
+    let wire_options = args.options;
+    let context = args.ctx.unwrap_or_default().to_ctx();
+    let map_output_path = args.map_output_path;
+    let output_dir = args.output_dir;
+    let overwrite = args.overwrite;
+    let progress_id = operation_id.clone();
+    state
+        .run_stream(operation_id, move |client, cancellation| {
+            let batch_options = streaming_v2_batch_sign_options(client, wire_options.clone())?;
+            run_with_batch_streaming_options(
+                client,
+                &app,
+                progress_id,
+                cancellation,
+                streaming,
+                move |client, stream_options| match client.sign_batch_detached_paths_stream_v2(
+                    &inputs,
+                    Some(&batch_options),
+                    &context,
+                    stream_options,
+                )? {
+                    BatchSignResultV2::Map {
+                        map_blob, failures, ..
+                    } => {
+                        let output = write_atomic_bytes(
+                            map_output_path.as_deref().expect("validated mapOutputPath"),
+                            &map_blob,
+                            overwrite,
+                        )?;
+                        Ok(StreamingBatchSignResultDto {
+                            mode: "map".into(),
+                            map: Some(output.into()),
+                            signatures: Vec::new(),
+                            failures: failures
+                                .into_iter()
+                                .map(|failure| FailureDto {
+                                    path: failure.path,
+                                    error: failure.error,
+                                })
+                                .collect(),
+                        })
+                    }
+                    BatchSignResultV2::Separate {
+                        signatures,
+                        failures,
+                    } => {
+                        let folder = Path::new(output_dir.as_deref().expect("validated outputDir"));
+                        let mut outputs = Vec::with_capacity(signatures.len());
+                        for (index, signature) in signatures.into_iter().enumerate() {
+                            let leaf = Path::new(&signature.path)
+                                .file_name()
+                                .and_then(|name| name.to_str())
+                                .unwrap_or("signature");
+                            let path = folder.join(format!("{:05}-{leaf}.mjksig", index + 1));
+                            let output = write_atomic_bytes(path, &signature.blob, overwrite)?;
+                            outputs.push(BatchStreamingSignatureOutputDto {
+                                manifest_path: signature.path,
+                                output: output.into(),
+                            });
+                        }
+                        Ok(StreamingBatchSignResultDto {
+                            mode: "separate".into(),
+                            map: None,
+                            signatures: outputs,
+                            failures: failures
+                                .into_iter()
+                                .map(|failure| FailureDto {
+                                    path: failure.path,
+                                    error: failure.error,
+                                })
+                                .collect(),
+                        })
+                    }
+                },
+            )
+        })
+        .await
+}
+
+/// Convert the Rust V2 batch wrapper into the TypeScript V2 wire contract.
+/// The protocol's cryptographic result, envelope, and integrity primitives are serializable;
+/// the Rust-only status/key-source wrapper enums are deliberately mapped here.
+fn file_verify_result_v2_to_json(file: FileVerifyResultV2) -> serde_json::Value {
+    let status = match file.status {
+        FileVerifyStatusV2::Verified => "verified",
+        FileVerifyStatusV2::Invalid => "invalid",
+        FileVerifyStatusV2::Tampered => "tampered",
+        FileVerifyStatusV2::NotInMap => "not_in_map",
+    };
+
+    let verification = file.verification.map(|verification| {
+        let signer_results = verification
+            .results
+            .into_iter()
+            .map(|signer| {
+                let key_source = match signer.key_source {
+                    VerificationKeySourceV2::Caller => "caller",
+                    VerificationKeySourceV2::Embedded => "embedded",
+                };
+                serde_json::json!({
+                    "valid": signer.verification.valid,
+                    "signerId": signer.verification.signer_id,
+                    "contentHash": signer.verification.content_hash,
+                    "algorithms": signer.verification.algorithms,
+                    "timestamp": signer.verification.timestamp,
+                    "contentType": signer.verification.content_type,
+                    "expired": signer.verification.expired,
+                    "reason": signer.verification.reason,
+                    "keySource": key_source,
+                    "handler": signer.handler,
+                    "commitmentOnly": signer.commitment_only,
+                    "revisionVersion": signer.revision_version,
+                })
+            })
+            .collect::<Vec<_>>();
+
+        serde_json::json!({
+            "valid": verification.valid,
+            "results": signer_results,
+            "envelope": verification.envelope,
+            "handler": verification.handler,
+            "mimeType": verification.mime_type,
+            "policyIntegrity": verification.policy_integrity,
+            "versionChainIntegrity": verification.version_chain_integrity,
+            "sealIntegrity": verification.seal_integrity,
+            "revisionAware": verification.revision_aware,
+            "fileContentValid": verification.file_content_valid,
+            "reason": verification.reason,
+        })
+    });
+
+    serde_json::json!({
+        "path": file.path,
+        "status": status,
+        "verification": verification,
+        "reason": file.reason,
+        "relocatedFrom": file.relocated_from,
+    })
+}
+
+/// Verify native files against a V2 MJKSMAP with independent trusted keys or opt-in embedded keys.
+#[tauri::command]
+pub async fn verify_v2_mjks_map_paths_stream<R: Runtime>(
+    state: State<'_, SigHandle>,
+    app: AppHandle<R>,
+    args: StreamingBatchVerifyV2Args,
+) -> Res<serde_json::Value> {
+    validate_operation_id(&args.operation_id)?;
+    validate_native_path(&args.map_path, "mapPath")?;
+    validate_batch_inputs(&args.inputs)?;
+    let streaming = args.streaming.clone().unwrap_or_default();
+    validate_batch_streaming_options(&streaming)?;
+    let wire_options = args.v2.unwrap_or_default();
+    validate_v2_map_verify_options(&wire_options)?;
+    let inputs = batch_inputs(&args.inputs);
+    let map_path = args.map_path;
+    let context = args.ctx.unwrap_or_default().to_ctx();
+    let operation_id = args.operation_id.clone();
+    let progress_id = operation_id.clone();
+    state
+        .run_stream(operation_id, move |client, cancellation| {
+            let map_bytes = read_mjksmap_bounded(&map_path)?;
+            let map = MajikSignatureMapV2::from_mjksmap(&map_bytes)?;
+            let expected_signers = resolve_streaming_v2_signers(
+                client, wire_options.expected_signers.as_deref(), None,
+            )?;
+            if expected_signers.is_empty() && !wire_options.allow_embedded_signers {
+                return Err(SignatureClientError::Invalid(
+                    "V2 MJKSMAP verification requires trusted expectedSigners unless allowEmbeddedSigners is explicitly enabled.".into(),
+                ));
+            }
+            let now = wire_options.now.as_deref().map(|value| {
+                value.parse::<jiff::Timestamp>().map_err(|_| {
+                    SignatureClientError::Invalid(format!("Invalid \"now\" timestamp: {value}"))
+                })
+            }).transpose()?;
+            let options = MjksMapStreamingVerifyOptionsV2 {
+                expected_signers: (!expected_signers.is_empty()).then_some(expected_signers),
+                allow_embedded_signers: wire_options.allow_embedded_signers,
+                expected_signer_id: wire_options.expected_signer_id.clone(),
+                now,
+                require_all_present: wire_options.require_all_present,
+                mime_type: wire_options.mime_type.clone(),
+                force_fallback: wire_options.force_fallback,
+                required_algorithms: wire_options.required_algorithms.clone(),
+            };
+            run_with_batch_streaming_options(
+                client, &app, progress_id, cancellation, streaming,
+                move |client, stream_options| {
+                    let result = client.verify_v2_mjks_map_paths_stream(
+                        &map, &inputs, Some(&options), &context, stream_options,
+                    )?;
+                    let results = result
+                        .results
+                        .into_iter()
+                        .map(file_verify_result_v2_to_json)
+                        .collect::<Vec<_>>();
+                    let summary = serde_json::json!({
+                        "total": result.summary.total,
+                        "verified": result.summary.verified,
+                        "invalid": result.summary.invalid,
+                        "tampered": result.summary.tampered,
+                        "notInMap": result.summary.not_in_map,
+                        "allValid": result.summary.all_valid,
+                    });
+                    Ok(serde_json::json!({
+                        "results": results,
+                        "summary": summary,
+                        "missingFromBatch": result.missing_from_batch,
+                        "trustedKeys": result.trusted_keys,
+                    }))
+                },
+            )
+        })
+        .await
+}
+
 #[cfg(test)]
 mod boundary_tests {
     use super::*;
@@ -2126,6 +2709,54 @@ mod boundary_tests {
             contact,
             StreamingSignerRefV2Dto::Contact { contact_id } if contact_id == "contact-123"
         ));
+    }
+
+    #[test]
+    fn maps_v2_batch_file_status_to_the_typescript_wire_contract() {
+        let value = file_verify_result_v2_to_json(FileVerifyResultV2 {
+            path: "docs/missing.pdf".into(),
+            status: FileVerifyStatusV2::NotInMap,
+            verification: None,
+            reason: Some("No matching MJKSMAP entry".into()),
+            relocated_from: None,
+        });
+
+        assert_eq!(value["path"], "docs/missing.pdf");
+        assert_eq!(value["status"], "not_in_map");
+        assert_eq!(value["reason"], "No matching MJKSMAP entry");
+        assert!(value["verification"].is_null());
+    }
+
+    #[test]
+    fn parses_v2_native_batch_wire_options() {
+        let args: StreamingBatchVerifyV2Args = serde_json::from_value(serde_json::json!({
+            "operationId": "verify-v2-map",
+            "mapPath": "/tmp/map.mjksmap",
+            "inputs": [{ "manifestPath": "contract.pdf", "sourcePath": "/tmp/contract.pdf" }],
+            "v2": {
+                "allowEmbeddedSigners": true,
+                "requiredAlgorithms": ["classic:ed25519", "pq:ml-dsa-87"],
+                "forceFallback": false
+            }
+        }))
+        .expect("V2 MJKSMAP arguments should deserialize");
+        let options = args.v2.expect("V2 options should be present");
+        assert!(options.allow_embedded_signers);
+        assert!(validate_v2_map_verify_options(&options).is_ok());
+    }
+
+    #[test]
+    fn rejects_duplicate_v2_batch_algorithms_before_ipc_or_file_access() {
+        let options = BatchDetachedOptionsV2WireDto {
+            algorithms: Some(vec!["pq:ml-dsa-87".into(), "pq:ml-dsa-87".into()]),
+            ..Default::default()
+        };
+        assert!(validate_v2_batch_sign_options(&options).is_err());
+        let verify = StreamingMjksMapVerifyV2OptionsDto {
+            required_algorithms: Some(vec!["classic:ed25519".into(), "classic:ed25519".into()]),
+            ..Default::default()
+        };
+        assert!(validate_v2_map_verify_options(&verify).is_err());
     }
 
     #[test]

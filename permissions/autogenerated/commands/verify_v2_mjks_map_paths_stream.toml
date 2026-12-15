@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-verify-v2-mjks-map-paths-stream"
+description = "Enables the verify_v2_mjks_map_paths_stream command without any pre-configured scope."
+commands.allow = ["verify_v2_mjks_map_paths_stream"]
+
+[[permission]]
+identifier = "deny-verify-v2-mjks-map-paths-stream"
+description = "Denies the verify_v2_mjks_map_paths_stream command without any pre-configured scope."
+commands.deny = ["verify_v2_mjks_map_paths_stream"]

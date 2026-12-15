@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.3.1
+
+- Upgrade the native plugin to the published `majik-signature-client 2.3.1`.
+- Add explicit V2 native-path prior-file revision commands for embedded and detached signatures.
+- Add V2 native-path MJKSMAP batch signing and verification with trusted signer resolution, opt-in embedded-key verification, MIME fallback, and exact required-algorithm policy.
+- Preserve the existing prior-path and MJKSMAP batch command names as V1 compatibility workflows.
+- Regenerate the command handlers, build registration, default and per-command permissions, and machine-readable contract (164 commands).
+
 ## 2.3.0
 
 - Upgrade the Rust client dependency to the published `majik-signature-client 2.3.0`.
@@ -7,7 +15,6 @@
 - Preserve explicit V1 single-file streaming through `protocolVersion: 1`; V2 verification returns the complete algorithm-aware file-verification and envelope-integrity result.
 - Accept algorithm selection, tagged hash selection, V2 signer policies, trusted signer references, file-version metadata and V2 TSA inputs over the streaming IPC boundary.
 - Keep prior-path revision commands and native-path batch streaming as explicit legacy V1 compatibility workflows until equivalent V2 native-path APIs are available.
-
 ## 2.2.0
 
 - Expose crypto-agile key registry operations through seven new Tauri commands.

@@ -254,6 +254,10 @@ STREAMING_COMMANDS = [
     ("get_recommended_streaming_config", "", "RecommendedStreamingConfig"),
     ("sign_batch_detached_paths_stream", "args: StreamingBatchSignArgs", "StreamingBatchSignResultDto"),
     ("verify_mjks_map_paths_stream", "args: StreamingBatchVerifyArgs", "MapVerifyDto"),
+    ("sign_file_embedded_stream_with_prior_v2", "args: StreamingEmbeddedRevisionV2Args", "StreamingSignResultDto"),
+    ("sign_file_detached_stream_with_prior_v2", "args: StreamingDetachedRevisionV2Args", "StreamingSignResultDto"),
+    ("sign_batch_detached_paths_stream_v2", "args: StreamingBatchSignV2Args", "StreamingBatchSignResultDto"),
+    ("verify_v2_mjks_map_paths_stream", "args: StreamingBatchVerifyV2Args", "serde_json::Value"),
 ]
 all_names = names + [name for name, _, _ in STREAMING_COMMANDS]
 assert len(all_names) == len(set(all_names)), "duplicate command names"
@@ -347,7 +351,7 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
 Path("contract").mkdir(exist_ok=True)
 contract = {
     "plugin": "majik-signature-client",
-    "version": "2.3.0",
+    "version": "2.3.1",
     "eventChannel": "majik-signature-client:event",
     "streamProgressEventChannel": "majik-signature-client:stream-progress",
     "eventTypes": [

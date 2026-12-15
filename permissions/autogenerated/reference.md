@@ -164,6 +164,10 @@ Allows every majik-signature-client command.
 - `allow-get-recommended-streaming-config`
 - `allow-sign-batch-detached-paths-stream`
 - `allow-verify-mjks-map-paths-stream`
+- `allow-sign-file-embedded-stream-with-prior-v2`
+- `allow-sign-file-detached-stream-with-prior-v2`
+- `allow-sign-batch-detached-paths-stream-v2`
+- `allow-verify-v2-mjks-map-paths-stream`
 
 ## Permission Table
 
@@ -3297,6 +3301,32 @@ Denies the sign_batch_detached_paths_stream command without any pre-configured s
 <tr>
 <td>
 
+`majik-signature-client:allow-sign-batch-detached-paths-stream-v2`
+
+</td>
+<td>
+
+Enables the sign_batch_detached_paths_stream_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-batch-detached-paths-stream-v2`
+
+</td>
+<td>
+
+Denies the sign_batch_detached_paths_stream_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-sign-file`
 
 </td>
@@ -3401,6 +3431,32 @@ Denies the sign_file_detached_stream_with_prior command without any pre-configur
 <tr>
 <td>
 
+`majik-signature-client:allow-sign-file-detached-stream-with-prior-v2`
+
+</td>
+<td>
+
+Enables the sign_file_detached_stream_with_prior_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-file-detached-stream-with-prior-v2`
+
+</td>
+<td>
+
+Denies the sign_file_detached_stream_with_prior_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-sign-file-embedded-stream`
 
 </td>
@@ -3446,6 +3502,32 @@ Enables the sign_file_embedded_stream_with_prior command without any pre-configu
 <td>
 
 Denies the sign_file_embedded_stream_with_prior command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-sign-file-embedded-stream-with-prior-v2`
+
+</td>
+<td>
+
+Enables the sign_file_embedded_stream_with_prior_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-file-embedded-stream-with-prior-v2`
+
+</td>
+<td>
+
+Denies the sign_file_embedded_stream_with_prior_v2 command without any pre-configured scope.
 
 </td>
 </tr>
@@ -4330,6 +4412,32 @@ Enables the verify_text command without any pre-configured scope.
 <td>
 
 Denies the verify_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-v2-mjks-map-paths-stream`
+
+</td>
+<td>
+
+Enables the verify_v2_mjks_map_paths_stream command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-v2-mjks-map-paths-stream`
+
+</td>
+<td>
+
+Denies the verify_v2_mjks_map_paths_stream command without any pre-configured scope.
 
 </td>
 </tr>
