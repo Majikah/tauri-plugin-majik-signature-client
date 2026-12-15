@@ -818,7 +818,6 @@ fn streaming_verification_value<T: serde::Serialize>(
     Ok(value)
 }
 
-
 fn streaming_v2_verification_value(
     protocol_version: u8,
     verification: majik_signature_client::majik_signature::FileVerificationV2,
@@ -841,8 +840,12 @@ fn streaming_v2_verification_value(
         .into_iter()
         .map(|entry| {
             let key_source = match entry.key_source {
-                majik_signature_client::majik_signature::VerificationKeySourceV2::Caller => "caller",
-                majik_signature_client::majik_signature::VerificationKeySourceV2::Embedded => "embedded",
+                majik_signature_client::majik_signature::VerificationKeySourceV2::Caller => {
+                    "caller"
+                }
+                majik_signature_client::majik_signature::VerificationKeySourceV2::Embedded => {
+                    "embedded"
+                }
             };
             Ok(serde_json::json!({
                 "verification": serde_json::to_value(entry.verification)?,
@@ -871,7 +874,9 @@ fn streaming_v2_verification_value(
 
     if let Some(envelope) = envelope {
         let object = value.as_object_mut().ok_or_else(|| {
-            SignatureClientError::Invalid("V2 streaming verification result is not a JSON object.".into())
+            SignatureClientError::Invalid(
+                "V2 streaming verification result is not a JSON object.".into(),
+            )
         })?;
         object.insert("envelope".into(), serde_json::to_value(envelope)?);
     }
