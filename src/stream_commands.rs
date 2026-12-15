@@ -25,8 +25,8 @@ use majik_signature_client::majik_signature::protocol::v2::types::{
 };
 use majik_signature_client::majik_signature::{
     BatchSignMode, BatchSignOptions, BatchSignResult, EnvelopeInput, EnvelopeInputV2,
-    EnvelopePolicyOptionsV2, ExpectedSignerV2, SignFileV2Options, StreamingHashProgress,
-    VerifyFileV2Options,
+    EnvelopePolicyOptionsV2, ExpectedSignerV2, FileVerifyResultV2, FileVerifyStatusV2,
+    SignFileV2Options, StreamingHashProgress, VerificationKeySourceV2, VerifyFileV2Options,
 };
 use majik_signature_client::{
     write_atomic_bytes, BatchStreamingFileOptions, MjksMapStreamingVerifyOptionsV2, OpContext,
@@ -2550,6 +2550,67 @@ pub async fn sign_batch_detached_paths_stream_v2<R: Runtime>(
         .await
 }
 
+/// Convert the Rust V2 batch wrapper into the TypeScript V2 wire contract.
+/// The protocol's cryptographic result, envelope, and integrity primitives are serializable;
+/// the Rust-only status/key-source wrapper enums are deliberately mapped here.
+fn file_verify_result_v2_to_json(file: FileVerifyResultV2) -> serde_json::Value {
+    let status = match file.status {
+        FileVerifyStatusV2::Verified => "verified",
+        FileVerifyStatusV2::Invalid => "invalid",
+        FileVerifyStatusV2::Tampered => "tampered",
+        FileVerifyStatusV2::NotInMap => "not_in_map",
+    };
+
+    let verification = file.verification.map(|verification| {
+        let signer_results = verification
+            .results
+            .into_iter()
+            .map(|signer| {
+                let key_source = match signer.key_source {
+                    VerificationKeySourceV2::Caller => "caller",
+                    VerificationKeySourceV2::Embedded => "embedded",
+                };
+                serde_json::json!({
+                    "valid": signer.verification.valid,
+                    "signerId": signer.verification.signer_id,
+                    "contentHash": signer.verification.content_hash,
+                    "algorithms": signer.verification.algorithms,
+                    "timestamp": signer.verification.timestamp,
+                    "contentType": signer.verification.content_type,
+                    "expired": signer.verification.expired,
+                    "reason": signer.verification.reason,
+                    "keySource": key_source,
+                    "handler": signer.handler,
+                    "commitmentOnly": signer.commitment_only,
+                    "revisionVersion": signer.revision_version,
+                })
+            })
+            .collect::<Vec<_>>();
+
+        serde_json::json!({
+            "valid": verification.valid,
+            "results": signer_results,
+            "envelope": verification.envelope,
+            "handler": verification.handler,
+            "mimeType": verification.mime_type,
+            "policyIntegrity": verification.policy_integrity,
+            "versionChainIntegrity": verification.version_chain_integrity,
+            "sealIntegrity": verification.seal_integrity,
+            "revisionAware": verification.revision_aware,
+            "fileContentValid": verification.file_content_valid,
+            "reason": verification.reason,
+        })
+    });
+
+    serde_json::json!({
+        "path": file.path,
+        "status": status,
+        "verification": verification,
+        "reason": file.reason,
+        "relocatedFrom": file.relocated_from,
+    })
+}
+
 /// Verify native files against a V2 MJKSMAP with independent trusted keys or opt-in embedded keys.
 #[tauri::command]
 pub async fn verify_v2_mjks_map_paths_stream<R: Runtime>(
@@ -2602,9 +2663,22 @@ pub async fn verify_v2_mjks_map_paths_stream<R: Runtime>(
                     let result = client.verify_v2_mjks_map_paths_stream(
                         &map, &inputs, Some(&options), &context, stream_options,
                     )?;
+                    let results = result
+                        .results
+                        .into_iter()
+                        .map(file_verify_result_v2_to_json)
+                        .collect::<Vec<_>>();
+                    let summary = serde_json::json!({
+                        "total": result.summary.total,
+                        "verified": result.summary.verified,
+                        "invalid": result.summary.invalid,
+                        "tampered": result.summary.tampered,
+                        "notInMap": result.summary.not_in_map,
+                        "allValid": result.summary.all_valid,
+                    });
                     Ok(serde_json::json!({
-                        "results": result.results,
-                        "summary": result.summary,
+                        "results": results,
+                        "summary": summary,
                         "missingFromBatch": result.missing_from_batch,
                         "trustedKeys": result.trusted_keys,
                     }))
@@ -2635,6 +2709,22 @@ mod boundary_tests {
             contact,
             StreamingSignerRefV2Dto::Contact { contact_id } if contact_id == "contact-123"
         ));
+    }
+
+    #[test]
+    fn maps_v2_batch_file_status_to_the_typescript_wire_contract() {
+        let value = file_verify_result_v2_to_json(FileVerifyResultV2 {
+            path: "docs/missing.pdf".into(),
+            status: FileVerifyStatusV2::NotInMap,
+            verification: None,
+            reason: Some("No matching MJKSMAP entry".into()),
+            relocated_from: None,
+        });
+
+        assert_eq!(value["path"], "docs/missing.pdf");
+        assert_eq!(value["status"], "not_in_map");
+        assert_eq!(value["reason"], "No matching MJKSMAP entry");
+        assert!(value["verification"].is_null());
     }
 
     #[test]
