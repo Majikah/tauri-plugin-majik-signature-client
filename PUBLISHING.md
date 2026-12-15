@@ -1,45 +1,82 @@
 # Publishing to crates.io
 
-This plugin release is prepared as `tauri-plugin-majik-signature-client 2.3.0` and consumes the published `majik-signature-client 2.3.0` crate from crates.io. The development Git overrides have been removed; normal builds, benchmarks and packaged releases all resolve the registry dependency.
+The `2.3.1` release of `tauri-plugin-majik-signature-client` depends on the published
+`majik-signature-client 2.3.1` crate. The plugin and client are separate crates with
+independent version histories; this release intentionally aligns both at `2.3.1`.
+
+The plugin's `Cargo.toml`, generated command contract, and README must agree on the
+plugin version, Rust client dependency, and 164-command surface before the release tag
+is created.
+
+## Release prerequisites
+
+- `majik-signature-client 2.3.1` is available from crates.io.
+- `Cargo.toml` declares plugin version `2.3.1` and
+  `majik-signature-client = "2.3.1"`.
+- `contract/commands.json` and generated permission/handler files describe the
+  same 164-command API.
+- The README and changelog describe the V2 prior-path revision and native-path
+  MJKSMAP batch commands.
 
 ## Validate before publishing
 
 Run these commands from the plugin repository root:
 
 ```bash
-# Confirm the upstream dependency resolves from the registry.
-cargo info majik-signature-client@2.3.0
+# Confirm the upstream Rust client release is available from the registry.
+cargo info majik-signature-client@2.3.1
 
-# Verify the generated command contract and permissions are current.
+# Verify generated handlers, permissions, and the command contract.
 python3 gen.py
 python3 tests/check_generated.py
 
-# Validate the plugin and its packaged file set.
-cargo test
+# Run the same Rust validation used by CI.
+cargo fmt --all -- --check
+cargo clippy --workspace --all-targets --all-features -- -D warnings
+cargo test --workspace --all-features
+cargo doc --workspace --no-deps
+
+# Validate the crate contents and publishing package.
 cargo package --list
-cargo package
-cargo publish --dry-run
+cargo package --locked
+cargo publish --dry-run --locked
 ```
 
-The command-generation check is intentionally separate from Cargo packaging. `gen.py` is the source of truth for the generated Tauri handler, permission manifest and `contract/commands.json`.
+The command-generation check is intentionally separate from Cargo packaging.
+`gen.py` is the source of truth for the generated Tauri handler, permission
+manifest, and `contract/commands.json`. Review its output and ensure it introduces
+no unexpected changes before committing.
 
-The standalone benchmark is a separate workspace. Validate it independently when changing the plugin or client integration:
+The standalone benchmark is a separate Cargo workspace. When changing the plugin
+or its client integration, validate it independently:
 
 ```bash
-cargo check --manifest-path benchmark/Cargo.toml
-cargo test --manifest-path benchmark/Cargo.toml
+cargo fmt --manifest-path benchmark/Cargo.toml -- --check
+cargo check --manifest-path benchmark/Cargo.toml --all-targets --release
 ```
 
-Before publishing, confirm that `tauri-plugin-majik-signature-client 2.3.0` has not already been released. Crates.io versions are immutable; choose a new patch version and update `Cargo.toml`, `gen.py`, `contract/commands.json`, and the contract test together if the version is already taken.
+## Publish version 2.3.1
 
-A crates.io API token must be configured with `cargo login` before the final `cargo publish` command. This repository does not contain credentials and the validation commands above do not publish anything.
+Crates.io versions are immutable. Confirm that
+`tauri-plugin-majik-signature-client 2.3.1` has not already been published before
+creating the release tag.
+
+The repository's `Publish to crates.io` workflow is triggered by a `v*` tag. After
+the release commit is merged to `main` and all checks pass, create and push
+`v2.3.1`. The workflow reruns CI and publishes the crate with
+`cargo publish --locked`. A configured `CARGO_REGISTRY_TOKEN` repository secret
+is required; credentials are not stored in this repository.
 
 ## Dependency alignment
 
-- `majik-signature-client 2.3.0` is the required published Rust client; the plugin independently releases as 2.3.0.
-- Single-file native-path streaming defaults to V2 and keeps V1 available via `protocolVersion: 1`. Prior-path revision and native-path batch streaming still use V1 compatibility methods.
-- The Rust client exposes its shared SQLite connection using `rusqlite 0.44.x`; the plugin and benchmark align to that same type line.
-- The SignRoom encryption command serializes the client 2.1.x result, including `recordId` and the full schema-v1 `fileJson` metadata record.
-- No `[patch.crates-io]`, Git revision or local path override is required for development, CI or release builds.
-
-Publish only after the registry dependency, generated artifacts, plugin tests, package checks and dry-run all pass.
+- `majik-signature-client 2.3.1` provides the V2 prior-path revision methods and
+  format-aware native-path V2 MJKSMAP signing and verification used by this plugin.
+- The plugin uses `rusqlite 0.44.x`, matching the Rust client's shared SQLite
+  connection type.
+- The plugin requires Rust 1.95 or newer, matching its `sysinfo 0.40.5` dependency.
+- Native-path single-file streaming defaults to V2; explicitly selected V1
+  compatibility remains available. The original prior-path and native-path batch
+  command names remain V1 workflows, while the new `*_v2` commands expose the
+  V2-native equivalents.
+- No `[patch.crates-io]`, Git revision, or local path override is required for
+  development, CI, or release builds.
