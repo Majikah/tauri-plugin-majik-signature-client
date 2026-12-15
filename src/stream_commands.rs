@@ -2488,37 +2488,57 @@ pub async fn sign_batch_detached_paths_stream_v2<R: Runtime>(
                     &context,
                     stream_options,
                 )? {
-                        BatchSignResultV2::Map { map_blob, failures, .. } => {
-                            let output = write_atomic_bytes(
-                                map_output_path.as_deref().expect("validated mapOutputPath"),
-                                &map_blob, overwrite,
-                            )?;
-                            Ok(StreamingBatchSignResultDto {
-                                mode: "map".into(), map: Some(output.into()), signatures: Vec::new(),
-                                failures: failures.into_iter().map(|failure| FailureDto {
-                                    path: failure.path, error: failure.error,
-                                }).collect(),
-                            })
+                    BatchSignResultV2::Map {
+                        map_blob, failures, ..
+                    } => {
+                        let output = write_atomic_bytes(
+                            map_output_path.as_deref().expect("validated mapOutputPath"),
+                            &map_blob,
+                            overwrite,
+                        )?;
+                        Ok(StreamingBatchSignResultDto {
+                            mode: "map".into(),
+                            map: Some(output.into()),
+                            signatures: Vec::new(),
+                            failures: failures
+                                .into_iter()
+                                .map(|failure| FailureDto {
+                                    path: failure.path,
+                                    error: failure.error,
+                                })
+                                .collect(),
+                        })
+                    }
+                    BatchSignResultV2::Separate {
+                        signatures,
+                        failures,
+                    } => {
+                        let folder = Path::new(output_dir.as_deref().expect("validated outputDir"));
+                        let mut outputs = Vec::with_capacity(signatures.len());
+                        for (index, signature) in signatures.into_iter().enumerate() {
+                            let leaf = Path::new(&signature.path)
+                                .file_name()
+                                .and_then(|name| name.to_str())
+                                .unwrap_or("signature");
+                            let path = folder.join(format!("{:05}-{leaf}.mjksig", index + 1));
+                            let output = write_atomic_bytes(path, &signature.blob, overwrite)?;
+                            outputs.push(BatchStreamingSignatureOutputDto {
+                                manifest_path: signature.path,
+                                output: output.into(),
+                            });
                         }
-                        BatchSignResultV2::Separate { signatures, failures } => {
-                            let folder = Path::new(output_dir.as_deref().expect("validated outputDir"));
-                            let mut outputs = Vec::with_capacity(signatures.len());
-                            for (index, signature) in signatures.into_iter().enumerate() {
-                                let leaf = Path::new(&signature.path).file_name()
-                                    .and_then(|name| name.to_str()).unwrap_or("signature");
-                                let path = folder.join(format!("{:05}-{leaf}.mjksig", index + 1));
-                                let output = write_atomic_bytes(path, &signature.blob, overwrite)?;
-                                outputs.push(BatchStreamingSignatureOutputDto {
-                                    manifest_path: signature.path, output: output.into(),
-                                });
-                            }
-                            Ok(StreamingBatchSignResultDto {
-                                mode: "separate".into(), map: None, signatures: outputs,
-                                failures: failures.into_iter().map(|failure| FailureDto {
-                                    path: failure.path, error: failure.error,
-                                }).collect(),
-                            })
-                        }
+                        Ok(StreamingBatchSignResultDto {
+                            mode: "separate".into(),
+                            map: None,
+                            signatures: outputs,
+                            failures: failures
+                                .into_iter()
+                                .map(|failure| FailureDto {
+                                    path: failure.path,
+                                    error: failure.error,
+                                })
+                                .collect(),
+                        })
                     }
                 },
             )
