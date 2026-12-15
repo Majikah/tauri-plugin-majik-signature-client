@@ -33,7 +33,11 @@ use majik_signature_client::{
     SignFileOptions, SignatureClient, SignatureClientError, SignerRefV2, StreamingBatchPathInput,
     StreamingBatchProgress, StreamingDetachedSignResult, StreamingDetachedSignResultV2,
     StreamingEmbeddedSignResult, StreamingEmbeddedSignResultV2, StreamingFileOptions,
-    StreamingOutput, MjksMapStreamingVerifyOptionsV2,
+    MjksMapStreamingVerifyOptionsV2, OpContext, SignDetachedFileOptions, SignFileOptions,
+    SignatureClient, SignatureClientError, SignerRefV2, StreamingBatchPathInput,
+    StreamingBatchProgress, StreamingDetachedSignResult, StreamingDetachedSignResultV2,
+    StreamingEmbeddedSignResult, StreamingEmbeddedSignResultV2, StreamingFileOptions,
+    StreamingOutput,
 };
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager, Runtime, State};
@@ -1807,13 +1811,17 @@ fn validate_v2_batch_sign_options(options: &BatchDetachedOptionsV2WireDto) -> Re
     validate_streaming_v2_signer_refs(options.expected_signers.as_deref())?;
     if let Some(algorithms) = options.algorithms.as_deref() {
         if algorithms.len() > 32 {
-            return Err(SignatureClientError::Invalid("V2 algorithms exceeds the 32-entry limit.".into()));
+            return Err(SignatureClientError::Invalid(
+                "V2 algorithms exceeds the 32-entry limit.".into(),
+            ));
         }
         let mut seen = HashSet::with_capacity(algorithms.len());
         for algorithm in algorithms {
             validate_bounded_text(algorithm, "options.algorithms[]", 128)?;
             if !seen.insert(algorithm.as_str()) {
-                return Err(SignatureClientError::Invalid("V2 algorithms must not contain duplicates.".into()));
+                return Err(SignatureClientError::Invalid(
+                    "V2 algorithms must not contain duplicates.".into(),
+                ));
             }
         }
     }
@@ -1828,9 +1836,13 @@ fn streaming_v2_batch_sign_options(
     options: BatchDetachedOptionsV2WireDto,
 ) -> Res<BatchSignOptionsV2> {
     let expected_signers = resolve_streaming_v2_signers(
-        client, options.expected_signers.as_deref(), options.algorithms.as_deref(),
+        client,
+        options.expected_signers.as_deref(),
+        options.algorithms.as_deref(),
     )?;
-    let hash_algorithm = options.hash_algorithm.as_deref()
+    let hash_algorithm = options
+        .hash_algorithm
+        .as_deref()
         .map(HashAlgorithmId::parse)
         .transpose()?;
     Ok(BatchSignOptionsV2 {
@@ -1869,13 +1881,17 @@ fn validate_v2_map_verify_options(options: &StreamingMjksMapVerifyV2OptionsDto) 
     }
     if let Some(algorithms) = options.required_algorithms.as_deref() {
         if algorithms.len() > 32 {
-            return Err(SignatureClientError::Invalid("v2.requiredAlgorithms exceeds the 32-entry limit.".into()));
+            return Err(SignatureClientError::Invalid(
+                "v2.requiredAlgorithms exceeds the 32-entry limit.".into(),
+            ));
         }
         let mut seen = HashSet::with_capacity(algorithms.len());
         for algorithm in algorithms {
             validate_bounded_text(algorithm, "v2.requiredAlgorithms[]", 128)?;
             if !seen.insert(algorithm.as_str()) {
-                return Err(SignatureClientError::Invalid("v2.requiredAlgorithms must not contain duplicates.".into()));
+                return Err(SignatureClientError::Invalid(
+                    "v2.requiredAlgorithms must not contain duplicates.".into(),
+                ));
             }
         }
     }
@@ -2308,7 +2324,15 @@ pub async fn sign_file_embedded_stream_with_prior_v2<R: Runtime>(
     args: StreamingEmbeddedRevisionV2Args,
 ) -> Res<StreamingSignResultDto> {
     let StreamingEmbeddedRevisionV2Args {
-        operation_id, input_path, output_path, prior_file_path, v2, options, ctx, streaming, overwrite,
+        operation_id,
+        input_path,
+        output_path,
+        prior_file_path,
+        v2,
+        options,
+        ctx,
+        streaming,
+        overwrite,
     } = args;
     validate_operation_id(&operation_id)?;
     validate_native_path(&input_path, "inputPath")?;
@@ -2323,12 +2347,21 @@ pub async fn sign_file_embedded_stream_with_prior_v2<R: Runtime>(
             let sign_options = streaming_v2_sign_options(client, &options, v2)?;
             let context = ctx.to_ctx();
             run_with_streaming_options(
-                client, app, progress_id, cancellation, streaming,
+                client,
+                app,
+                progress_id,
+                cancellation,
+                streaming,
                 move |client, stream| {
                     client
                         .sign_file_embedded_stream_with_prior_v2(
-                            &input_path, &output_path, &prior_file_path, &sign_options,
-                            &context, stream, overwrite,
+                            &input_path,
+                            &output_path,
+                            &prior_file_path,
+                            &sign_options,
+                            &context,
+                            stream,
+                            overwrite,
                         )
                         .map(StreamingSignResultDto::from)
                 },
@@ -2353,7 +2386,10 @@ pub async fn sign_file_detached_stream_with_prior_v2<R: Runtime>(
     validate_native_path(&prior_file_path, "priorFilePath")?;
     validate_streaming_options(&streaming)?;
     validate_detached_sign_dto(&options)?;
-    if options.expected_signers.as_ref().is_some_and(|refs| !refs.is_empty())
+    if options
+        .expected_signers
+        .as_ref()
+        .is_some_and(|refs| !refs.is_empty())
         || options.existing_envelope.is_some()
         || options.prior_file.is_some()
         || options.tsa.is_some()
@@ -2363,7 +2399,10 @@ pub async fn sign_file_detached_stream_with_prior_v2<R: Runtime>(
         ));
     }
     validate_streaming_v2_sign_options(&sign_detached_base_options(&options), v2.as_ref())?;
-    if v2.as_ref().is_some_and(|value| value.tsa.is_some() || value.trusted_tsa_signer.is_some()) {
+    if v2
+        .as_ref()
+        .is_some_and(|value| value.tsa.is_some() || value.trusted_tsa_signer.is_some())
+    {
         return Err(SignatureClientError::Invalid(
             "The V2 prior-path revision API does not accept TSA attachment options.".into(),
         ));
@@ -2376,12 +2415,21 @@ pub async fn sign_file_detached_stream_with_prior_v2<R: Runtime>(
             let sign_options = streaming_v2_sign_options(client, &base, v2)?;
             let context = ctx.to_ctx();
             run_with_streaming_options(
-                client, app, progress_id, cancellation, streaming,
+                client,
+                app,
+                progress_id,
+                cancellation,
+                streaming,
                 move |client, stream| {
                     client
                         .sign_file_detached_stream_with_prior_v2(
-                            &input_path, &output_path, &prior_file_path, &sign_options,
-                            &context, stream, overwrite,
+                            &input_path,
+                            &output_path,
+                            &prior_file_path,
+                            &sign_options,
+                            &context,
+                            stream,
+                            overwrite,
                         )
                         .map(StreamingSignResultDto::from)
                 },
@@ -2403,12 +2451,17 @@ pub async fn sign_batch_detached_paths_stream_v2<R: Runtime>(
     validate_batch_streaming_options(&streaming)?;
     validate_v2_batch_sign_options(&args.options)?;
     match args.options.mode.unwrap_or(BatchModeDto::Map) {
-        BatchModeDto::Map => validate_native_path(args.map_output_path.as_deref().unwrap_or(""), "mapOutputPath")?,
+        BatchModeDto::Map => validate_native_path(
+            args.map_output_path.as_deref().unwrap_or(""),
+            "mapOutputPath",
+        )?,
         BatchModeDto::Separate => {
             let output_dir = args.output_dir.as_deref().unwrap_or("");
             validate_native_path(output_dir, "outputDir")?;
             if !Path::new(output_dir).is_dir() {
-                return Err(SignatureClientError::Invalid("outputDir must be an existing directory".into()));
+                return Err(SignatureClientError::Invalid(
+                    "outputDir must be an existing directory".into(),
+                ));
             }
         }
     }
@@ -2424,11 +2477,17 @@ pub async fn sign_batch_detached_paths_stream_v2<R: Runtime>(
         .run_stream(operation_id, move |client, cancellation| {
             let batch_options = streaming_v2_batch_sign_options(client, wire_options.clone())?;
             run_with_batch_streaming_options(
-                client, &app, progress_id, cancellation, streaming,
-                move |client, stream_options| {
-                    match client.sign_batch_detached_paths_stream_v2(
-                        &inputs, Some(&batch_options), &context, stream_options,
-                    )? {
+                client,
+                &app,
+                progress_id,
+                cancellation,
+                streaming,
+                move |client, stream_options| match client.sign_batch_detached_paths_stream_v2(
+                    &inputs,
+                    Some(&batch_options),
+                    &context,
+                    stream_options,
+                )? {
                         BatchSignResultV2::Map { map_blob, failures, .. } => {
                             let output = write_atomic_bytes(
                                 map_output_path.as_deref().expect("validated mapOutputPath"),
@@ -2565,7 +2624,8 @@ mod boundary_tests {
                 "requiredAlgorithms": ["classic:ed25519", "pq:ml-dsa-87"],
                 "forceFallback": false
             }
-        })).expect("V2 MJKSMAP arguments should deserialize");
+        }))
+        .expect("V2 MJKSMAP arguments should deserialize");
         let options = args.v2.expect("V2 options should be present");
         assert!(options.allow_embedded_signers);
         assert!(validate_v2_map_verify_options(&options).is_ok());
