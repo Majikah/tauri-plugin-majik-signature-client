@@ -2374,7 +2374,15 @@ pub async fn sign_file_detached_stream_with_prior_v2<R: Runtime>(
     args: StreamingDetachedRevisionV2Args,
 ) -> Res<StreamingSignResultDto> {
     let StreamingDetachedRevisionV2Args {
-        operation_id, input_path, output_path, prior_file_path, v2, options, ctx, streaming, overwrite,
+        operation_id,
+        input_path,
+        output_path,
+        prior_file_path,
+        v2,
+        options,
+        ctx,
+        streaming,
+        overwrite,
     } = args;
     validate_operation_id(&operation_id)?;
     validate_native_path(&input_path, "inputPath")?;
