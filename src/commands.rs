@@ -1941,3 +1941,83 @@ pub async fn seal_v2_file(state: Handle<'_>, args: crate::versioned_records::Sea
         .run(move |c: &mut SignatureClient| crate::versioned_records::seal_v2_file(c, args))
         .await
 }
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn can_anchor_v2_file(state: Handle<'_>, args: crate::v2_workflows::CanAnchorV2FileArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::can_anchor_v2_file(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn register_v2_chain_anchor(state: Handle<'_>, args: crate::v2_workflows::RegisterV2ChainAnchorArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::register_v2_chain_anchor(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn strip_v2_signature(state: Handle<'_>, args: crate::v2_workflows::StripV2SignatureArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::strip_v2_signature(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn extract_v2_signatures(state: Handle<'_>, args: crate::v2_workflows::ExtractV2SignaturesArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::extract_v2_signatures(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_v2_file_chain(state: Handle<'_>, args: crate::v2_workflows::VerifyV2FileChainArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_file_chain(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_v2_detached_chain(state: Handle<'_>, args: crate::v2_workflows::VerifyV2DetachedChainArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_detached_chain(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_v2_file_revisions(state: Handle<'_>, args: crate::v2_workflows::VerifyV2FileRevisionsArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_file_revisions(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_v2_detached_revisions(state: Handle<'_>, args: crate::v2_workflows::VerifyV2DetachedRevisionsArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_detached_revisions(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_v2_file_order(state: Handle<'_>, args: crate::v2_workflows::VerifyV2FileOrderArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_file_order(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_v2_detached_order(state: Handle<'_>, args: crate::v2_workflows::VerifyV2DetachedOrderArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_detached_order(c, args))
+        .await
+}
