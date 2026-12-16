@@ -51,6 +51,9 @@ jobs:
       - name: Validate crate package
         run: cargo package --locked
 
+      - name: Validate crates.io publish payload
+        run: cargo publish --dry-run --locked
+
       # The benchmark is a separate Cargo workspace; compile it against the
       # same registry client and SQLite versions as the production plugin.
       - uses: actions/setup-python@v5
