@@ -2089,7 +2089,10 @@ pub async fn verify_v2_detached_order(
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn batch_sign_files_versioned(state: Handle<'_>, args: crate::v2_extended::BatchEmbeddedSignArgs) -> Res<serde_json::Value> {
+pub async fn batch_sign_files_versioned(
+    state: Handle<'_>,
+    args: crate::v2_extended::BatchEmbeddedSignArgs,
+) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| crate::v2_extended::batch_sign_files_versioned(c, args))
         .await
@@ -2097,23 +2100,36 @@ pub async fn batch_sign_files_versioned(state: Handle<'_>, args: crate::v2_exten
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn batch_verify_files_versioned(state: Handle<'_>, args: crate::v2_extended::MixedBatchVerifyArgs) -> Res<serde_json::Value> {
+pub async fn batch_verify_files_versioned(
+    state: Handle<'_>,
+    args: crate::v2_extended::MixedBatchVerifyArgs,
+) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| crate::v2_extended::batch_verify_files_versioned(c, args))
+        .run(move |c: &mut SignatureClient| {
+            crate::v2_extended::batch_verify_files_versioned(c, args)
+        })
         .await
 }
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn sign_file_detached_versioned_with_tsa(state: Handle<'_>, args: crate::v2_extended::DetachedV2TsaSignArgs) -> Res<serde_json::Value> {
+pub async fn sign_file_detached_versioned_with_tsa(
+    state: Handle<'_>,
+    args: crate::v2_extended::DetachedV2TsaSignArgs,
+) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| crate::v2_extended::sign_file_detached_v2_with_tsa(c, args))
+        .run(move |c: &mut SignatureClient| {
+            crate::v2_extended::sign_file_detached_v2_with_tsa(c, args)
+        })
         .await
 }
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn sign_session_file_v2(state: Handle<'_>, args: crate::v2_extended::SignSessionFileArgs) -> Res<serde_json::Value> {
+pub async fn sign_session_file_v2(
+    state: Handle<'_>,
+    args: crate::v2_extended::SignSessionFileArgs,
+) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| crate::v2_extended::sign_session_file_v2(c, args))
         .await
@@ -2121,7 +2137,10 @@ pub async fn sign_session_file_v2(state: Handle<'_>, args: crate::v2_extended::S
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn verify_session_file_v2(state: Handle<'_>, args: crate::v2_extended::VerifySessionFileArgs) -> Res<serde_json::Value> {
+pub async fn verify_session_file_v2(
+    state: Handle<'_>,
+    args: crate::v2_extended::VerifySessionFileArgs,
+) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| crate::v2_extended::verify_session_file_v2(c, args))
         .await
@@ -2129,7 +2148,10 @@ pub async fn verify_session_file_v2(state: Handle<'_>, args: crate::v2_extended:
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn sign_tsa_v2(state: Handle<'_>, args: crate::v2_extended::SignTsaV2Args) -> Res<serde_json::Value> {
+pub async fn sign_tsa_v2(
+    state: Handle<'_>,
+    args: crate::v2_extended::SignTsaV2Args,
+) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| crate::v2_extended::sign_tsa_v2(c, args))
         .await
@@ -2137,7 +2159,10 @@ pub async fn sign_tsa_v2(state: Handle<'_>, args: crate::v2_extended::SignTsaV2A
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn verify_tsa_v2(state: Handle<'_>, args: crate::v2_extended::VerifyTsaV2Args) -> Res<serde_json::Value> {
+pub async fn verify_tsa_v2(
+    state: Handle<'_>,
+    args: crate::v2_extended::VerifyTsaV2Args,
+) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| crate::v2_extended::verify_tsa_v2(c, args))
         .await
@@ -2145,7 +2170,10 @@ pub async fn verify_tsa_v2(state: Handle<'_>, args: crate::v2_extended::VerifyTs
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn sign_batch_detached_v2(state: Handle<'_>, args: crate::v2_extended::SignBatchDetachedV2Args) -> Res<serde_json::Value> {
+pub async fn sign_batch_detached_v2(
+    state: Handle<'_>,
+    args: crate::v2_extended::SignBatchDetachedV2Args,
+) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| crate::v2_extended::sign_batch_detached_v2(c, args))
         .await
@@ -2153,9 +2181,14 @@ pub async fn sign_batch_detached_v2(state: Handle<'_>, args: crate::v2_extended:
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn verify_files_from_v2_mjksmap(state: Handle<'_>, args: crate::v2_extended::VerifyFilesFromV2MjksMapArgs) -> Res<serde_json::Value> {
+pub async fn verify_files_from_v2_mjksmap(
+    state: Handle<'_>,
+    args: crate::v2_extended::VerifyFilesFromV2MjksMapArgs,
+) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| crate::v2_extended::verify_files_from_v2_mjksmap(c, args))
+        .run(move |c: &mut SignatureClient| {
+            crate::v2_extended::verify_files_from_v2_mjksmap(c, args)
+        })
         .await
 }
 
