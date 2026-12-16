@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 177,
+  "commandCount": 187,
   "commands": [
     {
       "name": "open_session",
@@ -834,6 +834,56 @@
     {
       "name": "seal_v2_file",
       "parameters": "args: crate::versioned_records::SealV2FileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "can_anchor_v2_file",
+      "parameters": "args: crate::v2_workflows::CanAnchorV2FileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "register_v2_chain_anchor",
+      "parameters": "args: crate::v2_workflows::RegisterV2ChainAnchorArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "strip_v2_signature",
+      "parameters": "args: crate::v2_workflows::StripV2SignatureArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "extract_v2_signatures",
+      "parameters": "args: crate::v2_workflows::ExtractV2SignaturesArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_file_chain",
+      "parameters": "args: crate::v2_workflows::VerifyV2FileChainArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_detached_chain",
+      "parameters": "args: crate::v2_workflows::VerifyV2DetachedChainArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_file_revisions",
+      "parameters": "args: crate::v2_workflows::VerifyV2FileRevisionsArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_detached_revisions",
+      "parameters": "args: crate::v2_workflows::VerifyV2DetachedRevisionsArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_file_order",
+      "parameters": "args: crate::v2_workflows::VerifyV2FileOrderArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_detached_order",
+      "parameters": "args: crate::v2_workflows::VerifyV2DetachedOrderArgs",
       "result": "serde_json::Value"
     },
     {
