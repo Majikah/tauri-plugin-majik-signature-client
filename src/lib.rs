@@ -18,6 +18,7 @@ mod commands;
 mod handle;
 mod stream_commands;
 mod system_resources;
+mod versioned_records;
 
 pub use handle::SigHandle;
 pub use system_resources::{RecommendedStreamingConfig, SystemProfile, SystemResourceManager};
@@ -187,6 +188,12 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
             commands::restore_app_data_selective,
             commands::get_solana_signer_address,
             commands::sign_solana_message,
+            commands::parse_versioned_signature,
+            commands::deserialize_versioned_signature,
+            commands::parse_versioned_signature_cbor,
+            commands::verify_versioned_signature,
+            commands::verify_versioned_commitment,
+            commands::verify_versioned_digest,
             stream_commands::sign_file_embedded_stream,
             stream_commands::sign_file_detached_stream,
             stream_commands::sign_file_embedded_stream_with_prior,
