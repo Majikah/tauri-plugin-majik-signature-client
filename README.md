@@ -12,7 +12,7 @@
 - **Crate version:** `2.3.1`
 - **Rust client:** `majik-signature-client = 2.3.1`
 - **Tauri:** `2.13.1`
-- **Commands:** 164 (including crypto-agile key registry, encrypted MJKKEY transfer, V1 compatibility workflows, and V2 native-path revisions and MJKSMAP streaming)
+- **Commands:** 169 (including crypto-agile key registry, encrypted MJKKEY transfer, V1 compatibility workflows, and V2 native-path revisions and MJKSMAP streaming)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
 - **License:** Apache-2.0
@@ -102,6 +102,21 @@ await client.signFile({ input: { path: "/path/to/document.pdf" } });
 ```
 
 The frontend facade keeps a small synchronous read-model for account state. Commands and mutations execute in Rust. Existing `FileInput` commands accept `{ path }` or small inline base64 payloads, but those legacy operations still materialize the file in memory (with the client's 1 GiB default limit). Use the native-path streaming commands below for large media and documents; they never transfer source-file bytes through the webview.
+
+## Version-aware buffered signing and verification
+
+The 2.3.2 plugin exposes additive commands backed by `majik_signature_client::ipc::versioned`:
+
+| Command | Behavior |
+|---|---|
+| `sign_text_versioned` / `verify_text_versioned` | V2-default text signing and V1/V2 text verification |
+| `sign_file_versioned` | V2-default embedded signing, with an explicit V1 option |
+| `sign_file_detached_versioned` | V2-default detached signing, with an explicit V1 option |
+| `verify_file_versioned` | Embedded V1/V2 detection and explicit-version detached verification |
+
+These commands accept one `args` object matching the Rust client's camelCase IPC DTOs. Signing defaults to protocol V2; set `options.protocolVersion: 1` and supply `options.v1` for legacy V1 output. The existing `sign_text`, `sign_file`, `sign_file_detached`, and verification commands remain unchanged and retain their V1 compatibility behavior.
+
+V2 results preserve the complete signature record and algorithm-tagged hash. File verification also preserves the complete V2 per-signer and envelope-integrity result; it is not coerced into the legacy V1 verification shape.
 
 ## Path-based streaming file operations
 

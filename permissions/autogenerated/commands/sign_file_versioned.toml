@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-sign-file-versioned"
+description = "Enables the sign_file_versioned command without any pre-configured scope."
+commands.allow = ["sign_file_versioned"]
+
+[[permission]]
+identifier = "deny-sign-file-versioned"
+description = "Denies the sign_file_versioned command without any pre-configured scope."
+commands.deny = ["sign_file_versioned"]

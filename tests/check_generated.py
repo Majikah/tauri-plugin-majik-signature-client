@@ -43,7 +43,7 @@ def main() -> None:
 
     if contract.get("plugin") != "majik-signature-client":
         fail("unexpected plugin name in contract")
-    if contract.get("version") != "2.3.1":
+    if contract.get("version") != "2.3.2":
         fail("command contract version is not 2.3.1")
     if contract.get("eventChannel") != "majik-signature-client:event":
         fail("unexpected event channel")
@@ -51,6 +51,17 @@ def main() -> None:
         fail("unexpected streaming progress event channel")
     if "stream-progress" in contract.get("eventTypes", []):
         fail("stream-progress must remain isolated from the snapshot-refresh event channel")
+    required_versioned = {
+        "sign_text_versioned",
+        "verify_text_versioned",
+        "sign_file_versioned",
+        "sign_file_detached_versioned",
+        "verify_file_versioned",
+    }
+    if not required_versioned.issubset(set(names)):
+        fail("version-aware buffered IPC commands are missing from the contract")
+    if len(names) != 169:
+        fail("expected 169 registered commands for plugin 2.3.2")
     if len(names) != contract.get("commandCount"):
         fail("commandCount does not match commands array")
     if len(names) != len(set(names)):
