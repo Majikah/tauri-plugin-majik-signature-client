@@ -60,8 +60,8 @@ def main() -> None:
     }
     if not required_versioned.issubset(set(names)):
         fail("version-aware buffered IPC commands are missing from the contract")
-    if len(names) != 177:
-        fail("expected 177 registered commands for plugin 2.3.2")
+    if len(names) != 187:
+        fail("expected 187 registered commands for plugin 2.3.2")
     if len(names) != contract.get("commandCount"):
         fail("commandCount does not match commands array")
     if len(names) != len(set(names)):
@@ -198,6 +198,16 @@ def main() -> None:
         "verify_versioned_digest",
         "inspect_v2_file",
         "seal_v2_file",
+        "can_anchor_v2_file",
+        "register_v2_chain_anchor",
+        "strip_v2_signature",
+        "extract_v2_signatures",
+        "verify_v2_file_chain",
+        "verify_v2_detached_chain",
+        "verify_v2_file_revisions",
+        "verify_v2_detached_revisions",
+        "verify_v2_file_order",
+        "verify_v2_detached_order",
     }
     missing = sorted(required.difference(names))
     if missing:
