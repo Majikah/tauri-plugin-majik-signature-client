@@ -183,6 +183,7 @@ permissions = [
     "allow-sign-batch-detached-v2",
     "allow-verify-files-from-v2-mjksmap",
     "allow-get-contract-info",
+    "allow-sign-file-versioned-with-session-context",
     "allow-sign-file-embedded-stream",
     "allow-sign-file-detached-stream",
     "allow-sign-file-embedded-stream-with-prior",
