@@ -1880,10 +1880,7 @@ pub async fn sign_solana_message(
 
 #[tauri::command]
 #[allow(unused_variables)]
-pub async fn parse_versioned_signature(
-    state: Handle<'_>,
-    input: String,
-) -> Res<serde_json::Value> {
+pub async fn parse_versioned_signature(state: Handle<'_>, input: String) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| {
             crate::versioned_records::parse_versioned_signature(c, &input)
@@ -1963,9 +1960,7 @@ pub async fn inspect_v2_file(
     args: crate::versioned_records::InspectV2FileArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::versioned_records::inspect_v2_file(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::versioned_records::inspect_v2_file(c, args))
         .await
 }
 
@@ -1976,9 +1971,7 @@ pub async fn seal_v2_file(
     args: crate::versioned_records::SealV2FileArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::versioned_records::seal_v2_file(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::versioned_records::seal_v2_file(c, args))
         .await
 }
 
@@ -1989,9 +1982,7 @@ pub async fn can_anchor_v2_file(
     args: crate::v2_workflows::CanAnchorV2FileArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::can_anchor_v2_file(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::can_anchor_v2_file(c, args))
         .await
 }
 
@@ -2002,9 +1993,7 @@ pub async fn register_v2_chain_anchor(
     args: crate::v2_workflows::RegisterV2ChainAnchorArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::register_v2_chain_anchor(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::register_v2_chain_anchor(c, args))
         .await
 }
 
@@ -2015,9 +2004,7 @@ pub async fn strip_v2_signature(
     args: crate::v2_workflows::StripV2SignatureArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::strip_v2_signature(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::strip_v2_signature(c, args))
         .await
 }
 
@@ -2028,9 +2015,7 @@ pub async fn extract_v2_signatures(
     args: crate::v2_workflows::ExtractV2SignaturesArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::extract_v2_signatures(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::extract_v2_signatures(c, args))
         .await
 }
 
@@ -2041,9 +2026,7 @@ pub async fn verify_v2_file_chain(
     args: crate::v2_workflows::VerifyV2FileChainArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::verify_v2_file_chain(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_file_chain(c, args))
         .await
 }
 
@@ -2054,9 +2037,7 @@ pub async fn verify_v2_detached_chain(
     args: crate::v2_workflows::VerifyV2DetachedChainArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::verify_v2_detached_chain(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_detached_chain(c, args))
         .await
 }
 
@@ -2067,9 +2048,7 @@ pub async fn verify_v2_file_revisions(
     args: crate::v2_workflows::VerifyV2FileRevisionsArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::verify_v2_file_revisions(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_file_revisions(c, args))
         .await
 }
 
@@ -2081,7 +2060,9 @@ pub async fn verify_v2_detached_revisions(
 ) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| {
+            {
             crate::v2_workflows::verify_v2_detached_revisions(c, args)
+        }
         })
         .await
 }
@@ -2093,9 +2074,7 @@ pub async fn verify_v2_file_order(
     args: crate::v2_workflows::VerifyV2FileOrderArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::verify_v2_file_order(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_file_order(c, args))
         .await
 }
 
@@ -2106,8 +2085,6 @@ pub async fn verify_v2_detached_order(
     args: crate::v2_workflows::VerifyV2DetachedOrderArgs,
 ) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_workflows::verify_v2_detached_order(c, args)
-        })
+        .run(move |c: &mut SignatureClient| crate::v2_workflows::verify_v2_detached_order(c, args))
         .await
 }
