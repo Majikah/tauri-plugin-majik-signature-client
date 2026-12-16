@@ -152,10 +152,7 @@ pub struct StripV2SignatureArgs {
     pub output: Option<OutputTarget>,
 }
 
-pub fn strip_v2_signature(
-    client: &SignatureClient,
-    args: StripV2SignatureArgs,
-) -> Res<Value> {
+pub fn strip_v2_signature(client: &SignatureClient, args: StripV2SignatureArgs) -> Res<Value> {
     let loaded = args.input.load()?;
     let bytes = client.strip_v2_signature(
         &loaded.bytes,
@@ -208,10 +205,7 @@ pub struct VerifyV2FileChainArgs {
     pub force_fallback: bool,
 }
 
-pub fn verify_v2_file_chain(
-    client: &SignatureClient,
-    args: VerifyV2FileChainArgs,
-) -> Res<Value> {
+pub fn verify_v2_file_chain(client: &SignatureClient, args: VerifyV2FileChainArgs) -> Res<Value> {
     let loaded = args.input.load()?;
     let options = verification_options(
         args.expected_signers,
@@ -289,11 +283,7 @@ pub fn verify_v2_file_revisions(
         args.force_fallback,
     )?;
     let options = VerifyFileRevisionsV2Options { verification };
-    as_json(&client.verify_v2_file_revisions(
-        &final_file.bytes,
-        &revision_refs,
-        Some(&options),
-    )?)
+    as_json(&client.verify_v2_file_revisions(&final_file.bytes, &revision_refs, Some(&options))?)
 }
 
 #[derive(Debug, Deserialize)]
@@ -360,10 +350,7 @@ pub struct VerifyV2FileOrderArgs {
     pub force_fallback: bool,
 }
 
-pub fn verify_v2_file_order(
-    client: &SignatureClient,
-    args: VerifyV2FileOrderArgs,
-) -> Res<Value> {
+pub fn verify_v2_file_order(client: &SignatureClient, args: VerifyV2FileOrderArgs) -> Res<Value> {
     let loaded = args.input.load()?;
     let verification = verification_options(
         args.expected_signers,
@@ -378,11 +365,7 @@ pub fn verify_v2_file_order(
         trusted_tsa_signers: (!args.trusted_tsa_signers.is_empty())
             .then_some(args.trusted_tsa_signers),
     };
-    as_json(&client.verify_v2_file_order(
-        &loaded.bytes,
-        &args.expected_order,
-        Some(&options),
-    )?)
+    as_json(&client.verify_v2_file_order(&loaded.bytes, &args.expected_order, Some(&options))?)
 }
 
 #[derive(Debug, Deserialize)]
