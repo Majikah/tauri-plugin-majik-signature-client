@@ -12,7 +12,7 @@ use rusqlite::Connection;
 use serde_json::Value;
 use tauri::{
     ipc::{CallbackFn, InvokeBody},
-    test::{get_ipc_response, mock_builder, mock_context, noop_assets, INVOKE_KEY},
+    test::{get_ipc_response, mock_builder, INVOKE_KEY},
     webview::InvokeRequest,
     WebviewWindowBuilder,
 };
