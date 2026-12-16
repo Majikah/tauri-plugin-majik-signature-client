@@ -194,6 +194,8 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
             commands::verify_versioned_signature,
             commands::verify_versioned_commitment,
             commands::verify_versioned_digest,
+            commands::inspect_v2_file,
+            commands::seal_v2_file,
             stream_commands::sign_file_embedded_stream,
             stream_commands::sign_file_detached_stream,
             stream_commands::sign_file_embedded_stream_with_prior,
