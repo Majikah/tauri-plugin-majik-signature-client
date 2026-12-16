@@ -275,6 +275,26 @@ cmd("inspect_v2_file", "args: crate::versioned_records::InspectV2FileArgs", "ser
     "crate::versioned_records::inspect_v2_file(c, args)")
 cmd("seal_v2_file", "args: crate::versioned_records::SealV2FileArgs", "serde_json::Value",
     "crate::versioned_records::seal_v2_file(c, args)")
+cmd("can_anchor_v2_file", "args: crate::v2_workflows::CanAnchorV2FileArgs", "serde_json::Value",
+    "crate::v2_workflows::can_anchor_v2_file(c, args)")
+cmd("register_v2_chain_anchor", "args: crate::v2_workflows::RegisterV2ChainAnchorArgs", "serde_json::Value",
+    "crate::v2_workflows::register_v2_chain_anchor(c, args)")
+cmd("strip_v2_signature", "args: crate::v2_workflows::StripV2SignatureArgs", "serde_json::Value",
+    "crate::v2_workflows::strip_v2_signature(c, args)")
+cmd("extract_v2_signatures", "args: crate::v2_workflows::ExtractV2SignaturesArgs", "serde_json::Value",
+    "crate::v2_workflows::extract_v2_signatures(c, args)")
+cmd("verify_v2_file_chain", "args: crate::v2_workflows::VerifyV2FileChainArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_file_chain(c, args)")
+cmd("verify_v2_detached_chain", "args: crate::v2_workflows::VerifyV2DetachedChainArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_detached_chain(c, args)")
+cmd("verify_v2_file_revisions", "args: crate::v2_workflows::VerifyV2FileRevisionsArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_file_revisions(c, args)")
+cmd("verify_v2_detached_revisions", "args: crate::v2_workflows::VerifyV2DetachedRevisionsArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_detached_revisions(c, args)")
+cmd("verify_v2_file_order", "args: crate::v2_workflows::VerifyV2FileOrderArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_file_order(c, args)")
+cmd("verify_v2_detached_order", "args: crate::v2_workflows::VerifyV2DetachedOrderArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_detached_order(c, args)")
 
 names = [n for n,_,_,_ in C]
 STREAMING_COMMANDS = [
@@ -346,6 +366,7 @@ mod handle;
 mod stream_commands;
 mod system_resources;
 mod versioned_records;
+mod v2_workflows;
 
 pub use handle::SigHandle;
 pub use system_resources::{RecommendedStreamingConfig, SystemProfile, SystemResourceManager};
