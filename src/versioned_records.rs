@@ -36,6 +36,36 @@ fn as_json<T: serde::Serialize>(value: &T) -> Res<Value> {
     })
 }
 
+fn verification_output_json(
+    output: majik_signature_client::majik_signature::VerificationOutput,
+) -> Res<Value> {
+    use majik_signature_client::majik_signature::VerificationOutput;
+    match output {
+        VerificationOutput::V1(result) => as_json(&result),
+        VerificationOutput::V2(result) => as_json(&result),
+    }
+}
+
+fn commitment_output_json(
+    output: majik_signature_client::majik_signature::CommitmentVerificationOutput,
+) -> Res<Value> {
+    use majik_signature_client::majik_signature::CommitmentVerificationOutput;
+    match output {
+        CommitmentVerificationOutput::V1(result) => as_json(&result),
+        CommitmentVerificationOutput::V2(result) => as_json(&result),
+    }
+}
+
+fn digest_output_json(
+    output: majik_signature_client::majik_signature::DigestVerificationOutput,
+) -> Res<Value> {
+    use majik_signature_client::majik_signature::DigestVerificationOutput;
+    match output {
+        DigestVerificationOutput::V1(result) => as_json(&result),
+        DigestVerificationOutput::V2(result) => as_json(&result),
+    }
+}
+
 fn parsed_record(client: &SignatureClient, record: MajikSignatureRecordInput) -> Res<Value> {
     let protocol_version = client.get_signature_protocol_version(&record);
     let signature = match record {
@@ -174,7 +204,7 @@ pub fn verify_versioned_signature(
         client.verify_versioned_signature(&content.bytes, &signature, &expected_signer, now)?;
     Ok(json!({
         "protocolVersion": protocol_version,
-        "verification": as_json(&verification)?,
+        "verification": verification_output_json(verification)?,
     }))
 }
 
@@ -201,7 +231,7 @@ pub fn verify_versioned_commitment(
     let verification = client.verify_versioned_commitment(&signature, &expected_signer, now)?;
     Ok(json!({
         "protocolVersion": protocol_version,
-        "verification": as_json(&verification)?,
+        "verification": commitment_output_json(verification)?,
     }))
 }
 
@@ -239,7 +269,7 @@ pub fn verify_versioned_digest(
     )?;
     Ok(json!({
         "protocolVersion": protocol_version,
-        "verification": as_json(&verification)?,
+        "verification": digest_output_json(verification)?,
     }))
 }
 
@@ -279,7 +309,10 @@ pub fn inspect_v2_file(client: &SignatureClient, args: InspectV2FileArgs) -> Res
         "allSignatories": all_signatories,
         "issuer": issuer,
         "chainAnchors": as_json(&chain_anchors)?,
-        "signatures": as_json(&signatures)?,
+        "signatures": signatures
+            .iter()
+            .map(|signature| as_json(&signature.to_json()))
+            .collect::<Res<Vec<_>>>()?,
         "status": {
             "multiSig": client.is_v2_multi_sig(file, mime_type, args.force_fallback)?,
             "hasSignature": client.has_v2_signature(file, mime_type, args.force_fallback)?,
