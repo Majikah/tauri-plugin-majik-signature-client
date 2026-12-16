@@ -3462,6 +3462,32 @@ Denies the sign_file_detached_stream_with_prior_v2 command without any pre-confi
 <tr>
 <td>
 
+`majik-signature-client:allow-sign-file-detached-versioned`
+
+</td>
+<td>
+
+Enables the sign_file_detached_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-file-detached-versioned`
+
+</td>
+<td>
+
+Denies the sign_file_detached_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-sign-file-embedded-stream`
 
 </td>
@@ -3540,6 +3566,32 @@ Denies the sign_file_embedded_stream_with_prior_v2 command without any pre-confi
 <tr>
 <td>
 
+`majik-signature-client:allow-sign-file-versioned`
+
+</td>
+<td>
+
+Enables the sign_file_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-file-versioned`
+
+</td>
+<td>
+
+Denies the sign_file_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-sign-session-file`
 
 </td>
@@ -3611,6 +3663,32 @@ Enables the sign_text command without any pre-configured scope.
 <td>
 
 Denies the sign_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-sign-text-versioned`
+
+</td>
+<td>
+
+Enables the sign_text_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-text-versioned`
+
+</td>
+<td>
+
+Denies the sign_text_versioned command without any pre-configured scope.
 
 </td>
 </tr>
@@ -4268,6 +4346,32 @@ Denies the verify_file_revisions_detached command without any pre-configured sco
 <tr>
 <td>
 
+`majik-signature-client:allow-verify-file-versioned`
+
+</td>
+<td>
+
+Enables the verify_file_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-file-versioned`
+
+</td>
+<td>
+
+Denies the verify_file_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
 `majik-signature-client:allow-verify-mjks-map`
 
 </td>
@@ -4417,6 +4521,32 @@ Enables the verify_text command without any pre-configured scope.
 <td>
 
 Denies the verify_text command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-text-versioned`
+
+</td>
+<td>
+
+Enables the verify_text_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-text-versioned`
+
+</td>
+<td>
+
+Denies the verify_text_versioned command without any pre-configured scope.
 
 </td>
 </tr>
