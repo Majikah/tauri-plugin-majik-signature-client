@@ -9,16 +9,16 @@
 
 **Majikah's Tauri v2 plugin for `majik-signature-client`.** It exposes the Rust signature client to a Tauri webview through typed Tauri commands, a primary event channel, and a dedicated streaming progress channel. Key management, signing, verification, contacts, groups, stamps, logs, preferences, and backup/restore remain in Rust.
 
-- **Crate version:** `2.3.1`
-- **Rust client:** `majik-signature-client = 2.3.1`
+- **Crate version:** `2.3.2`
+- **Rust client:** `majik-signature-client = 2.3.2`
 - **Tauri:** `2.13.1`
-- **Commands:** 169 (including crypto-agile key registry, encrypted MJKKEY transfer, V1 compatibility workflows, and V2 native-path revisions and MJKSMAP streaming)
+- **Commands:** 177 (including crypto-agile key registry, encrypted MJKKEY transfer, V1 compatibility workflows, and V2 native-path revisions and MJKSMAP streaming)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
 - **License:** Apache-2.0
 
 
-## Versioned signature-record IPC (2.3.2 completion)
+## Versioned signature-record and V2 inspection IPC (2.3.2 completion)
 
 The 2.3.2 Tauri plugin exposes structural V1/V2 record parsing and explicit verification modes:
 
@@ -28,6 +28,8 @@ The 2.3.2 Tauri plugin exposes structural V1/V2 record parsing and explicit veri
 - `verify_versioned_signature` verifies the original content bytes.
 - `verify_versioned_commitment` verifies the signed commitment only; it does not verify original bytes.
 - `verify_versioned_digest` verifies a caller-established protocol-specific digest against the signed commitment.
+- `inspect_v2_file` returns V2 envelope metadata, allowlists, signatories, issuer, chain anchors, signature records, status flags, seal metadata and seal integrity.
+- `seal_v2_file` adds a V2 integrity seal and can atomically write the output to a native path.
 
 All verification commands require an `expectedSigner` value supplied independently of the record. Embedded public keys
 remain self-asserted and are not sufficient for identity-sensitive verification. Parsing reports the
@@ -38,7 +40,7 @@ be described as proof that the original file is available or intact.
 
 ```toml
 [dependencies]
-tauri-plugin-majik-signature-client = "2.3.1"
+tauri-plugin-majik-signature-client = "2.3.2"
 ```
 
 The plugin depends on the published `majik-signature-client` crate. It does not require a sibling checkout or a local `path` dependency.
@@ -265,7 +267,7 @@ These operations are backed by `majik-key-client 1.4.0` through `majik-signature
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 164 commands cover:
+The 177 commands cover:
 
 | Area | Operations |
 |---|---|
@@ -276,8 +278,8 @@ The 164 commands cover:
 | Contacts and groups | Contact lookup/CRUD/import/export, Majikah status, block/unblock, group CRUD and membership/favorites operations |
 | Stamps | Create, list, hydrate, lock, inspect, decrypt, replace, rename and remove stamps |
 | Signing and TSA | Text signing, file and detached signing, resigning, batch signing, two-step TSA signing and cancellation |
-| Verification | Text, embedded, detached, all-signature, chain, revision, signature extraction and signature stripping |
-| Sealing and anchoring | Seal, verify seal, inspect seal, check anchor eligibility and embed a confirmed chain anchor |
+| Verification | Text, embedded, detached, all-signature, chain, revision, signature extraction and signature stripping; version-aware record parsing and full-content/commitment/digest verification |
+| Sealing and anchoring | V1 seal, verify seal, inspect seal; V2 seal, inspect/verify seal integrity, check anchor eligibility and embed a confirmed chain anchor |
 | Signature maps | Describe, sign, co-sign, verify maps and verify signing order |
 | Backups | Back up, inspect, read, restore and selectively restore contacts, stamps and application data |
 | Logs | List, clear, restart and hydrate history/activity logs |
