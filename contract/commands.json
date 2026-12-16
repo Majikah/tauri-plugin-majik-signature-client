@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 175,
+  "commandCount": 177,
   "commands": [
     {
       "name": "open_session",
@@ -824,6 +824,16 @@
     {
       "name": "verify_versioned_digest",
       "parameters": "args: crate::versioned_records::VerifyVersionedDigestArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "inspect_v2_file",
+      "parameters": "args: crate::versioned_records::InspectV2FileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "seal_v2_file",
+      "parameters": "args: crate::versioned_records::SealV2FileArgs",
       "result": "serde_json::Value"
     },
     {
