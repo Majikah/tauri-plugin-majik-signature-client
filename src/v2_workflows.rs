@@ -10,7 +10,7 @@ use majik_signature_client::majik_signature::protocol::v2::types::{
 };
 use majik_signature_client::{SignatureClient, SignatureClientError};
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 const MAX_REVISION_FILES: usize = 1_000;
 const MAX_TOTAL_REVISION_BYTES: u64 = 1024 * 1024 * 1024;
@@ -24,6 +24,42 @@ fn invalid(message: impl Into<String>) -> SignatureClientError {
 fn as_json<T: serde::Serialize>(value: &T) -> Res<Value> {
     serde_json::to_value(value)
         .map_err(|error| invalid(format!("Unable to serialize V2 workflow result: {error}")))
+}
+
+fn camelize_key(key: &str) -> String {
+    let mut output = String::with_capacity(key.len());
+    let mut uppercase_next = false;
+    for character in key.chars() {
+        if character == '_' {
+            uppercase_next = true;
+        } else if uppercase_next {
+            output.extend(character.to_uppercase());
+            uppercase_next = false;
+        } else {
+            output.push(character);
+        }
+    }
+    output
+}
+
+fn camelize_value(value: Value) -> Value {
+    match value {
+        Value::Object(object) => {
+            let mut converted = Map::with_capacity(object.len());
+            for (key, value) in object {
+                converted.insert(camelize_key(&key), camelize_value(value));
+            }
+            Value::Object(converted)
+        }
+        Value::Array(values) => {
+            Value::Array(values.into_iter().map(camelize_value).collect())
+        }
+        scalar => scalar,
+    }
+}
+
+fn as_camel_json<T: serde::Serialize>(value: &T) -> Res<Value> {
+    Ok(camelize_value(as_json(value)?))
 }
 
 fn parse_now(value: Option<&str>) -> Res<Option<Timestamp>> {
@@ -102,7 +138,7 @@ pub struct CanAnchorV2FileArgs {
 
 pub fn can_anchor_v2_file(client: &SignatureClient, args: CanAnchorV2FileArgs) -> Res<Value> {
     let loaded = args.input.load()?;
-    as_json(&client.can_anchor_v2_file(
+    as_camel_json(&client.can_anchor_v2_file(
         &loaded.bytes,
         args.mime_type.as_deref().or(loaded.mime_type.as_deref()),
         args.force_fallback,
@@ -214,7 +250,7 @@ pub fn verify_v2_file_chain(client: &SignatureClient, args: VerifyV2FileChainArg
         args.mime_type.or(loaded.mime_type.clone()),
         args.force_fallback,
     )?;
-    as_json(&client.verify_v2_file_chain(&loaded.bytes, Some(&options))?)
+    as_camel_json(&client.verify_v2_file_chain(&loaded.bytes, Some(&options))?)
 }
 
 #[derive(Debug, Deserialize)]
@@ -247,7 +283,7 @@ pub fn verify_v2_detached_chain(
         args.mime_type.or(loaded.mime_type.clone()),
         args.force_fallback,
     )?;
-    as_json(&client.verify_v2_detached_chain(&loaded.bytes, &envelope, Some(&options))?)
+    as_camel_json(&client.verify_v2_detached_chain(&loaded.bytes, &envelope, Some(&options))?)
 }
 
 #[derive(Debug, Deserialize)]
@@ -283,7 +319,7 @@ pub fn verify_v2_file_revisions(
         args.force_fallback,
     )?;
     let options = VerifyFileRevisionsV2Options { verification };
-    as_json(&client.verify_v2_file_revisions(&final_file.bytes, &revision_refs, Some(&options))?)
+    as_camel_json(&client.verify_v2_file_revisions(&final_file.bytes, &revision_refs, Some(&options))?)
 }
 
 #[derive(Debug, Deserialize)]
@@ -321,7 +357,7 @@ pub fn verify_v2_detached_revisions(
         args.force_fallback,
     )?;
     let options = VerifyFileRevisionsV2Options { verification };
-    as_json(&client.verify_v2_detached_revisions(
+    as_camel_json(&client.verify_v2_detached_revisions(
         &final_file.bytes,
         &revision_refs,
         &envelope,
@@ -365,7 +401,7 @@ pub fn verify_v2_file_order(client: &SignatureClient, args: VerifyV2FileOrderArg
         trusted_tsa_signers: (!args.trusted_tsa_signers.is_empty())
             .then_some(args.trusted_tsa_signers),
     };
-    as_json(&client.verify_v2_file_order(&loaded.bytes, &args.expected_order, Some(&options))?)
+    as_camel_json(&client.verify_v2_file_order(&loaded.bytes, &args.expected_order, Some(&options))?)
 }
 
 #[derive(Debug, Deserialize)]
@@ -409,10 +445,51 @@ pub fn verify_v2_detached_order(
         trusted_tsa_signers: (!args.trusted_tsa_signers.is_empty())
             .then_some(args.trusted_tsa_signers),
     };
-    as_json(&client.verify_v2_detached_order(
+    as_camel_json(&client.verify_v2_detached_order(
         &loaded.bytes,
         &envelope,
         &args.expected_order,
         Some(&options),
     )?)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn camelize_response_keys_recursively_normalizes_nested_objects() {
+        let input = json!({
+            "chain_valid": true,
+            "history": [
+                {
+                    "commitment_only": true,
+                    "revision_version": 3,
+                    "content_hash": { "alg": "hash:sha-512", "hash": "abcd" }
+                }
+            ],
+            "version_chain_integrity": {
+                "valid": false,
+                "failure_reason": "test"
+            }
+        });
+
+        assert_eq!(
+            camelize_value(input),
+            json!({
+                "chainValid": true,
+                "history": [
+                    {
+                        "commitmentOnly": true,
+                        "revisionVersion": 3,
+                        "contentHash": { "alg": "hash:sha-512", "hash": "abcd" }
+                    }
+                ],
+                "versionChainIntegrity": {
+                    "valid": false,
+                    "failureReason": "test"
+                }
+            })
+        );
+    }
 }

@@ -16,7 +16,7 @@ use majik_signature_client::majik_signature::{
 };
 use majik_signature_client::{SignatureClient, SignatureClientError};
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 const MAX_RECORD_BYTES: u64 = 16 * 1024 * 1024;
 const MAX_RECORD_TEXT_BYTES: usize = 16 * 1024 * 1024;
@@ -34,6 +34,40 @@ fn as_json<T: serde::Serialize>(value: &T) -> Res<Value> {
             "Unable to serialize versioned signature data: {error}"
         ))
     })
+}
+
+fn camelize_key(key: &str) -> String {
+    let mut output = String::with_capacity(key.len());
+    let mut uppercase_next = false;
+    for character in key.chars() {
+        if character == '_' {
+            uppercase_next = true;
+        } else if uppercase_next {
+            output.extend(character.to_uppercase());
+            uppercase_next = false;
+        } else {
+            output.push(character);
+        }
+    }
+    output
+}
+
+fn camelize_value(value: Value) -> Value {
+    match value {
+        Value::Object(object) => {
+            let mut converted = Map::with_capacity(object.len());
+            for (key, value) in object {
+                converted.insert(camelize_key(&key), camelize_value(value));
+            }
+            Value::Object(converted)
+        }
+        Value::Array(values) => Value::Array(values.into_iter().map(camelize_value).collect()),
+        scalar => scalar,
+    }
+}
+
+fn as_camel_json<T: serde::Serialize>(value: &T) -> Res<Value> {
+    Ok(camelize_value(as_json(value)?))
 }
 
 fn verification_output_json(
@@ -290,14 +324,34 @@ pub fn inspect_v2_file(client: &SignatureClient, args: InspectV2FileArgs) -> Res
     let mime_type = args.mime_type.as_deref().or(loaded.mime_type.as_deref());
     let file = loaded.bytes.as_slice();
     let envelope = client.get_v2_envelope(file, mime_type, args.force_fallback)?;
-    let envelope_info = client.get_v2_envelope_info(file, mime_type, args.force_fallback)?;
+    let envelope_info = client
+        .get_v2_envelope_info(file, mime_type, args.force_fallback)?
+        .as_ref()
+        .map(as_camel_json)
+        .transpose()?;
     let allowlist = client.get_v2_allowlist(file, mime_type, args.force_fallback)?;
-    let signatories = client.get_v2_signatories(file, mime_type, args.force_fallback, None)?;
-    let all_signatories = client.get_v2_all_signatories(file, mime_type, args.force_fallback)?;
-    let issuer = client.get_v2_issuer(file, mime_type, args.force_fallback)?;
+    let signatories = client
+        .get_v2_signatories(file, mime_type, args.force_fallback, None)?
+        .as_ref()
+        .map(as_camel_json)
+        .transpose()?;
+    let all_signatories = client
+        .get_v2_all_signatories(file, mime_type, args.force_fallback)?
+        .as_ref()
+        .map(as_camel_json)
+        .transpose()?;
+    let issuer = client
+        .get_v2_issuer(file, mime_type, args.force_fallback)?
+        .as_ref()
+        .map(as_camel_json)
+        .transpose()?;
     let chain_anchors = client.get_v2_chain_anchors(file, mime_type, args.force_fallback)?;
     let signatures = client.extract_v2_signatures(file, mime_type, args.force_fallback)?;
-    let seal_info = client.get_seal_info_v2(file, mime_type, args.force_fallback)?;
+    let seal_info = client
+        .get_seal_info_v2(file, mime_type, args.force_fallback)?
+        .as_ref()
+        .map(as_camel_json)
+        .transpose()?;
     let seal_integrity = client.verify_seal_v2(file, mime_type, args.force_fallback)?;
 
     Ok(json!({
@@ -308,10 +362,10 @@ pub fn inspect_v2_file(client: &SignatureClient, args: InspectV2FileArgs) -> Res
         "signatories": signatories,
         "allSignatories": all_signatories,
         "issuer": issuer,
-        "chainAnchors": as_json(&chain_anchors)?,
+        "chainAnchors": as_camel_json(&chain_anchors)?,
         "signatures": signatures
             .iter()
-            .map(|signature| as_json(&signature.to_json()))
+            .map(|signature| as_camel_json(&signature.to_json()))
             .collect::<Res<Vec<_>>>()?,
         "status": {
             "multiSig": client.is_v2_multi_sig(file, mime_type, args.force_fallback)?,
@@ -320,7 +374,7 @@ pub fn inspect_v2_file(client: &SignatureClient, args: InspectV2FileArgs) -> Res
             "sealed": client.is_sealed_v2(file, mime_type, args.force_fallback)?,
         },
         "sealInfo": seal_info,
-        "sealIntegrity": as_json(&seal_integrity)?,
+        "sealIntegrity": as_camel_json(&seal_integrity)?,
     }))
 }
 
