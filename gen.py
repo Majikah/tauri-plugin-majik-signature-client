@@ -271,6 +271,11 @@ cmd("verify_versioned_commitment", "args: crate::versioned_records::VerifyVersio
 cmd("verify_versioned_digest", "args: crate::versioned_records::VerifyVersionedDigestArgs", "serde_json::Value",
     "crate::versioned_records::verify_versioned_digest(c, args)")
 
+cmd("inspect_v2_file", "args: crate::versioned_records::InspectV2FileArgs", "serde_json::Value",
+    "crate::versioned_records::inspect_v2_file(c, args)")
+cmd("seal_v2_file", "args: crate::versioned_records::SealV2FileArgs", "serde_json::Value",
+    "crate::versioned_records::seal_v2_file(c, args)")
+
 names = [n for n,_,_,_ in C]
 STREAMING_COMMANDS = [
     ("sign_file_embedded_stream", "args: StreamingEmbeddedSignArgs", "StreamingSignResultDto"),
