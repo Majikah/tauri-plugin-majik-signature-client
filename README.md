@@ -9,19 +9,68 @@
 
 **Majikah's Tauri v2 plugin for `majik-signature-client`.** It exposes the Rust signature client to a Tauri webview through typed Tauri commands, a primary event channel, and a dedicated streaming progress channel. Key management, signing, verification, contacts, groups, stamps, logs, preferences, and backup/restore remain in Rust.
 
-- **Crate version:** `2.3.1`
-- **Rust client:** `majik-signature-client = 2.3.1`
+- **Crate version:** `2.3.2`
+- **Rust client:** `majik-signature-client = 2.3.2`
 - **Tauri:** `2.13.1`
-- **Commands:** 169 (including crypto-agile key registry, encrypted MJKKEY transfer, V1 compatibility workflows, and V2 native-path revisions and MJKSMAP streaming)
+- **Commands:** 198 (including V1 compatibility, V2 versioned records, V2 buffered batch/session/TSA/MJKSMAP workflows, crypto-agile keys, and native-path streaming)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
 - **License:** Apache-2.0
+
+
+## Versioned signature-record and V2 inspection IPC (2.3.2 completion)
+
+The 2.3.2 Tauri plugin exposes structural V1/V2 record parsing and explicit verification modes:
+
+- `parse_versioned_signature` accepts raw JSON or canonical Base64 serialization.
+- `deserialize_versioned_signature` accepts canonical Base64 serialization only.
+- `parse_versioned_signature_cbor` accepts a bounded CBOR file input (16 MiB maximum).
+- `verify_versioned_signature` verifies the original content bytes.
+- `verify_versioned_commitment` verifies the signed commitment only; it does not verify original bytes.
+- `verify_versioned_digest` verifies a caller-established protocol-specific digest against the signed commitment.
+- `inspect_v2_file` returns V2 envelope metadata, allowlists, signatories, issuer, chain anchors, signature records, status flags, seal metadata and seal integrity.
+- `seal_v2_file` adds a V2 integrity seal and can atomically write the output to a native path.
+
+The 2.3.2 completion branch also adds V2 file workflow commands:
+
+- `can_anchor_v2_file` and `register_v2_chain_anchor` for anchor eligibility and registering an externally confirmed anchor.
+- `extract_v2_signatures` and `strip_v2_signature` for V2 signature record extraction and metadata removal.
+- `verify_v2_file_chain` / `verify_v2_detached_chain` for embedded and detached V2 chain verification.
+- `verify_v2_file_revisions` / `verify_v2_detached_revisions` for archive-assisted revision verification (up to 1,000 supplied revisions and 1 GiB aggregate archived bytes).
+- `verify_v2_file_order` / `verify_v2_detached_order` for embedded and detached signer-order verification.
+
+These verification commands require independently supplied expected signers unless the caller explicitly enables embedded signer keys. Embedded keys are self-asserted, not an identity trust source. External anchor registration only records an anchor that the application has already confirmed; it does not submit a blockchain transaction.
+
+
+Identity-sensitive verification commands require independently supplied `expectedSigner` or `expectedSigners` material. Embedded public keys
+remain self-asserted and are not sufficient for identity-sensitive verification. Parsing reports the
+declared `protocolVersion` but does not authenticate the record. V2 digest/commitment verification must not
+be described as proof that the original file is available or intact.
+
+
+## Additional buffered V2 batch, session, TSA and MJKSMAP IPC
+
+The remaining 2.3.2 buffered V2 operations are exposed through dedicated commands:
+
+- `batch_sign_files_versioned` signs a bounded list of embedded V2 files with per-file output targets and independent per-file failure results.
+- `batch_verify_files_versioned` identifies each input as V1 or V2, verifies each protocol with its appropriate trusted-signer input, and preserves request order and per-file failures.
+- `sign_file_detached_versioned_with_tsa` carries both the V2 timestamp token and the independently trusted TSA signer; the token and trust input must be supplied together.
+- `sign_file_versioned_with_session_context` preserves the caller-established tagged `sessionContextHash` for buffered embedded V2 signing.
+- `sign_session_file_v2` and `verify_session_file_v2` implement SignRoom participant signing and authoritative session-context/public-key verification.
+- `sign_tsa_v2` and `verify_tsa_v2` issue and verify V2 timestamp-authority tokens. Verification reports cryptographic validity separately from independent TSA trust.
+- `sign_batch_detached_v2` supports V2 MJKSMAP or separate-sidecar output. `verify_files_from_v2_mjksmap` checks supplied files against a validated V2 map.
+
+The new `get_contract_info` command returns the API version, contract version, command count and supported feature flags. The TypeScript facade checks this response during initialization and rejects an older or incomplete native plugin contract before accepting calls. The current 2.3.2 contract reports 198 commands.
+
+Embedded signer keys remain self-asserted. Provide independent account/contact/expected-signer material for identity-sensitive verification. Embedded keys may be used only when the caller explicitly opts into that trust model. The V2 session verifier requires authoritative session contexts and trusted signer keys; it does not derive trust from the signature envelope.
+
+Buffered file operations remain capped at 1 GiB aggregate bytes for batch operations and should not be used for multi-gigabyte inputs. Use the native-path streaming methods for large files. V2 MJKSMAP anchor registration records an externally confirmed anchor; it does not submit a blockchain transaction.
 
 ## Add the dependency
 
 ```toml
 [dependencies]
-tauri-plugin-majik-signature-client = "2.3.1"
+tauri-plugin-majik-signature-client = "2.3.2"
 ```
 
 The plugin depends on the published `majik-signature-client` crate. It does not require a sibling checkout or a local `path` dependency.
@@ -248,7 +297,7 @@ These operations are backed by `majik-key-client 1.4.0` through `majik-signature
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 164 commands cover:
+The 198 commands cover:
 
 | Area | Operations |
 |---|---|
@@ -258,10 +307,10 @@ The 164 commands cover:
 | Signing sessions | Begin, end, force-end and inspect signing sessions |
 | Contacts and groups | Contact lookup/CRUD/import/export, Majikah status, block/unblock, group CRUD and membership/favorites operations |
 | Stamps | Create, list, hydrate, lock, inspect, decrypt, replace, rename and remove stamps |
-| Signing and TSA | Text signing, file and detached signing, resigning, batch signing, two-step TSA signing and cancellation |
-| Verification | Text, embedded, detached, all-signature, chain, revision, signature extraction and signature stripping |
-| Sealing and anchoring | Seal, verify seal, inspect seal, check anchor eligibility and embed a confirmed chain anchor |
-| Signature maps | Describe, sign, co-sign, verify maps and verify signing order |
+| Signing and TSA | Text signing, embedded/detached signing, buffered V2 detached TSA attachment, V2 SignRoom session signing, V2 TSA issuance/verification, V2 embedded batch signing and mixed V1/V2 batch verification |
+| Verification | Text, embedded, detached, all-signature, chain, revision, signature extraction and signature stripping; version-aware record parsing and full-content/commitment/digest verification |
+| Sealing and anchoring | V1 seal, verify seal, inspect seal; V2 seal, inspect/verify seal integrity, check anchor eligibility and embed a confirmed chain anchor |
+| Signature maps | V1 map compatibility, V2 detached MJKSMAP map/separate batch signing, V2 MJKSMAP file verification, map description and signing-order verification |
 | Backups | Back up, inspect, read, restore and selectively restore contacts, stamps and application data |
 | Logs | List, clear, restart and hydrate history/activity logs |
 
@@ -315,8 +364,8 @@ The contract check verifies both generated command groups, their Tauri handler r
 
 ## Compatibility
 
-- `tauri-plugin-majik-signature-client` `2.1.0`
-- `majik-signature-client` `2.1.0`
+- `tauri-plugin-majik-signature-client` `2.3.2`
+- `majik-signature-client` `2.3.2`
 - Tauri `2.13.x`
 - Rust `1.95` or newer
 

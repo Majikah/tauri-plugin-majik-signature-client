@@ -1,0 +1,26 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Majik Signature Plugin Host Test",
+  "version": "0.1.0",
+  "identifier": "com.majikah.signature-plugin-host-test",
+  "build": {
+    "frontendDist": "."
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Majik Signature Plugin Host Test",
+        "width": 800,
+        "height": 600
+      }
+    ],
+    "security": {
+      "capabilities": ["default"]
+    }
+  },
+  "bundle": {
+    "active": false,
+    "icon": ["icons/icon.png"]
+  }
+}

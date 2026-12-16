@@ -4,6 +4,9 @@ version = "2.3.2"
 edition = "2021"
 rust-version = "1.95"
 description = "Tauri v2 plugin exposing Majikah's Rust signature client to webview applications."
+documentation = "https://docs.rs/tauri-plugin-majik-signature-client/2.3.2"
+homepage = "https://github.com/Majikah/tauri-plugin-majik-signature-client"
+repository = "https://github.com/Majikah/tauri-plugin-majik-signature-client"
 license = "Apache-2.0"
 links = "tauri-plugin-majik-signature-client"
 readme = "README.md"
@@ -29,6 +32,7 @@ include = [
 
 [dependencies]
 majik-signature-client = "2.3.2"
+base64 = "0.23"
 tauri = { version = "2.13.1", default-features = false }
 rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
@@ -39,4 +43,5 @@ sysinfo = "=0.40.5"
 
 [build-dependencies]
 tauri-plugin = { version = "2.8.1", features = ["build"] }
+
 

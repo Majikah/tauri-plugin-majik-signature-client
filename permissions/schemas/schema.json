@@ -415,6 +415,30 @@
           "markdownDescription": "Denies the batch_sign_files command without any pre-configured scope."
         },
         {
+          "description": "Enables the batch_sign_files_versioned command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-batch-sign-files-versioned",
+          "markdownDescription": "Enables the batch_sign_files_versioned command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the batch_sign_files_versioned command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-batch-sign-files-versioned",
+          "markdownDescription": "Denies the batch_sign_files_versioned command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the batch_verify_files_versioned command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-batch-verify-files-versioned",
+          "markdownDescription": "Enables the batch_verify_files_versioned command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the batch_verify_files_versioned command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-batch-verify-files-versioned",
+          "markdownDescription": "Denies the batch_verify_files_versioned command without any pre-configured scope."
+        },
+        {
           "description": "Enables the begin_sign_file_detached_with_tsa command without any pre-configured scope.",
           "type": "string",
           "const": "allow-begin-sign-file-detached-with-tsa",
@@ -473,6 +497,18 @@
           "type": "string",
           "const": "deny-can-anchor",
           "markdownDescription": "Denies the can_anchor command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the can_anchor_v2_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-can-anchor-v2-file",
+          "markdownDescription": "Enables the can_anchor_v2_file command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the can_anchor_v2_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-can-anchor-v2-file",
+          "markdownDescription": "Denies the can_anchor_v2_file command without any pre-configured scope."
         },
         {
           "description": "Enables the can_sign command without any pre-configured scope.",
@@ -655,6 +691,18 @@
           "markdownDescription": "Denies the describe_mjks_map command without any pre-configured scope."
         },
         {
+          "description": "Enables the deserialize_versioned_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-deserialize-versioned-signature",
+          "markdownDescription": "Enables the deserialize_versioned_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the deserialize_versioned_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-deserialize-versioned-signature",
+          "markdownDescription": "Denies the deserialize_versioned_signature command without any pre-configured scope."
+        },
+        {
           "description": "Enables the encrypt_signroom_file command without any pre-configured scope.",
           "type": "string",
           "const": "allow-encrypt-signroom-file",
@@ -751,6 +799,18 @@
           "markdownDescription": "Denies the extract_signatures command without any pre-configured scope."
         },
         {
+          "description": "Enables the extract_v2_signatures command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-extract-v2-signatures",
+          "markdownDescription": "Enables the extract_v2_signatures command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the extract_v2_signatures command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-extract-v2-signatures",
+          "markdownDescription": "Denies the extract_v2_signatures command without any pre-configured scope."
+        },
+        {
           "description": "Enables the force_end_signing_session command without any pre-configured scope.",
           "type": "string",
           "const": "allow-force-end-signing-session",
@@ -833,6 +893,18 @@
           "type": "string",
           "const": "deny-get-contacts-in-group",
           "markdownDescription": "Denies the get_contacts_in_group command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the get_contract_info command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-get-contract-info",
+          "markdownDescription": "Enables the get_contract_info command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the get_contract_info command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-get-contract-info",
+          "markdownDescription": "Denies the get_contract_info command without any pre-configured scope."
         },
         {
           "description": "Enables the get_decrypted_stamp command without any pre-configured scope.",
@@ -1135,6 +1207,18 @@
           "markdownDescription": "Denies the inspect_stamp command without any pre-configured scope."
         },
         {
+          "description": "Enables the inspect_v2_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-inspect-v2-file",
+          "markdownDescription": "Enables the inspect_v2_file command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the inspect_v2_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-inspect-v2-file",
+          "markdownDescription": "Denies the inspect_v2_file command without any pre-configured scope."
+        },
+        {
           "description": "Enables the is_file_signed command without any pre-configured scope.",
           "type": "string",
           "const": "allow-is-file-signed",
@@ -1399,6 +1483,30 @@
           "markdownDescription": "Denies the open_session command without any pre-configured scope."
         },
         {
+          "description": "Enables the parse_versioned_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-parse-versioned-signature",
+          "markdownDescription": "Enables the parse_versioned_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the parse_versioned_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-parse-versioned-signature",
+          "markdownDescription": "Denies the parse_versioned_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the parse_versioned_signature_cbor command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-parse-versioned-signature-cbor",
+          "markdownDescription": "Enables the parse_versioned_signature_cbor command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the parse_versioned_signature_cbor command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-parse-versioned-signature-cbor",
+          "markdownDescription": "Denies the parse_versioned_signature_cbor command without any pre-configured scope."
+        },
+        {
           "description": "Enables the probe_backup_type command without any pre-configured scope.",
           "type": "string",
           "const": "allow-probe-backup-type",
@@ -1433,6 +1541,18 @@
           "type": "string",
           "const": "deny-register-chain-anchor",
           "markdownDescription": "Denies the register_chain_anchor command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the register_v2_chain_anchor command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-register-v2-chain-anchor",
+          "markdownDescription": "Enables the register_v2_chain_anchor command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the register_v2_chain_anchor command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-register-v2-chain-anchor",
+          "markdownDescription": "Denies the register_v2_chain_anchor command without any pre-configured scope."
         },
         {
           "description": "Enables the remove_contact command without any pre-configured scope.",
@@ -1675,6 +1795,18 @@
           "markdownDescription": "Denies the seal command without any pre-configured scope."
         },
         {
+          "description": "Enables the seal_v2_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-seal-v2-file",
+          "markdownDescription": "Enables the seal_v2_file command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the seal_v2_file command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-seal-v2-file",
+          "markdownDescription": "Denies the seal_v2_file command without any pre-configured scope."
+        },
+        {
           "description": "Enables the set_active_account command without any pre-configured scope.",
           "type": "string",
           "const": "allow-set-active-account",
@@ -1745,6 +1877,18 @@
           "type": "string",
           "const": "deny-sign-batch-detached-paths-stream-v2",
           "markdownDescription": "Denies the sign_batch_detached_paths_stream_v2 command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sign_batch_detached_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sign-batch-detached-v2",
+          "markdownDescription": "Enables the sign_batch_detached_v2 command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sign_batch_detached_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sign-batch-detached-v2",
+          "markdownDescription": "Denies the sign_batch_detached_v2 command without any pre-configured scope."
         },
         {
           "description": "Enables the sign_file command without any pre-configured scope.",
@@ -1819,6 +1963,18 @@
           "markdownDescription": "Denies the sign_file_detached_versioned command without any pre-configured scope."
         },
         {
+          "description": "Enables the sign_file_detached_versioned_with_tsa command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sign-file-detached-versioned-with-tsa",
+          "markdownDescription": "Enables the sign_file_detached_versioned_with_tsa command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sign_file_detached_versioned_with_tsa command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sign-file-detached-versioned-with-tsa",
+          "markdownDescription": "Denies the sign_file_detached_versioned_with_tsa command without any pre-configured scope."
+        },
+        {
           "description": "Enables the sign_file_embedded_stream command without any pre-configured scope.",
           "type": "string",
           "const": "allow-sign-file-embedded-stream",
@@ -1867,6 +2023,18 @@
           "markdownDescription": "Denies the sign_file_versioned command without any pre-configured scope."
         },
         {
+          "description": "Enables the sign_file_versioned_with_session_context command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sign-file-versioned-with-session-context",
+          "markdownDescription": "Enables the sign_file_versioned_with_session_context command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sign_file_versioned_with_session_context command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sign-file-versioned-with-session-context",
+          "markdownDescription": "Denies the sign_file_versioned_with_session_context command without any pre-configured scope."
+        },
+        {
           "description": "Enables the sign_session_file command without any pre-configured scope.",
           "type": "string",
           "const": "allow-sign-session-file",
@@ -1877,6 +2045,18 @@
           "type": "string",
           "const": "deny-sign-session-file",
           "markdownDescription": "Denies the sign_session_file command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sign_session_file_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sign-session-file-v2",
+          "markdownDescription": "Enables the sign_session_file_v2 command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sign_session_file_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sign-session-file-v2",
+          "markdownDescription": "Denies the sign_session_file_v2 command without any pre-configured scope."
         },
         {
           "description": "Enables the sign_solana_message command without any pre-configured scope.",
@@ -1913,6 +2093,18 @@
           "type": "string",
           "const": "deny-sign-text-versioned",
           "markdownDescription": "Denies the sign_text_versioned command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the sign_tsa_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-sign-tsa-v2",
+          "markdownDescription": "Enables the sign_tsa_v2 command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the sign_tsa_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-sign-tsa-v2",
+          "markdownDescription": "Denies the sign_tsa_v2 command without any pre-configured scope."
         },
         {
           "description": "Enables the snapshot command without any pre-configured scope.",
@@ -1985,6 +2177,18 @@
           "type": "string",
           "const": "deny-strip-signature",
           "markdownDescription": "Denies the strip_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the strip_v2_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-strip-v2-signature",
+          "markdownDescription": "Enables the strip_v2_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the strip_v2_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-strip-v2-signature",
+          "markdownDescription": "Denies the strip_v2_signature command without any pre-configured scope."
         },
         {
           "description": "Enables the supported_key_ids command without any pre-configured scope.",
@@ -2227,6 +2431,18 @@
           "markdownDescription": "Denies the verify_file_versioned command without any pre-configured scope."
         },
         {
+          "description": "Enables the verify_files_from_v2_mjksmap command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-files-from-v2-mjksmap",
+          "markdownDescription": "Enables the verify_files_from_v2_mjksmap command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_files_from_v2_mjksmap command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-files-from-v2-mjksmap",
+          "markdownDescription": "Denies the verify_files_from_v2_mjksmap command without any pre-configured scope."
+        },
+        {
           "description": "Enables the verify_mjks_map command without any pre-configured scope.",
           "type": "string",
           "const": "allow-verify-mjks-map",
@@ -2287,6 +2503,18 @@
           "markdownDescription": "Denies the verify_seal command without any pre-configured scope."
         },
         {
+          "description": "Enables the verify_session_file_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-session-file-v2",
+          "markdownDescription": "Enables the verify_session_file_v2 command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_session_file_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-session-file-v2",
+          "markdownDescription": "Denies the verify_session_file_v2 command without any pre-configured scope."
+        },
+        {
           "description": "Enables the verify_text command without any pre-configured scope.",
           "type": "string",
           "const": "allow-verify-text",
@@ -2311,6 +2539,90 @@
           "markdownDescription": "Denies the verify_text_versioned command without any pre-configured scope."
         },
         {
+          "description": "Enables the verify_tsa_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-tsa-v2",
+          "markdownDescription": "Enables the verify_tsa_v2 command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_tsa_v2 command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-tsa-v2",
+          "markdownDescription": "Denies the verify_tsa_v2 command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_v2_detached_chain command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-v2-detached-chain",
+          "markdownDescription": "Enables the verify_v2_detached_chain command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_v2_detached_chain command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-v2-detached-chain",
+          "markdownDescription": "Denies the verify_v2_detached_chain command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_v2_detached_order command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-v2-detached-order",
+          "markdownDescription": "Enables the verify_v2_detached_order command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_v2_detached_order command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-v2-detached-order",
+          "markdownDescription": "Denies the verify_v2_detached_order command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_v2_detached_revisions command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-v2-detached-revisions",
+          "markdownDescription": "Enables the verify_v2_detached_revisions command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_v2_detached_revisions command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-v2-detached-revisions",
+          "markdownDescription": "Denies the verify_v2_detached_revisions command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_v2_file_chain command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-v2-file-chain",
+          "markdownDescription": "Enables the verify_v2_file_chain command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_v2_file_chain command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-v2-file-chain",
+          "markdownDescription": "Denies the verify_v2_file_chain command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_v2_file_order command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-v2-file-order",
+          "markdownDescription": "Enables the verify_v2_file_order command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_v2_file_order command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-v2-file-order",
+          "markdownDescription": "Denies the verify_v2_file_order command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_v2_file_revisions command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-v2-file-revisions",
+          "markdownDescription": "Enables the verify_v2_file_revisions command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_v2_file_revisions command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-v2-file-revisions",
+          "markdownDescription": "Denies the verify_v2_file_revisions command without any pre-configured scope."
+        },
+        {
           "description": "Enables the verify_v2_mjks_map_paths_stream command without any pre-configured scope.",
           "type": "string",
           "const": "allow-verify-v2-mjks-map-paths-stream",
@@ -2323,10 +2635,46 @@
           "markdownDescription": "Denies the verify_v2_mjks_map_paths_stream command without any pre-configured scope."
         },
         {
-          "description": "Allows every majik-signature-client command.\n#### This default permission set includes:\n\n- `allow-open-session`\n- `allow-get-snapshot`\n- `allow-snapshot`\n- `allow-hydrate`\n- `allow-generate-mnemonic`\n- `allow-create-account`\n- `allow-import-account-from-mnemonic-backup`\n- `allow-replace-account-from-mnemonic-backup`\n- `allow-export-account-mnemonic-backup`\n- `allow-add-own-account`\n- `allow-remove-own-account`\n- `allow-update-account-label`\n- `allow-set-active-account`\n- `allow-unlock-account`\n- `allow-lock-account`\n- `allow-lock-all-accounts`\n- `allow-verify-passphrase`\n- `allow-is-passphrase-valid`\n- `allow-update-passphrase`\n- `allow-replace-passphrase`\n- `allow-ensure-identity-unlocked`\n- `allow-has-signing-capability`\n- `allow-supported-key-ids`\n- `allow-list-account-keys`\n- `allow-has-account-key`\n- `allow-has-account-keys`\n- `allow-add-account-keys`\n- `allow-export-account-mjkkey`\n- `allow-import-account-mjkkey`\n- `allow-reset-data`\n- `allow-state-get`\n- `allow-state-set`\n- `allow-state-remove`\n- `allow-state-list`\n- `allow-keystore-export`\n- `allow-keystore-restore`\n- `allow-migrate-legacy-identities`\n- `allow-begin-signing-session`\n- `allow-end-signing-session`\n- `allow-force-end-signing-session`\n- `allow-is-signing-session-active`\n- `allow-get-user-app-preferences`\n- `allow-set-user-app-preferences`\n- `allow-reset-user-app-preferences`\n- `allow-list-history-logs`\n- `allow-list-activity-logs`\n- `allow-clear-history-logs`\n- `allow-clear-activity-logs`\n- `allow-restart-logs`\n- `allow-hydrate-logs`\n- `allow-update-own-account-meta`\n- `allow-resolve-signer-label`\n- `allow-list-contacts`\n- `allow-get-contact`\n- `allow-get-contact-by-fingerprint`\n- `allow-get-contact-by-address`\n- `allow-add-contact`\n- `allow-remove-contact`\n- `allow-update-contact-meta`\n- `allow-import-contact-from-json`\n- `allow-import-contact-from-string`\n- `allow-export-contact-json`\n- `allow-export-contact-string`\n- `allow-clear-directory`\n- `allow-set-majikah-status`\n- `allow-block-contact`\n- `allow-unblock-contact`\n- `allow-list-groups`\n- `allow-get-group`\n- `allow-get-contacts-in-group`\n- `allow-create-group`\n- `allow-remove-group`\n- `allow-update-group-meta`\n- `allow-add-contact-to-group`\n- `allow-add-contacts-to-group`\n- `allow-remove-contact-from-group`\n- `allow-move-contact-between-groups`\n- `allow-add-contact-to-favorites`\n- `allow-remove-contact-from-favorites`\n- `allow-create-stamp`\n- `allow-list-stamps`\n- `allow-list-stamps-for-active-account`\n- `allow-hydrate-stamps`\n- `allow-lock-stamps`\n- `allow-get-stamp`\n- `allow-get-decrypted-stamp`\n- `allow-decrypt-stamp-content`\n- `allow-rename-stamp`\n- `allow-replace-stamp-content`\n- `allow-remove-stamp`\n- `allow-inspect-stamp`\n- `allow-is-stamped`\n- `allow-sign-text`\n- `allow-sign-text-versioned`\n- `allow-verify-text`\n- `allow-verify-text-versioned`\n- `allow-get-signature-metadata`\n- `allow-sign-file`\n- `allow-sign-file-versioned`\n- `allow-sign-file-detached`\n- `allow-sign-file-detached-versioned`\n- `allow-sign-session-file`\n- `allow-encrypt-signroom-file`\n- `allow-decrypt-signroom-file`\n- `allow-resign-file`\n- `allow-batch-sign-files`\n- `allow-begin-sign-file-with-tsa`\n- `allow-complete-sign-file-with-tsa`\n- `allow-begin-sign-file-detached-with-tsa`\n- `allow-complete-sign-file-detached-with-tsa`\n- `allow-cancel-pending-tsa`\n- `allow-verify-file`\n- `allow-verify-file-all-signatures`\n- `allow-verify-file-detached`\n- `allow-verify-file-detached-all-signatures`\n- `allow-verify-file-versioned`\n- `allow-verify-file-chain`\n- `allow-verify-file-detached-chain`\n- `allow-verify-file-revisions`\n- `allow-verify-file-revisions-detached`\n- `allow-extract-signatures`\n- `allow-strip-signature`\n- `allow-is-file-signed`\n- `allow-get-allowlist`\n- `allow-can-sign`\n- `allow-is-multi-sig`\n- `allow-get-signatories`\n- `allow-get-issuer`\n- `allow-get-envelope-info`\n- `allow-get-file-signature-info`\n- `allow-seal`\n- `allow-verify-seal`\n- `allow-get-seal-info`\n- `allow-is-sealed`\n- `allow-can-anchor`\n- `allow-register-chain-anchor`\n- `allow-describe-mjks-map`\n- `allow-is-mjks-map`\n- `allow-sign-batch-detached`\n- `allow-cosign-mjks-map`\n- `allow-verify-mjks-map`\n- `allow-verify-file-order`\n- `allow-verify-mjks-map-order`\n- `allow-backup-contacts`\n- `allow-backup-stamps`\n- `allow-backup-app-data`\n- `allow-probe-backup-type`\n- `allow-read-app-data-backup`\n- `allow-restore-contacts`\n- `allow-restore-stamps`\n- `allow-restore-app-data`\n- `allow-restore-app-data-selective`\n- `allow-get-solana-signer-address`\n- `allow-sign-solana-message`\n- `allow-sign-file-embedded-stream`\n- `allow-sign-file-detached-stream`\n- `allow-sign-file-embedded-stream-with-prior`\n- `allow-sign-file-detached-stream-with-prior`\n- `allow-verify-file-embedded-stream`\n- `allow-verify-file-detached-stream`\n- `allow-cancel-stream`\n- `allow-get-system-profile`\n- `allow-get-recommended-streaming-config`\n- `allow-sign-batch-detached-paths-stream`\n- `allow-verify-mjks-map-paths-stream`\n- `allow-sign-file-embedded-stream-with-prior-v2`\n- `allow-sign-file-detached-stream-with-prior-v2`\n- `allow-sign-batch-detached-paths-stream-v2`\n- `allow-verify-v2-mjks-map-paths-stream`",
+          "description": "Enables the verify_versioned_commitment command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-versioned-commitment",
+          "markdownDescription": "Enables the verify_versioned_commitment command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_versioned_commitment command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-versioned-commitment",
+          "markdownDescription": "Denies the verify_versioned_commitment command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_versioned_digest command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-versioned-digest",
+          "markdownDescription": "Enables the verify_versioned_digest command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_versioned_digest command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-versioned-digest",
+          "markdownDescription": "Denies the verify_versioned_digest command without any pre-configured scope."
+        },
+        {
+          "description": "Enables the verify_versioned_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "allow-verify-versioned-signature",
+          "markdownDescription": "Enables the verify_versioned_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Denies the verify_versioned_signature command without any pre-configured scope.",
+          "type": "string",
+          "const": "deny-verify-versioned-signature",
+          "markdownDescription": "Denies the verify_versioned_signature command without any pre-configured scope."
+        },
+        {
+          "description": "Allows every majik-signature-client command.\n#### This default permission set includes:\n\n- `allow-open-session`\n- `allow-get-snapshot`\n- `allow-snapshot`\n- `allow-hydrate`\n- `allow-generate-mnemonic`\n- `allow-create-account`\n- `allow-import-account-from-mnemonic-backup`\n- `allow-replace-account-from-mnemonic-backup`\n- `allow-export-account-mnemonic-backup`\n- `allow-add-own-account`\n- `allow-remove-own-account`\n- `allow-update-account-label`\n- `allow-set-active-account`\n- `allow-unlock-account`\n- `allow-lock-account`\n- `allow-lock-all-accounts`\n- `allow-verify-passphrase`\n- `allow-is-passphrase-valid`\n- `allow-update-passphrase`\n- `allow-replace-passphrase`\n- `allow-ensure-identity-unlocked`\n- `allow-has-signing-capability`\n- `allow-supported-key-ids`\n- `allow-list-account-keys`\n- `allow-has-account-key`\n- `allow-has-account-keys`\n- `allow-add-account-keys`\n- `allow-export-account-mjkkey`\n- `allow-import-account-mjkkey`\n- `allow-reset-data`\n- `allow-state-get`\n- `allow-state-set`\n- `allow-state-remove`\n- `allow-state-list`\n- `allow-keystore-export`\n- `allow-keystore-restore`\n- `allow-migrate-legacy-identities`\n- `allow-begin-signing-session`\n- `allow-end-signing-session`\n- `allow-force-end-signing-session`\n- `allow-is-signing-session-active`\n- `allow-get-user-app-preferences`\n- `allow-set-user-app-preferences`\n- `allow-reset-user-app-preferences`\n- `allow-list-history-logs`\n- `allow-list-activity-logs`\n- `allow-clear-history-logs`\n- `allow-clear-activity-logs`\n- `allow-restart-logs`\n- `allow-hydrate-logs`\n- `allow-update-own-account-meta`\n- `allow-resolve-signer-label`\n- `allow-list-contacts`\n- `allow-get-contact`\n- `allow-get-contact-by-fingerprint`\n- `allow-get-contact-by-address`\n- `allow-add-contact`\n- `allow-remove-contact`\n- `allow-update-contact-meta`\n- `allow-import-contact-from-json`\n- `allow-import-contact-from-string`\n- `allow-export-contact-json`\n- `allow-export-contact-string`\n- `allow-clear-directory`\n- `allow-set-majikah-status`\n- `allow-block-contact`\n- `allow-unblock-contact`\n- `allow-list-groups`\n- `allow-get-group`\n- `allow-get-contacts-in-group`\n- `allow-create-group`\n- `allow-remove-group`\n- `allow-update-group-meta`\n- `allow-add-contact-to-group`\n- `allow-add-contacts-to-group`\n- `allow-remove-contact-from-group`\n- `allow-move-contact-between-groups`\n- `allow-add-contact-to-favorites`\n- `allow-remove-contact-from-favorites`\n- `allow-create-stamp`\n- `allow-list-stamps`\n- `allow-list-stamps-for-active-account`\n- `allow-hydrate-stamps`\n- `allow-lock-stamps`\n- `allow-get-stamp`\n- `allow-get-decrypted-stamp`\n- `allow-decrypt-stamp-content`\n- `allow-rename-stamp`\n- `allow-replace-stamp-content`\n- `allow-remove-stamp`\n- `allow-inspect-stamp`\n- `allow-is-stamped`\n- `allow-sign-text`\n- `allow-sign-text-versioned`\n- `allow-verify-text`\n- `allow-verify-text-versioned`\n- `allow-get-signature-metadata`\n- `allow-sign-file`\n- `allow-sign-file-versioned`\n- `allow-sign-file-detached`\n- `allow-sign-file-detached-versioned`\n- `allow-sign-session-file`\n- `allow-encrypt-signroom-file`\n- `allow-decrypt-signroom-file`\n- `allow-resign-file`\n- `allow-batch-sign-files`\n- `allow-begin-sign-file-with-tsa`\n- `allow-complete-sign-file-with-tsa`\n- `allow-begin-sign-file-detached-with-tsa`\n- `allow-complete-sign-file-detached-with-tsa`\n- `allow-cancel-pending-tsa`\n- `allow-verify-file`\n- `allow-verify-file-all-signatures`\n- `allow-verify-file-detached`\n- `allow-verify-file-detached-all-signatures`\n- `allow-verify-file-versioned`\n- `allow-verify-file-chain`\n- `allow-verify-file-detached-chain`\n- `allow-verify-file-revisions`\n- `allow-verify-file-revisions-detached`\n- `allow-extract-signatures`\n- `allow-strip-signature`\n- `allow-is-file-signed`\n- `allow-get-allowlist`\n- `allow-can-sign`\n- `allow-is-multi-sig`\n- `allow-get-signatories`\n- `allow-get-issuer`\n- `allow-get-envelope-info`\n- `allow-get-file-signature-info`\n- `allow-seal`\n- `allow-verify-seal`\n- `allow-get-seal-info`\n- `allow-is-sealed`\n- `allow-can-anchor`\n- `allow-register-chain-anchor`\n- `allow-describe-mjks-map`\n- `allow-is-mjks-map`\n- `allow-sign-batch-detached`\n- `allow-cosign-mjks-map`\n- `allow-verify-mjks-map`\n- `allow-verify-file-order`\n- `allow-verify-mjks-map-order`\n- `allow-backup-contacts`\n- `allow-backup-stamps`\n- `allow-backup-app-data`\n- `allow-probe-backup-type`\n- `allow-read-app-data-backup`\n- `allow-restore-contacts`\n- `allow-restore-stamps`\n- `allow-restore-app-data`\n- `allow-restore-app-data-selective`\n- `allow-get-solana-signer-address`\n- `allow-sign-solana-message`\n- `allow-parse-versioned-signature`\n- `allow-deserialize-versioned-signature`\n- `allow-parse-versioned-signature-cbor`\n- `allow-verify-versioned-signature`\n- `allow-verify-versioned-commitment`\n- `allow-verify-versioned-digest`\n- `allow-inspect-v2-file`\n- `allow-seal-v2-file`\n- `allow-can-anchor-v2-file`\n- `allow-register-v2-chain-anchor`\n- `allow-strip-v2-signature`\n- `allow-extract-v2-signatures`\n- `allow-verify-v2-file-chain`\n- `allow-verify-v2-detached-chain`\n- `allow-verify-v2-file-revisions`\n- `allow-verify-v2-detached-revisions`\n- `allow-verify-v2-file-order`\n- `allow-verify-v2-detached-order`\n- `allow-sign-file-versioned-with-session-context`\n- `allow-batch-sign-files-versioned`\n- `allow-batch-verify-files-versioned`\n- `allow-sign-file-detached-versioned-with-tsa`\n- `allow-sign-session-file-v2`\n- `allow-verify-session-file-v2`\n- `allow-sign-tsa-v2`\n- `allow-verify-tsa-v2`\n- `allow-sign-batch-detached-v2`\n- `allow-verify-files-from-v2-mjksmap`\n- `allow-get-contract-info`\n- `allow-sign-file-embedded-stream`\n- `allow-sign-file-detached-stream`\n- `allow-sign-file-embedded-stream-with-prior`\n- `allow-sign-file-detached-stream-with-prior`\n- `allow-verify-file-embedded-stream`\n- `allow-verify-file-detached-stream`\n- `allow-cancel-stream`\n- `allow-get-system-profile`\n- `allow-get-recommended-streaming-config`\n- `allow-sign-batch-detached-paths-stream`\n- `allow-verify-mjks-map-paths-stream`\n- `allow-sign-file-embedded-stream-with-prior-v2`\n- `allow-sign-file-detached-stream-with-prior-v2`\n- `allow-sign-batch-detached-paths-stream-v2`\n- `allow-verify-v2-mjks-map-paths-stream`",
           "type": "string",
           "const": "default",
-          "markdownDescription": "Allows every majik-signature-client command.\n#### This default permission set includes:\n\n- `allow-open-session`\n- `allow-get-snapshot`\n- `allow-snapshot`\n- `allow-hydrate`\n- `allow-generate-mnemonic`\n- `allow-create-account`\n- `allow-import-account-from-mnemonic-backup`\n- `allow-replace-account-from-mnemonic-backup`\n- `allow-export-account-mnemonic-backup`\n- `allow-add-own-account`\n- `allow-remove-own-account`\n- `allow-update-account-label`\n- `allow-set-active-account`\n- `allow-unlock-account`\n- `allow-lock-account`\n- `allow-lock-all-accounts`\n- `allow-verify-passphrase`\n- `allow-is-passphrase-valid`\n- `allow-update-passphrase`\n- `allow-replace-passphrase`\n- `allow-ensure-identity-unlocked`\n- `allow-has-signing-capability`\n- `allow-supported-key-ids`\n- `allow-list-account-keys`\n- `allow-has-account-key`\n- `allow-has-account-keys`\n- `allow-add-account-keys`\n- `allow-export-account-mjkkey`\n- `allow-import-account-mjkkey`\n- `allow-reset-data`\n- `allow-state-get`\n- `allow-state-set`\n- `allow-state-remove`\n- `allow-state-list`\n- `allow-keystore-export`\n- `allow-keystore-restore`\n- `allow-migrate-legacy-identities`\n- `allow-begin-signing-session`\n- `allow-end-signing-session`\n- `allow-force-end-signing-session`\n- `allow-is-signing-session-active`\n- `allow-get-user-app-preferences`\n- `allow-set-user-app-preferences`\n- `allow-reset-user-app-preferences`\n- `allow-list-history-logs`\n- `allow-list-activity-logs`\n- `allow-clear-history-logs`\n- `allow-clear-activity-logs`\n- `allow-restart-logs`\n- `allow-hydrate-logs`\n- `allow-update-own-account-meta`\n- `allow-resolve-signer-label`\n- `allow-list-contacts`\n- `allow-get-contact`\n- `allow-get-contact-by-fingerprint`\n- `allow-get-contact-by-address`\n- `allow-add-contact`\n- `allow-remove-contact`\n- `allow-update-contact-meta`\n- `allow-import-contact-from-json`\n- `allow-import-contact-from-string`\n- `allow-export-contact-json`\n- `allow-export-contact-string`\n- `allow-clear-directory`\n- `allow-set-majikah-status`\n- `allow-block-contact`\n- `allow-unblock-contact`\n- `allow-list-groups`\n- `allow-get-group`\n- `allow-get-contacts-in-group`\n- `allow-create-group`\n- `allow-remove-group`\n- `allow-update-group-meta`\n- `allow-add-contact-to-group`\n- `allow-add-contacts-to-group`\n- `allow-remove-contact-from-group`\n- `allow-move-contact-between-groups`\n- `allow-add-contact-to-favorites`\n- `allow-remove-contact-from-favorites`\n- `allow-create-stamp`\n- `allow-list-stamps`\n- `allow-list-stamps-for-active-account`\n- `allow-hydrate-stamps`\n- `allow-lock-stamps`\n- `allow-get-stamp`\n- `allow-get-decrypted-stamp`\n- `allow-decrypt-stamp-content`\n- `allow-rename-stamp`\n- `allow-replace-stamp-content`\n- `allow-remove-stamp`\n- `allow-inspect-stamp`\n- `allow-is-stamped`\n- `allow-sign-text`\n- `allow-sign-text-versioned`\n- `allow-verify-text`\n- `allow-verify-text-versioned`\n- `allow-get-signature-metadata`\n- `allow-sign-file`\n- `allow-sign-file-versioned`\n- `allow-sign-file-detached`\n- `allow-sign-file-detached-versioned`\n- `allow-sign-session-file`\n- `allow-encrypt-signroom-file`\n- `allow-decrypt-signroom-file`\n- `allow-resign-file`\n- `allow-batch-sign-files`\n- `allow-begin-sign-file-with-tsa`\n- `allow-complete-sign-file-with-tsa`\n- `allow-begin-sign-file-detached-with-tsa`\n- `allow-complete-sign-file-detached-with-tsa`\n- `allow-cancel-pending-tsa`\n- `allow-verify-file`\n- `allow-verify-file-all-signatures`\n- `allow-verify-file-detached`\n- `allow-verify-file-detached-all-signatures`\n- `allow-verify-file-versioned`\n- `allow-verify-file-chain`\n- `allow-verify-file-detached-chain`\n- `allow-verify-file-revisions`\n- `allow-verify-file-revisions-detached`\n- `allow-extract-signatures`\n- `allow-strip-signature`\n- `allow-is-file-signed`\n- `allow-get-allowlist`\n- `allow-can-sign`\n- `allow-is-multi-sig`\n- `allow-get-signatories`\n- `allow-get-issuer`\n- `allow-get-envelope-info`\n- `allow-get-file-signature-info`\n- `allow-seal`\n- `allow-verify-seal`\n- `allow-get-seal-info`\n- `allow-is-sealed`\n- `allow-can-anchor`\n- `allow-register-chain-anchor`\n- `allow-describe-mjks-map`\n- `allow-is-mjks-map`\n- `allow-sign-batch-detached`\n- `allow-cosign-mjks-map`\n- `allow-verify-mjks-map`\n- `allow-verify-file-order`\n- `allow-verify-mjks-map-order`\n- `allow-backup-contacts`\n- `allow-backup-stamps`\n- `allow-backup-app-data`\n- `allow-probe-backup-type`\n- `allow-read-app-data-backup`\n- `allow-restore-contacts`\n- `allow-restore-stamps`\n- `allow-restore-app-data`\n- `allow-restore-app-data-selective`\n- `allow-get-solana-signer-address`\n- `allow-sign-solana-message`\n- `allow-sign-file-embedded-stream`\n- `allow-sign-file-detached-stream`\n- `allow-sign-file-embedded-stream-with-prior`\n- `allow-sign-file-detached-stream-with-prior`\n- `allow-verify-file-embedded-stream`\n- `allow-verify-file-detached-stream`\n- `allow-cancel-stream`\n- `allow-get-system-profile`\n- `allow-get-recommended-streaming-config`\n- `allow-sign-batch-detached-paths-stream`\n- `allow-verify-mjks-map-paths-stream`\n- `allow-sign-file-embedded-stream-with-prior-v2`\n- `allow-sign-file-detached-stream-with-prior-v2`\n- `allow-sign-batch-detached-paths-stream-v2`\n- `allow-verify-v2-mjks-map-paths-stream`"
+          "markdownDescription": "Allows every majik-signature-client command.\n#### This default permission set includes:\n\n- `allow-open-session`\n- `allow-get-snapshot`\n- `allow-snapshot`\n- `allow-hydrate`\n- `allow-generate-mnemonic`\n- `allow-create-account`\n- `allow-import-account-from-mnemonic-backup`\n- `allow-replace-account-from-mnemonic-backup`\n- `allow-export-account-mnemonic-backup`\n- `allow-add-own-account`\n- `allow-remove-own-account`\n- `allow-update-account-label`\n- `allow-set-active-account`\n- `allow-unlock-account`\n- `allow-lock-account`\n- `allow-lock-all-accounts`\n- `allow-verify-passphrase`\n- `allow-is-passphrase-valid`\n- `allow-update-passphrase`\n- `allow-replace-passphrase`\n- `allow-ensure-identity-unlocked`\n- `allow-has-signing-capability`\n- `allow-supported-key-ids`\n- `allow-list-account-keys`\n- `allow-has-account-key`\n- `allow-has-account-keys`\n- `allow-add-account-keys`\n- `allow-export-account-mjkkey`\n- `allow-import-account-mjkkey`\n- `allow-reset-data`\n- `allow-state-get`\n- `allow-state-set`\n- `allow-state-remove`\n- `allow-state-list`\n- `allow-keystore-export`\n- `allow-keystore-restore`\n- `allow-migrate-legacy-identities`\n- `allow-begin-signing-session`\n- `allow-end-signing-session`\n- `allow-force-end-signing-session`\n- `allow-is-signing-session-active`\n- `allow-get-user-app-preferences`\n- `allow-set-user-app-preferences`\n- `allow-reset-user-app-preferences`\n- `allow-list-history-logs`\n- `allow-list-activity-logs`\n- `allow-clear-history-logs`\n- `allow-clear-activity-logs`\n- `allow-restart-logs`\n- `allow-hydrate-logs`\n- `allow-update-own-account-meta`\n- `allow-resolve-signer-label`\n- `allow-list-contacts`\n- `allow-get-contact`\n- `allow-get-contact-by-fingerprint`\n- `allow-get-contact-by-address`\n- `allow-add-contact`\n- `allow-remove-contact`\n- `allow-update-contact-meta`\n- `allow-import-contact-from-json`\n- `allow-import-contact-from-string`\n- `allow-export-contact-json`\n- `allow-export-contact-string`\n- `allow-clear-directory`\n- `allow-set-majikah-status`\n- `allow-block-contact`\n- `allow-unblock-contact`\n- `allow-list-groups`\n- `allow-get-group`\n- `allow-get-contacts-in-group`\n- `allow-create-group`\n- `allow-remove-group`\n- `allow-update-group-meta`\n- `allow-add-contact-to-group`\n- `allow-add-contacts-to-group`\n- `allow-remove-contact-from-group`\n- `allow-move-contact-between-groups`\n- `allow-add-contact-to-favorites`\n- `allow-remove-contact-from-favorites`\n- `allow-create-stamp`\n- `allow-list-stamps`\n- `allow-list-stamps-for-active-account`\n- `allow-hydrate-stamps`\n- `allow-lock-stamps`\n- `allow-get-stamp`\n- `allow-get-decrypted-stamp`\n- `allow-decrypt-stamp-content`\n- `allow-rename-stamp`\n- `allow-replace-stamp-content`\n- `allow-remove-stamp`\n- `allow-inspect-stamp`\n- `allow-is-stamped`\n- `allow-sign-text`\n- `allow-sign-text-versioned`\n- `allow-verify-text`\n- `allow-verify-text-versioned`\n- `allow-get-signature-metadata`\n- `allow-sign-file`\n- `allow-sign-file-versioned`\n- `allow-sign-file-detached`\n- `allow-sign-file-detached-versioned`\n- `allow-sign-session-file`\n- `allow-encrypt-signroom-file`\n- `allow-decrypt-signroom-file`\n- `allow-resign-file`\n- `allow-batch-sign-files`\n- `allow-begin-sign-file-with-tsa`\n- `allow-complete-sign-file-with-tsa`\n- `allow-begin-sign-file-detached-with-tsa`\n- `allow-complete-sign-file-detached-with-tsa`\n- `allow-cancel-pending-tsa`\n- `allow-verify-file`\n- `allow-verify-file-all-signatures`\n- `allow-verify-file-detached`\n- `allow-verify-file-detached-all-signatures`\n- `allow-verify-file-versioned`\n- `allow-verify-file-chain`\n- `allow-verify-file-detached-chain`\n- `allow-verify-file-revisions`\n- `allow-verify-file-revisions-detached`\n- `allow-extract-signatures`\n- `allow-strip-signature`\n- `allow-is-file-signed`\n- `allow-get-allowlist`\n- `allow-can-sign`\n- `allow-is-multi-sig`\n- `allow-get-signatories`\n- `allow-get-issuer`\n- `allow-get-envelope-info`\n- `allow-get-file-signature-info`\n- `allow-seal`\n- `allow-verify-seal`\n- `allow-get-seal-info`\n- `allow-is-sealed`\n- `allow-can-anchor`\n- `allow-register-chain-anchor`\n- `allow-describe-mjks-map`\n- `allow-is-mjks-map`\n- `allow-sign-batch-detached`\n- `allow-cosign-mjks-map`\n- `allow-verify-mjks-map`\n- `allow-verify-file-order`\n- `allow-verify-mjks-map-order`\n- `allow-backup-contacts`\n- `allow-backup-stamps`\n- `allow-backup-app-data`\n- `allow-probe-backup-type`\n- `allow-read-app-data-backup`\n- `allow-restore-contacts`\n- `allow-restore-stamps`\n- `allow-restore-app-data`\n- `allow-restore-app-data-selective`\n- `allow-get-solana-signer-address`\n- `allow-sign-solana-message`\n- `allow-parse-versioned-signature`\n- `allow-deserialize-versioned-signature`\n- `allow-parse-versioned-signature-cbor`\n- `allow-verify-versioned-signature`\n- `allow-verify-versioned-commitment`\n- `allow-verify-versioned-digest`\n- `allow-inspect-v2-file`\n- `allow-seal-v2-file`\n- `allow-can-anchor-v2-file`\n- `allow-register-v2-chain-anchor`\n- `allow-strip-v2-signature`\n- `allow-extract-v2-signatures`\n- `allow-verify-v2-file-chain`\n- `allow-verify-v2-detached-chain`\n- `allow-verify-v2-file-revisions`\n- `allow-verify-v2-detached-revisions`\n- `allow-verify-v2-file-order`\n- `allow-verify-v2-detached-order`\n- `allow-sign-file-versioned-with-session-context`\n- `allow-batch-sign-files-versioned`\n- `allow-batch-verify-files-versioned`\n- `allow-sign-file-detached-versioned-with-tsa`\n- `allow-sign-session-file-v2`\n- `allow-verify-session-file-v2`\n- `allow-sign-tsa-v2`\n- `allow-verify-tsa-v2`\n- `allow-sign-batch-detached-v2`\n- `allow-verify-files-from-v2-mjksmap`\n- `allow-get-contract-info`\n- `allow-sign-file-embedded-stream`\n- `allow-sign-file-detached-stream`\n- `allow-sign-file-embedded-stream-with-prior`\n- `allow-sign-file-detached-stream-with-prior`\n- `allow-verify-file-embedded-stream`\n- `allow-verify-file-detached-stream`\n- `allow-cancel-stream`\n- `allow-get-system-profile`\n- `allow-get-recommended-streaming-config`\n- `allow-sign-batch-detached-paths-stream`\n- `allow-verify-mjks-map-paths-stream`\n- `allow-sign-file-embedded-stream-with-prior-v2`\n- `allow-sign-file-detached-stream-with-prior-v2`\n- `allow-sign-batch-detached-paths-stream-v2`\n- `allow-verify-v2-mjks-map-paths-stream`"
         }
       ]
     }

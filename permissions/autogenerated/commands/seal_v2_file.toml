@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-seal-v2-file"
+description = "Enables the seal_v2_file command without any pre-configured scope."
+commands.allow = ["seal_v2_file"]
+
+[[permission]]
+identifier = "deny-seal-v2-file"
+description = "Denies the seal_v2_file command without any pre-configured scope."
+commands.deny = ["seal_v2_file"]

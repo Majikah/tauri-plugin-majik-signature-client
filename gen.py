@@ -256,6 +256,57 @@ cmd("restore_app_data_selective", "input: FileInput, options: Option<SelectiveRe
 cmd("get_solana_signer_address", "account_id: Option<String>", "String", "c.get_solana_signer_address(account_id.as_deref())")
 cmd("sign_solana_message", "message: Vec<u8>, account_id: Option<String>", "Vec<u8>", "c.sign_solana_message(&message, account_id.as_deref())")
 
+
+# ── versioned signature-record parsing and trust-explicit verification ──
+cmd("parse_versioned_signature", "input: String", "serde_json::Value",
+    "crate::versioned_records::parse_versioned_signature(c, &input)")
+cmd("deserialize_versioned_signature", "serialized: String", "serde_json::Value",
+    "crate::versioned_records::deserialize_versioned_signature(c, &serialized)")
+cmd("parse_versioned_signature_cbor", "input: FileInput", "serde_json::Value",
+    "crate::versioned_records::parse_versioned_signature_cbor(c, &input)")
+cmd("verify_versioned_signature", "args: crate::versioned_records::VerifyVersionedSignatureArgs", "serde_json::Value",
+    "crate::versioned_records::verify_versioned_signature(c, args)")
+cmd("verify_versioned_commitment", "args: crate::versioned_records::VerifyVersionedCommitmentArgs", "serde_json::Value",
+    "crate::versioned_records::verify_versioned_commitment(c, args)")
+cmd("verify_versioned_digest", "args: crate::versioned_records::VerifyVersionedDigestArgs", "serde_json::Value",
+    "crate::versioned_records::verify_versioned_digest(c, args)")
+
+cmd("inspect_v2_file", "args: crate::versioned_records::InspectV2FileArgs", "serde_json::Value",
+    "crate::versioned_records::inspect_v2_file(c, args)")
+cmd("seal_v2_file", "args: crate::versioned_records::SealV2FileArgs", "serde_json::Value",
+    "crate::versioned_records::seal_v2_file(c, args)")
+cmd("can_anchor_v2_file", "args: crate::v2_workflows::CanAnchorV2FileArgs", "serde_json::Value",
+    "crate::v2_workflows::can_anchor_v2_file(c, args)")
+cmd("register_v2_chain_anchor", "args: crate::v2_workflows::RegisterV2ChainAnchorArgs", "serde_json::Value",
+    "crate::v2_workflows::register_v2_chain_anchor(c, args)")
+cmd("strip_v2_signature", "args: crate::v2_workflows::StripV2SignatureArgs", "serde_json::Value",
+    "crate::v2_workflows::strip_v2_signature(c, args)")
+cmd("extract_v2_signatures", "args: crate::v2_workflows::ExtractV2SignaturesArgs", "serde_json::Value",
+    "crate::v2_workflows::extract_v2_signatures(c, args)")
+cmd("verify_v2_file_chain", "args: crate::v2_workflows::VerifyV2FileChainArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_file_chain(c, args)")
+cmd("verify_v2_detached_chain", "args: crate::v2_workflows::VerifyV2DetachedChainArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_detached_chain(c, args)")
+cmd("verify_v2_file_revisions", "args: crate::v2_workflows::VerifyV2FileRevisionsArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_file_revisions(c, args)")
+cmd("verify_v2_detached_revisions", "args: crate::v2_workflows::VerifyV2DetachedRevisionsArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_detached_revisions(c, args)")
+cmd("verify_v2_file_order", "args: crate::v2_workflows::VerifyV2FileOrderArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_file_order(c, args)")
+cmd("verify_v2_detached_order", "args: crate::v2_workflows::VerifyV2DetachedOrderArgs", "serde_json::Value",
+    "crate::v2_workflows::verify_v2_detached_order(c, args)")
+cmd("sign_file_versioned_with_session_context", "args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs", "serde_json::Value", "crate::v2_extended::sign_file_versioned_with_session_context(c, args)")
+cmd("batch_sign_files_versioned", "args: crate::v2_extended::BatchEmbeddedSignArgs", "serde_json::Value", "crate::v2_extended::batch_sign_files_versioned(c, args)")
+cmd("batch_verify_files_versioned", "args: crate::v2_extended::MixedBatchVerifyArgs", "serde_json::Value", "crate::v2_extended::batch_verify_files_versioned(c, args)")
+cmd("sign_file_detached_versioned_with_tsa", "args: crate::v2_extended::DetachedV2TsaSignArgs", "serde_json::Value", "crate::v2_extended::sign_file_detached_v2_with_tsa(c, args)")
+cmd("sign_session_file_v2", "args: crate::v2_extended::SignSessionFileArgs", "serde_json::Value", "crate::v2_extended::sign_session_file_v2(c, args)")
+cmd("verify_session_file_v2", "args: crate::v2_extended::VerifySessionFileArgs", "serde_json::Value", "crate::v2_extended::verify_session_file_v2(c, args)")
+cmd("sign_tsa_v2", "args: crate::v2_extended::SignTsaV2Args", "serde_json::Value", "crate::v2_extended::sign_tsa_v2(c, args)")
+cmd("verify_tsa_v2", "args: crate::v2_extended::VerifyTsaV2Args", "serde_json::Value", "crate::v2_extended::verify_tsa_v2(c, args)")
+cmd("sign_batch_detached_v2", "args: crate::v2_extended::SignBatchDetachedV2Args", "serde_json::Value", "crate::v2_extended::sign_batch_detached_v2(c, args)")
+cmd("verify_files_from_v2_mjksmap", "args: crate::v2_extended::VerifyFilesFromV2MjksMapArgs", "serde_json::Value", "crate::v2_extended::verify_files_from_v2_mjksmap(c, args)")
+cmd("get_contract_info", "", "serde_json::Value", "Ok(crate::v2_extended::get_contract_info())")
+
 names = [n for n,_,_,_ in C]
 STREAMING_COMMANDS = [
     ("sign_file_embedded_stream", "args: StreamingEmbeddedSignArgs", "StreamingSignResultDto"),
@@ -325,6 +376,9 @@ mod commands;
 mod handle;
 mod stream_commands;
 mod system_resources;
+mod v2_extended;
+mod v2_workflows;
+mod versioned_records;
 
 pub use handle::SigHandle;
 pub use system_resources::{RecommendedStreamingConfig, SystemProfile, SystemResourceManager};

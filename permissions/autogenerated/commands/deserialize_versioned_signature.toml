@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-deserialize-versioned-signature"
+description = "Enables the deserialize_versioned_signature command without any pre-configured scope."
+commands.allow = ["deserialize_versioned_signature"]
+
+[[permission]]
+identifier = "deny-deserialize-versioned-signature"
+description = "Denies the deserialize_versioned_signature command without any pre-configured scope."
+commands.deny = ["deserialize_versioned_signature"]

@@ -18,6 +18,9 @@ mod commands;
 mod handle;
 mod stream_commands;
 mod system_resources;
+mod v2_extended;
+mod v2_workflows;
+mod versioned_records;
 
 pub use handle::SigHandle;
 pub use system_resources::{RecommendedStreamingConfig, SystemProfile, SystemResourceManager};
@@ -187,6 +190,35 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
             commands::restore_app_data_selective,
             commands::get_solana_signer_address,
             commands::sign_solana_message,
+            commands::parse_versioned_signature,
+            commands::deserialize_versioned_signature,
+            commands::parse_versioned_signature_cbor,
+            commands::verify_versioned_signature,
+            commands::verify_versioned_commitment,
+            commands::verify_versioned_digest,
+            commands::inspect_v2_file,
+            commands::seal_v2_file,
+            commands::can_anchor_v2_file,
+            commands::register_v2_chain_anchor,
+            commands::strip_v2_signature,
+            commands::extract_v2_signatures,
+            commands::verify_v2_file_chain,
+            commands::verify_v2_detached_chain,
+            commands::verify_v2_file_revisions,
+            commands::verify_v2_detached_revisions,
+            commands::verify_v2_file_order,
+            commands::verify_v2_detached_order,
+            commands::sign_file_versioned_with_session_context,
+            commands::batch_sign_files_versioned,
+            commands::batch_verify_files_versioned,
+            commands::sign_file_detached_versioned_with_tsa,
+            commands::sign_session_file_v2,
+            commands::verify_session_file_v2,
+            commands::sign_tsa_v2,
+            commands::verify_tsa_v2,
+            commands::sign_batch_detached_v2,
+            commands::verify_files_from_v2_mjksmap,
+            commands::get_contract_info,
             stream_commands::sign_file_embedded_stream,
             stream_commands::sign_file_detached_stream,
             stream_commands::sign_file_embedded_stream_with_prior,

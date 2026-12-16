@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-parse-versioned-signature-cbor"
+description = "Enables the parse_versioned_signature_cbor command without any pre-configured scope."
+commands.allow = ["parse_versioned_signature_cbor"]
+
+[[permission]]
+identifier = "deny-parse-versioned-signature-cbor"
+description = "Denies the parse_versioned_signature_cbor command without any pre-configured scope."
+commands.deny = ["parse_versioned_signature_cbor"]

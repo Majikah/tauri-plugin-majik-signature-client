@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 169,
+  "commandCount": 198,
   "commands": [
     {
       "name": "open_session",
@@ -795,6 +795,151 @@
       "name": "sign_solana_message",
       "parameters": "message: Vec<u8>, account_id: Option<String>",
       "result": "Vec<u8>"
+    },
+    {
+      "name": "parse_versioned_signature",
+      "parameters": "input: String",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "deserialize_versioned_signature",
+      "parameters": "serialized: String",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "parse_versioned_signature_cbor",
+      "parameters": "input: FileInput",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_versioned_signature",
+      "parameters": "args: crate::versioned_records::VerifyVersionedSignatureArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_versioned_commitment",
+      "parameters": "args: crate::versioned_records::VerifyVersionedCommitmentArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_versioned_digest",
+      "parameters": "args: crate::versioned_records::VerifyVersionedDigestArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "inspect_v2_file",
+      "parameters": "args: crate::versioned_records::InspectV2FileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "seal_v2_file",
+      "parameters": "args: crate::versioned_records::SealV2FileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "can_anchor_v2_file",
+      "parameters": "args: crate::v2_workflows::CanAnchorV2FileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "register_v2_chain_anchor",
+      "parameters": "args: crate::v2_workflows::RegisterV2ChainAnchorArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "strip_v2_signature",
+      "parameters": "args: crate::v2_workflows::StripV2SignatureArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "extract_v2_signatures",
+      "parameters": "args: crate::v2_workflows::ExtractV2SignaturesArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_file_chain",
+      "parameters": "args: crate::v2_workflows::VerifyV2FileChainArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_detached_chain",
+      "parameters": "args: crate::v2_workflows::VerifyV2DetachedChainArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_file_revisions",
+      "parameters": "args: crate::v2_workflows::VerifyV2FileRevisionsArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_detached_revisions",
+      "parameters": "args: crate::v2_workflows::VerifyV2DetachedRevisionsArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_file_order",
+      "parameters": "args: crate::v2_workflows::VerifyV2FileOrderArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_v2_detached_order",
+      "parameters": "args: crate::v2_workflows::VerifyV2DetachedOrderArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_file_versioned_with_session_context",
+      "parameters": "args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "batch_sign_files_versioned",
+      "parameters": "args: crate::v2_extended::BatchEmbeddedSignArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "batch_verify_files_versioned",
+      "parameters": "args: crate::v2_extended::MixedBatchVerifyArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_file_detached_versioned_with_tsa",
+      "parameters": "args: crate::v2_extended::DetachedV2TsaSignArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_session_file_v2",
+      "parameters": "args: crate::v2_extended::SignSessionFileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_session_file_v2",
+      "parameters": "args: crate::v2_extended::VerifySessionFileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_tsa_v2",
+      "parameters": "args: crate::v2_extended::SignTsaV2Args",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_tsa_v2",
+      "parameters": "args: crate::v2_extended::VerifyTsaV2Args",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_batch_detached_v2",
+      "parameters": "args: crate::v2_extended::SignBatchDetachedV2Args",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_files_from_v2_mjksmap",
+      "parameters": "args: crate::v2_extended::VerifyFilesFromV2MjksMapArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "get_contract_info",
+      "parameters": "",
+      "result": "serde_json::Value"
     },
     {
       "name": "sign_file_embedded_stream",
