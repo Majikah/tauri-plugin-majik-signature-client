@@ -526,7 +526,7 @@ pub fn batch_verify_files_versioned(
     }
 
     if !v2_items.is_empty() {
-        if trusted_v2.as_ref().map_or(true, Vec::is_empty) && !args.allow_embedded_signers {
+        if trusted_v2.as_ref().is_none_or(Vec::is_empty) && !args.allow_embedded_signers {
             for index in &v2_indices {
                 results[*index] = Some(json!({
                     "index": index,
@@ -1222,7 +1222,7 @@ pub fn verify_files_from_v2_mjksmap(
             "MJKSMAP verification accepts at most {MAX_BATCH_ITEMS} files"
         )));
     }
-    if args.expected_signers.as_ref().map_or(true, Vec::is_empty) && !args.allow_embedded_signers {
+    if args.expected_signers.as_ref().is_none_or(Vec::is_empty) && !args.allow_embedded_signers {
         return Err(invalid("Independent expectedSigners are required unless allowEmbeddedSigners is explicitly enabled"));
     }
     let map_input: MjksMapV2Input = serde_json::from_value(args.map)
