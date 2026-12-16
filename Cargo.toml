@@ -26,7 +26,8 @@ include = [
     "contract/commands.json",
     "tests/*.py",
     "tests/*.rs",
-    "tests/fixtures/**/*.json",
+    "tests/fixtures/*.json",
+    "tests/fixtures/capabilities/*.json",
 ]
 
 [dependencies]

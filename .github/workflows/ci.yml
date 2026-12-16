@@ -48,6 +48,9 @@ jobs:
       - run: cargo test --workspace --all-features
       - run: cargo doc --workspace --no-deps
 
+      - name: Validate crate package
+        run: cargo package --locked
+
       # The benchmark is a separate Cargo workspace; compile it against the
       # same registry client and SQLite versions as the production plugin.
       - uses: actions/setup-python@v5
