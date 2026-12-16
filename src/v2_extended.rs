@@ -285,6 +285,57 @@ fn parse_expected_signer_v1(value: Value) -> Res<MajikSignerPublicKeys> {
     })
 }
 
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SignEmbeddedV2WithSessionContextArgs {
+    pub input: FileInput,
+    #[serde(default)]
+    pub output: Option<OutputTarget>,
+    pub options: V2FileSigningOptionsDto,
+    #[serde(default)]
+    pub context: V2OperationContextDto,
+}
+
+/// V2 embedded signing with the caller's independently established session-context digest.
+/// The published 2.3.2 generic IPC DTO omits this field, so this adapter preserves it explicitly.
+pub fn sign_file_versioned_with_session_context(
+    client: &mut SignatureClient,
+    args: SignEmbeddedV2WithSessionContextArgs,
+) -> Res<Value> {
+    if args.options.session_context_hash.is_none() {
+        return Err(invalid(
+            "sessionContextHash is required for this embedded V2 signing operation",
+        ));
+    }
+    let loaded = args.input.load_with(LoadLimits {
+        max_bytes: MAX_BUFFERED_BYTES,
+        allow_empty: false,
+    })?;
+    let options = build_file_sign_options(client, &args.options, loaded.mime_type.as_deref())?;
+    let versioned_options = VersionedFileSignOptions::V2(Box::new(VersionedFileSignOptionsV2 {
+        options,
+        save_history_payload: args.options.save_history_payload,
+    }));
+    match client.sign_file_versioned(
+        &loaded.bytes,
+        Some(&versioned_options),
+        &args.context.to_context(),
+    )? {
+        VersionedFileSignResult::V2(result) => Ok(json!({
+            "file": deliver(result.blob, args.output.as_ref())?,
+            "signature": as_json(&result.signature.to_json())?,
+            "protocolVersion": 2,
+            "handler": result.handler,
+            "mimeType": result.mime_type,
+            "envelope": result.envelope,
+        })),
+        VersionedFileSignResult::V1(_) => Err(invalid(
+            "The session-context embedded signing command only supports protocol V2",
+        )),
+    }
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct BatchEmbeddedSignItemDto {
@@ -1252,7 +1303,7 @@ pub fn get_contract_info() -> Value {
     json!({
         "apiVersion": "2.3.2",
         "contractVersion": "2.3.2",
-        "commandCount": 197,
+        "commandCount": 198,
         "features": [
             "versioned-record-parse-verify",
             "v2-inspection-seal",
@@ -1262,6 +1313,7 @@ pub fn get_contract_info() -> Value {
             "v2-tsa-sign-verify",
             "v2-detached-mjksmap",
             "v2-detached-tsa-attachment",
+            "v2-buffered-session-context",
         ],
     })
 }
