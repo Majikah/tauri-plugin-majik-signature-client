@@ -159,6 +159,8 @@ const COMMANDS: &[&str] = &[
     "verify_versioned_signature",
     "verify_versioned_commitment",
     "verify_versioned_digest",
+    "inspect_v2_file",
+    "seal_v2_file",
     "sign_file_embedded_stream",
     "sign_file_detached_stream",
     "sign_file_embedded_stream_with_prior",
