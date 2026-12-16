@@ -2089,6 +2089,14 @@ pub async fn verify_v2_detached_order(
 
 #[tauri::command]
 #[allow(unused_variables)]
+pub async fn sign_file_versioned_with_session_context(state: Handle<'_>, args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::v2_extended::sign_file_versioned_with_session_context(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
 pub async fn batch_sign_files_versioned(
     state: Handle<'_>,
     args: crate::v2_extended::BatchEmbeddedSignArgs,
@@ -2200,15 +2208,3 @@ pub async fn get_contract_info(state: Handle<'_>) -> Res<serde_json::Value> {
         .await
 }
 
-#[tauri::command]
-#[allow(unused_variables)]
-pub async fn sign_file_versioned_with_session_context(
-    state: Handle<'_>,
-    args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs,
-) -> Res<serde_json::Value> {
-    state
-        .run(move |c: &mut SignatureClient| {
-            crate::v2_extended::sign_file_versioned_with_session_context(c, args)
-        })
-        .await
-}
