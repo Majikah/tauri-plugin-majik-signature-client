@@ -181,6 +181,7 @@ const COMMANDS: &[&str] = &[
     "sign_batch_detached_v2",
     "verify_files_from_v2_mjksmap",
     "get_contract_info",
+    "sign_file_versioned_with_session_context",
     "sign_file_embedded_stream",
     "sign_file_detached_stream",
     "sign_file_embedded_stream_with_prior",
