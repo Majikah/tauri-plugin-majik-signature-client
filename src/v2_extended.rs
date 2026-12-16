@@ -26,7 +26,8 @@ use majik_signature_client::majik_signature::protocol::v2::{
 };
 use majik_signature_client::{
     BatchSignFileInputV2, BatchVerifyFileInput, OpContext, SignatureClient, SignatureClientError,
-    SignerRefV2, VerifyTarget, VersionedFileVerifyOptions,
+    SignerRefV2, VerifyTarget, VersionedFileSignOptions, VersionedFileSignOptionsV2,
+    VersionedFileSignResult, VersionedFileVerifyOptions,
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
