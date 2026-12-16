@@ -1,16 +1,4 @@
-[default    "allow-parse-versioned-signature",
-,    "allow-deserialize-versioned-signature",
-,    "allow-parse-versioned-signature-cbor",
-,    "allow-verify-versioned-signature",
-,    "allow-verify-versioned-commitment",
-,    "allow-verify-versioned-digest",
-    "allow-parse-versioned-signature",
-,    "allow-deserialize-versioned-signature",
-,    "allow-parse-versioned-signature-cbor",
-,    "allow-verify-versioned-signature",
-,    "allow-verify-versioned-commitment",
-,    "allow-verify-versioned-digest",
-]
+[default]
 description = "Allows every majik-signature-client command."
 permissions = [
     "allow-open-session",
@@ -167,6 +155,12 @@ permissions = [
     "allow-restore-app-data-selective",
     "allow-get-solana-signer-address",
     "allow-sign-solana-message",
+    "allow-parse-versioned-signature",
+    "allow-deserialize-versioned-signature",
+    "allow-parse-versioned-signature-cbor",
+    "allow-verify-versioned-signature",
+    "allow-verify-versioned-commitment",
+    "allow-verify-versioned-digest",
     "allow-sign-file-embedded-stream",
     "allow-sign-file-detached-stream",
     "allow-sign-file-embedded-stream-with-prior",
