@@ -7,13 +7,13 @@ use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use jiff::Timestamp;
 use majik_signature_client::ipc::input::{deliver, FileInput, LoadLimits, OutputTarget};
-use majik_signature_client::majik_signature::{
-    ExpectedSignerInput, ExpectedSignerV2, MajikSignatureRecordInput, SignatureDigestInput,
-};
 use majik_signature_client::majik_signature::core::hash::{
     HashAlgorithmId, MajikHash, MajikHashJSON,
 };
 use majik_signature_client::majik_signature::protocol::v1::types::MajikSignerPublicKeys;
+use majik_signature_client::majik_signature::{
+    ExpectedSignerInput, ExpectedSignerV2, MajikSignatureRecordInput, SignatureDigestInput,
+};
 use majik_signature_client::{SignatureClient, SignatureClientError};
 use serde::Deserialize;
 use serde_json::{json, Value};
