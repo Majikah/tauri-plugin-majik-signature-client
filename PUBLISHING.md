@@ -30,7 +30,8 @@ Run these commands from the plugin repository root:
     cargo fmt --all -- --check
     cargo clippy --workspace --all-targets --all-features -- -D warnings
     cargo test --workspace --all-features
-    cargo test --manifest-path tests/tauri-host/Cargo.toml
+    cargo fmt --manifest-path tests/tauri-host/Cargo.toml -- --check
+    CARGO_TARGET_DIR=target CARGO_PROFILE_DEV_DEBUG=0 CARGO_PROFILE_TEST_DEBUG=0 cargo test --manifest-path tests/tauri-host/Cargo.toml
     cargo doc --workspace --no-deps
     cargo package --list
     cargo package --locked
