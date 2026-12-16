@@ -16,7 +16,14 @@
       }
     ],
     "security": {
-      "capabilities": ["default"]
+      "capabilities": [
+        {
+          "identifier": "default",
+          "description": "Allows the test webview to invoke the plugin's default permission set.",
+          "windows": ["main"],
+          "permissions": ["core:default", "majik-signature-client:default"]
+        }
+      ]
     }
   },
   "bundle": {
