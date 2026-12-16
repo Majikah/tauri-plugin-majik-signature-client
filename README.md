@@ -17,6 +17,23 @@
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
 - **License:** Apache-2.0
 
+
+## Versioned signature-record IPC (2.3.2 completion)
+
+The 2.3.2 Tauri plugin exposes structural V1/V2 record parsing and explicit verification modes:
+
+- `parse_versioned_signature` accepts raw JSON or canonical Base64 serialization.
+- `deserialize_versioned_signature` accepts canonical Base64 serialization only.
+- `parse_versioned_signature_cbor` accepts a bounded CBOR file input (16 MiB maximum).
+- `verify_versioned_signature` verifies the original content bytes.
+- `verify_versioned_commitment` verifies the signed commitment only; it does not verify original bytes.
+- `verify_versioned_digest` verifies a caller-established protocol-specific digest against the signed commitment.
+
+All verification commands require an `expectedSigner` value supplied independently of the record. Embedded public keys
+remain self-asserted and are not sufficient for identity-sensitive verification. Parsing reports the
+declared `protocolVersion` but does not authenticate the record. V2 digest/commitment verification must not
+be described as proof that the original file is available or intact.
+
 ## Add the dependency
 
 ```toml
