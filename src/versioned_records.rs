@@ -10,8 +10,10 @@ use majik_signature_client::ipc::input::{deliver, FileInput, LoadLimits, OutputT
 use majik_signature_client::majik_signature::{
     ExpectedSignerInput, ExpectedSignerV2, MajikSignatureRecordInput, SignatureDigestInput,
 };
+use majik_signature_client::majik_signature::core::hash::{
+    HashAlgorithmId, MajikHash, MajikHashJSON,
+};
 use majik_signature_client::majik_signature::protocol::v1::types::MajikSignerPublicKeys;
-use majik_signature_client::majik_signature::core::hash::{HashAlgorithmId, MajikHash, MajikHashJSON};
 use majik_signature_client::{SignatureClient, SignatureClientError};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -27,7 +29,11 @@ fn invalid(message: impl Into<String>) -> SignatureClientError {
 }
 
 fn as_json<T: serde::Serialize>(value: &T) -> Res<Value> {
-    serde_json::to_value(value).map_err(|error| invalid(format!("Unable to serialize versioned signature data: {error}")))
+    serde_json::to_value(value).map_err(|error| {
+        invalid(format!(
+            "Unable to serialize versioned signature data: {error}"
+        ))
+    })
 }
 
 fn parsed_record(client: &SignatureClient, record: MajikSignatureRecordInput) -> Res<Value> {
@@ -110,7 +116,9 @@ fn parse_expected_digest(value: Value) -> Res<SignatureDigestInput> {
                 .map_err(|error| invalid(format!("Invalid V2 expectedDigest: {error}")))?;
             Ok(SignatureDigestInput::V2(hash))
         }
-        _ => Err(invalid("expectedDigest must be a V1 Base64 string or a V2 { alg, hash } object")),
+        _ => Err(invalid(
+            "expectedDigest must be a V1 Base64 string or a V2 { alg, hash } object",
+        )),
     }
 }
 
@@ -132,7 +140,10 @@ pub fn parse_versioned_signature_cbor(client: &SignatureClient, input: &FileInpu
         max_bytes: MAX_RECORD_BYTES,
         allow_empty: false,
     })?;
-    parsed_record(client, client.parse_versioned_signature_cbor(&loaded.bytes)?)
+    parsed_record(
+        client,
+        client.parse_versioned_signature_cbor(&loaded.bytes)?,
+    )
 }
 
 #[derive(Debug, Deserialize)]
@@ -159,12 +170,8 @@ pub fn verify_versioned_signature(
     let protocol_version = client.get_signature_protocol_version(&signature);
     let expected_signer = parse_expected_signer(args.expected_signer)?;
     let now = parse_now(args.now.as_deref())?;
-    let verification = client.verify_versioned_signature(
-        &content.bytes,
-        &signature,
-        &expected_signer,
-        now,
-    )?;
+    let verification =
+        client.verify_versioned_signature(&content.bytes, &signature, &expected_signer, now)?;
     Ok(json!({
         "protocolVersion": protocol_version,
         "verification": as_json(&verification)?,
@@ -307,7 +314,9 @@ pub fn seal_v2_file(client: &SignatureClient, args: SealV2FileArgs) -> Res<Value
         || args.sealed_by.len() > 256
         || args.sealed_by.chars().any(char::is_control)
     {
-        return Err(invalid("sealedBy must contain between 1 and 256 UTF-8 bytes"));
+        return Err(invalid(
+            "sealedBy must contain between 1 and 256 UTF-8 bytes",
+        ));
     }
     let loaded = args.input.load()?;
     let mime_type = args.mime_type.as_deref().or(loaded.mime_type.as_deref());
