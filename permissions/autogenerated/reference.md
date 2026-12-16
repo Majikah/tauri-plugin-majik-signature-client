@@ -97,10 +97,14 @@ Allows every majik-signature-client command.
 - `allow-inspect-stamp`
 - `allow-is-stamped`
 - `allow-sign-text`
+- `allow-sign-text-versioned`
 - `allow-verify-text`
+- `allow-verify-text-versioned`
 - `allow-get-signature-metadata`
 - `allow-sign-file`
+- `allow-sign-file-versioned`
 - `allow-sign-file-detached`
+- `allow-sign-file-detached-versioned`
 - `allow-sign-session-file`
 - `allow-encrypt-signroom-file`
 - `allow-decrypt-signroom-file`
@@ -115,6 +119,7 @@ Allows every majik-signature-client command.
 - `allow-verify-file-all-signatures`
 - `allow-verify-file-detached`
 - `allow-verify-file-detached-all-signatures`
+- `allow-verify-file-versioned`
 - `allow-verify-file-chain`
 - `allow-verify-file-detached-chain`
 - `allow-verify-file-revisions`

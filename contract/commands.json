@@ -1,6 +1,6 @@
 {
   "plugin": "majik-signature-client",
-  "version": "2.3.1",
+  "version": "2.3.2",
   "eventChannel": "majik-signature-client:event",
   "streamProgressEventChannel": "majik-signature-client:stream-progress",
   "eventTypes": [
@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 164,
+  "commandCount": 169,
   "commands": [
     {
       "name": "open_session",
@@ -492,9 +492,19 @@
       "result": "SignTextDto"
     },
     {
+      "name": "sign_text_versioned",
+      "parameters": "args: majik_signature_client::ipc::versioned::VersionedSignTextArgs",
+      "result": "majik_signature_client::ipc::versioned::VersionedSignTextDto"
+    },
+    {
       "name": "verify_text",
       "parameters": "args: VerifyTextArgs",
       "result": "majik_signature_client::VerifyResult"
+    },
+    {
+      "name": "verify_text_versioned",
+      "parameters": "args: majik_signature_client::ipc::versioned::VersionedVerifyTextArgs",
+      "result": "majik_signature_client::ipc::versioned::VersionedVerifyTextDto"
     },
     {
       "name": "get_signature_metadata",
@@ -507,9 +517,19 @@
       "result": "SignedFileDto"
     },
     {
+      "name": "sign_file_versioned",
+      "parameters": "args: majik_signature_client::ipc::versioned::VersionedSignFileArgs",
+      "result": "majik_signature_client::ipc::versioned::VersionedSignedFileDto"
+    },
+    {
       "name": "sign_file_detached",
       "parameters": "args: SignDetachedArgs",
       "result": "DetachedSignedDto"
+    },
+    {
+      "name": "sign_file_detached_versioned",
+      "parameters": "args: majik_signature_client::ipc::versioned::VersionedSignDetachedFileArgs",
+      "result": "majik_signature_client::ipc::versioned::VersionedDetachedSignedFileDto"
     },
     {
       "name": "sign_session_file",
@@ -580,6 +600,11 @@
       "name": "verify_file_detached_all_signatures",
       "parameters": "args: VerifyDetachedArgs",
       "result": "Vec<majik_signature_client::VerifyResult>"
+    },
+    {
+      "name": "verify_file_versioned",
+      "parameters": "args: majik_signature_client::ipc::versioned::VersionedVerifyFileArgs",
+      "result": "majik_signature_client::ipc::versioned::VersionedFileVerifyDto"
     },
     {
       "name": "verify_file_chain",

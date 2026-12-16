@@ -156,12 +156,24 @@ cmd("is_stamped", "input: FileInput", "bool", "ops::is_stamped(c, &input)")
 VR = f"{SIG}::VerifyResult"
 cmd("sign_text", "text: String, options: Option<SignTextOptionsDto>, ctx: Option<CtxDto>", "SignTextDto",
     "ops::sign_text(c, &text, options.unwrap_or_default(), ctx.unwrap_or_default())")
+cmd("sign_text_versioned", "args: majik_signature_client::ipc::versioned::VersionedSignTextArgs",
+    "majik_signature_client::ipc::versioned::VersionedSignTextDto",
+    "majik_signature_client::ipc::versioned::sign_text_versioned(c, args)")
 cmd("verify_text", "args: VerifyTextArgs", VR, "ops::verify_text(c, args)")
+cmd("verify_text_versioned", "args: majik_signature_client::ipc::versioned::VersionedVerifyTextArgs",
+    "majik_signature_client::ipc::versioned::VersionedVerifyTextDto",
+    "majik_signature_client::ipc::versioned::verify_text_versioned(c, args)")
 cmd("get_signature_metadata", "serialized: String", f"{SIG}::signing::SignatureMetadata", "ops::get_signature_metadata(c, &serialized)")
 
 # ── file signing ──
 cmd("sign_file", "args: SignFileArgs", "SignedFileDto", "ops::sign_file(c, args)")
+cmd("sign_file_versioned", "args: majik_signature_client::ipc::versioned::VersionedSignFileArgs",
+    "majik_signature_client::ipc::versioned::VersionedSignedFileDto",
+    "majik_signature_client::ipc::versioned::sign_file_versioned(c, args)")
 cmd("sign_file_detached", "args: SignDetachedArgs", "DetachedSignedDto", "ops::sign_file_detached(c, args)")
+cmd("sign_file_detached_versioned", "args: majik_signature_client::ipc::versioned::VersionedSignDetachedFileArgs",
+    "majik_signature_client::ipc::versioned::VersionedDetachedSignedFileDto",
+    "majik_signature_client::ipc::versioned::sign_file_detached_versioned(c, args)")
 cmd("sign_session_file", "args: SignSessionFileArgs", "SessionSignedDto", "ops::sign_session_file(c, args)")
 cmd("encrypt_signroom_file", "args: EncryptSignRoomFileArgs", "EncryptSignRoomFileDto", "ops::encrypt_signroom_file(args)")
 cmd("decrypt_signroom_file", "args: DecryptSignRoomFileArgs", "DecryptSignRoomFileDto", "ops::decrypt_signroom_file(c, args)")
@@ -183,6 +195,9 @@ cmd("verify_file", "args: VerifyFileArgs", VR, "ops::verify_file(c, args)")
 cmd("verify_file_all_signatures", "args: VerifyFileArgs", f"Vec<{VR}>", "ops::verify_file_all_signatures(c, args)")
 cmd("verify_file_detached", "args: VerifyDetachedArgs", VR, "ops::verify_file_detached(c, args)")
 cmd("verify_file_detached_all_signatures", "args: VerifyDetachedArgs", f"Vec<{VR}>", "ops::verify_file_detached_all_signatures(c, args)")
+cmd("verify_file_versioned", "args: majik_signature_client::ipc::versioned::VersionedVerifyFileArgs",
+    "majik_signature_client::ipc::versioned::VersionedFileVerifyDto",
+    "majik_signature_client::ipc::versioned::verify_file_versioned(c, args)")
 cmd("verify_file_chain", "input: FileInput, now: Option<String>", "ChainDto", "ops::verify_file_chain(c, &input, now.as_deref())")
 cmd("verify_file_detached_chain", "input: FileInput, envelope: FileInput, now: Option<String>", "ChainDto",
     "ops::verify_file_detached_chain(c, &input, &envelope, now.as_deref())")
@@ -351,7 +366,7 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
 Path("contract").mkdir(exist_ok=True)
 contract = {
     "plugin": "majik-signature-client",
-    "version": "2.3.1",
+    "version": "2.3.2",
     "eventChannel": "majik-signature-client:event",
     "streamProgressEventChannel": "majik-signature-client:stream-progress",
     "eventTypes": [

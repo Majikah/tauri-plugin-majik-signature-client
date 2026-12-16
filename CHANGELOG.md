@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.2
+
+- Upgrade the native Tauri plugin to the published `majik-signature-client 2.3.2` crate.
+- Expose additive V2-default, explicit-V1 version-aware buffered IPC for text signing/verification and embedded/detached file signing/verification.
+- Preserve the existing unversioned buffered commands as V1 compatibility operations.
+- Regenerate command handlers, registration, build permissions, per-command permission manifests and the machine-readable contract (169 commands).
+
 ## 2.3.1
 
 - Upgrade the native plugin to the published `majik-signature-client 2.3.1`.
