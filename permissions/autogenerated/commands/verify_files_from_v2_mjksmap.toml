@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-verify-files-from-v2-mjksmap"
+description = "Enables the verify_files_from_v2_mjksmap command without any pre-configured scope."
+commands.allow = ["verify_files_from_v2_mjksmap"]
+
+[[permission]]
+identifier = "deny-verify-files-from-v2-mjksmap"
+description = "Denies the verify_files_from_v2_mjksmap command without any pre-configured scope."
+commands.deny = ["verify_files_from_v2_mjksmap"]
