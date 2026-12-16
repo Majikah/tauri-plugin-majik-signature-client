@@ -256,6 +256,21 @@ cmd("restore_app_data_selective", "input: FileInput, options: Option<SelectiveRe
 cmd("get_solana_signer_address", "account_id: Option<String>", "String", "c.get_solana_signer_address(account_id.as_deref())")
 cmd("sign_solana_message", "message: Vec<u8>, account_id: Option<String>", "Vec<u8>", "c.sign_solana_message(&message, account_id.as_deref())")
 
+
+# ── versioned signature-record parsing and trust-explicit verification ──
+cmd("parse_versioned_signature", "input: String", "serde_json::Value",
+    "crate::versioned_records::parse_versioned_signature(c, &input)")
+cmd("deserialize_versioned_signature", "serialized: String", "serde_json::Value",
+    "crate::versioned_records::deserialize_versioned_signature(c, &serialized)")
+cmd("parse_versioned_signature_cbor", "input: FileInput", "serde_json::Value",
+    "crate::versioned_records::parse_versioned_signature_cbor(c, &input)")
+cmd("verify_versioned_signature", "args: crate::versioned_records::VerifyVersionedSignatureArgs", "serde_json::Value",
+    "crate::versioned_records::verify_versioned_signature(c, args)")
+cmd("verify_versioned_commitment", "args: crate::versioned_records::VerifyVersionedCommitmentArgs", "serde_json::Value",
+    "crate::versioned_records::verify_versioned_commitment(c, args)")
+cmd("verify_versioned_digest", "args: crate::versioned_records::VerifyVersionedDigestArgs", "serde_json::Value",
+    "crate::versioned_records::verify_versioned_digest(c, args)")
+
 names = [n for n,_,_,_ in C]
 STREAMING_COMMANDS = [
     ("sign_file_embedded_stream", "args: StreamingEmbeddedSignArgs", "StreamingSignResultDto"),
