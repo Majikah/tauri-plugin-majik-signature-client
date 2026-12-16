@@ -6,12 +6,12 @@
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use jiff::Timestamp;
-use majik_signature_client::ipc::input::{FileInput, LoadLimits};
+use majik_signature_client::ipc::input::{deliver, FileInput, LoadLimits, OutputTarget};
 use majik_signature_client::majik_signature::{
     ExpectedSignerInput, ExpectedSignerV2, MajikSignatureRecordInput, SignatureDigestInput,
 };
 use majik_signature_client::majik_signature::protocol::v1::types::MajikSignerPublicKeys;
-use majik_signature_client::majik_signature::core::hash::{MajikHash, MajikHashJSON};
+use majik_signature_client::majik_signature::core::hash::{HashAlgorithmId, MajikHash, MajikHashJSON};
 use majik_signature_client::{SignatureClient, SignatureClientError};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -217,3 +217,98 @@ pub fn verify_versioned_digest(
         "verification": as_json(&verification)?,
     }))
 }
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct InspectV2FileArgs {
+    pub input: FileInput,
+    #[serde(default)]
+    pub mime_type: Option<String>,
+    #[serde(default)]
+    pub force_fallback: bool,
+}
+
+/// Return V2 envelope, signer, chain-anchor, status and seal information.
+/// Inspection is structural; only the sealIntegrity member is a cryptographic seal check.
+pub fn inspect_v2_file(client: &SignatureClient, args: InspectV2FileArgs) -> Res<Value> {
+    let loaded = args.input.load()?;
+    let mime_type = args.mime_type.as_deref().or(loaded.mime_type.as_deref());
+    let file = loaded.bytes.as_slice();
+    let envelope = client.get_v2_envelope(file, mime_type, args.force_fallback)?;
+    let envelope_info = client.get_v2_envelope_info(file, mime_type, args.force_fallback)?;
+    let allowlist = client.get_v2_allowlist(file, mime_type, args.force_fallback)?;
+    let signatories = client.get_v2_signatories(file, mime_type, args.force_fallback, None)?;
+    let all_signatories = client.get_v2_all_signatories(file, mime_type, args.force_fallback)?;
+    let issuer = client.get_v2_issuer(file, mime_type, args.force_fallback)?;
+    let chain_anchors = client.get_v2_chain_anchors(file, mime_type, args.force_fallback)?;
+    let signatures = client.extract_v2_signatures(file, mime_type, args.force_fallback)?;
+    let seal_info = client.get_seal_info_v2(file, mime_type, args.force_fallback)?;
+    let seal_integrity = client.verify_seal_v2(file, mime_type, args.force_fallback)?;
+
+    Ok(json!({
+        "protocolVersion": 2,
+        "envelope": envelope,
+        "envelopeInfo": envelope_info,
+        "allowlist": allowlist,
+        "signatories": signatories,
+        "allSignatories": all_signatories,
+        "issuer": issuer,
+        "chainAnchors": as_json(&chain_anchors)?,
+        "signatures": as_json(&signatures)?,
+        "status": {
+            "multiSig": client.is_v2_multi_sig(file, mime_type, args.force_fallback)?,
+            "hasSignature": client.has_v2_signature(file, mime_type, args.force_fallback)?,
+            "signed": client.is_v2_signed(file, mime_type, args.force_fallback)?,
+            "sealed": client.is_sealed_v2(file, mime_type, args.force_fallback)?,
+        },
+        "sealInfo": seal_info,
+        "sealIntegrity": as_json(&seal_integrity)?,
+    }))
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SealV2FileArgs {
+    pub input: FileInput,
+    pub sealed_by: String,
+    #[serde(default)]
+    pub timestamp: Option<String>,
+    #[serde(default)]
+    pub mime_type: Option<String>,
+    #[serde(default)]
+    pub force_fallback: bool,
+    #[serde(default)]
+    pub hash_algorithm: Option<String>,
+    #[serde(default)]
+    pub output: Option<OutputTarget>,
+}
+
+/// Seal a V2 file and optionally write the sealed bytes to a native output path.
+pub fn seal_v2_file(client: &SignatureClient, args: SealV2FileArgs) -> Res<Value> {
+    if args.sealed_by.trim().is_empty() || args.sealed_by.len() > 256 {
+        return Err(invalid("sealedBy must contain between 1 and 256 UTF-8 bytes"));
+    }
+    let loaded = args.input.load()?;
+    let mime_type = args.mime_type.as_deref().or(loaded.mime_type.as_deref());
+    let hash_algorithm = args
+        .hash_algorithm
+        .as_deref()
+        .map(|value| HashAlgorithmId::parse(value).map_err(|error| invalid(error.to_string())))
+        .transpose()?;
+    let result = client.seal_v2_file(
+        &loaded.bytes,
+        &args.sealed_by,
+        args.timestamp.as_deref(),
+        mime_type,
+        args.force_fallback,
+        hash_algorithm,
+    )?;
+    let file = deliver(result.blob, args.output.as_ref())?;
+    Ok(json!({
+        "file": file,
+        "envelope": result.envelope,
+        "handler": result.handler,
+        "mimeType": result.mime_type,
+    }))
+}
+
