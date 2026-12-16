@@ -168,6 +168,12 @@ const COMMANDS: &[&str] = &[
     "sign_file_detached_stream_with_prior_v2",
     "sign_batch_detached_paths_stream_v2",
     "verify_v2_mjks_map_paths_stream",
+    "parse_versioned_signature",
+    "deserialize_versioned_signature",
+    "parse_versioned_signature_cbor",
+    "verify_versioned_signature",
+    "verify_versioned_commitment",
+    "verify_versioned_digest",
 ];
 
 fn main() {
