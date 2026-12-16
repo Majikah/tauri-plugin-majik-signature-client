@@ -60,8 +60,8 @@ def main() -> None:
     }
     if not required_versioned.issubset(set(names)):
         fail("version-aware buffered IPC commands are missing from the contract")
-    if len(names) != 187:
-        fail("expected 187 registered commands for plugin 2.3.2")
+    if len(names) != 197:
+        fail("expected 197 registered commands for plugin 2.3.2")
     if len(names) != contract.get("commandCount"):
         fail("commandCount does not match commands array")
     if len(names) != len(set(names)):
