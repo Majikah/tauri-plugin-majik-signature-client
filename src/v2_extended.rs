@@ -1317,3 +1317,63 @@ pub fn get_contract_info() -> Value {
         ],
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn contract_info_advertises_the_complete_198_command_surface() {
+        let info = get_contract_info();
+        assert_eq!(info["apiVersion"], "2.3.2");
+        assert_eq!(info["contractVersion"], "2.3.2");
+        assert_eq!(info["commandCount"], 198);
+        for feature in [
+            "versioned-record-parse-verify",
+            "v2-inspection-seal",
+            "v2-chain-revision-order",
+            "v2-buffered-batch-sign-verify",
+            "v2-signroom-session",
+            "v2-tsa-sign-verify",
+            "v2-detached-mjksmap",
+            "v2-detached-tsa-attachment",
+            "v2-buffered-session-context",
+        ] {
+            assert!(info["features"]
+                .as_array()
+                .is_some_and(|features| features.iter().any(|item| item == feature)));
+        }
+    }
+
+    #[test]
+    fn separate_batch_output_rejects_absolute_and_parent_paths() {
+        assert!(safe_output_path("/tmp/out", "../outside.pdf").is_err());
+        assert!(safe_output_path("/tmp/out", "/tmp/absolute.pdf").is_err());
+        assert!(safe_output_path("/tmp/out", "folder/../../outside.pdf").is_err());
+    }
+
+    #[test]
+    fn separate_batch_output_accepts_normal_relative_paths() {
+        let output = safe_output_path("/tmp/out", "contracts/one.signed.pdf").unwrap();
+        assert_eq!(
+            PathBuf::from(output),
+            Path::new("/tmp/out").join("contracts/one.signed.pdf")
+        );
+    }
+
+    #[test]
+    fn hash_algorithm_parser_accepts_only_registered_hash_ids() {
+        assert_eq!(
+            parse_hash_algorithm(Some("hash:sha-512")).unwrap(),
+            Some(HashAlgorithmId::Sha512)
+        );
+        assert!(parse_hash_algorithm(Some("hash:unknown")).is_err());
+        assert_eq!(parse_hash_algorithm(None).unwrap(), None);
+    }
+
+    #[test]
+    fn verification_time_parser_rejects_invalid_timestamps() {
+        assert!(parse_now(Some("not-a-timestamp")).is_err());
+        assert!(parse_now(None).unwrap().is_none());
+    }
+}
