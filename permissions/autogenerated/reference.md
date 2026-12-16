@@ -158,6 +158,35 @@ Allows every majik-signature-client command.
 - `allow-restore-app-data-selective`
 - `allow-get-solana-signer-address`
 - `allow-sign-solana-message`
+- `allow-parse-versioned-signature`
+- `allow-deserialize-versioned-signature`
+- `allow-parse-versioned-signature-cbor`
+- `allow-verify-versioned-signature`
+- `allow-verify-versioned-commitment`
+- `allow-verify-versioned-digest`
+- `allow-inspect-v2-file`
+- `allow-seal-v2-file`
+- `allow-can-anchor-v2-file`
+- `allow-register-v2-chain-anchor`
+- `allow-strip-v2-signature`
+- `allow-extract-v2-signatures`
+- `allow-verify-v2-file-chain`
+- `allow-verify-v2-detached-chain`
+- `allow-verify-v2-file-revisions`
+- `allow-verify-v2-detached-revisions`
+- `allow-verify-v2-file-order`
+- `allow-verify-v2-detached-order`
+- `allow-sign-file-versioned-with-session-context`
+- `allow-batch-sign-files-versioned`
+- `allow-batch-verify-files-versioned`
+- `allow-sign-file-detached-versioned-with-tsa`
+- `allow-sign-session-file-v2`
+- `allow-verify-session-file-v2`
+- `allow-sign-tsa-v2`
+- `allow-verify-tsa-v2`
+- `allow-sign-batch-detached-v2`
+- `allow-verify-files-from-v2-mjksmap`
+- `allow-get-contract-info`
 - `allow-sign-file-embedded-stream`
 - `allow-sign-file-detached-stream`
 - `allow-sign-file-embedded-stream-with-prior`
@@ -4573,6 +4602,759 @@ Enables the verify_v2_mjks_map_paths_stream command without any pre-configured s
 <td>
 
 Denies the verify_v2_mjks_map_paths_stream command without any pre-configured scope.
+
+</td>
+</tr>
+<tr>
+<td>
+
+`majik-signature-client:allow-parse-versioned-signature`
+
+</td>
+<td>
+
+Enables the parse_versioned_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-parse-versioned-signature`
+
+</td>
+<td>
+
+Denies the parse_versioned_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-deserialize-versioned-signature`
+
+</td>
+<td>
+
+Enables the deserialize_versioned_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-deserialize-versioned-signature`
+
+</td>
+<td>
+
+Denies the deserialize_versioned_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-parse-versioned-signature-cbor`
+
+</td>
+<td>
+
+Enables the parse_versioned_signature_cbor command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-parse-versioned-signature-cbor`
+
+</td>
+<td>
+
+Denies the parse_versioned_signature_cbor command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-versioned-signature`
+
+</td>
+<td>
+
+Enables the verify_versioned_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-versioned-signature`
+
+</td>
+<td>
+
+Denies the verify_versioned_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-versioned-commitment`
+
+</td>
+<td>
+
+Enables the verify_versioned_commitment command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-versioned-commitment`
+
+</td>
+<td>
+
+Denies the verify_versioned_commitment command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-versioned-digest`
+
+</td>
+<td>
+
+Enables the verify_versioned_digest command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-versioned-digest`
+
+</td>
+<td>
+
+Denies the verify_versioned_digest command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-inspect-v2-file`
+
+</td>
+<td>
+
+Enables the inspect_v2_file command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-inspect-v2-file`
+
+</td>
+<td>
+
+Denies the inspect_v2_file command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-seal-v2-file`
+
+</td>
+<td>
+
+Enables the seal_v2_file command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-seal-v2-file`
+
+</td>
+<td>
+
+Denies the seal_v2_file command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-can-anchor-v2-file`
+
+</td>
+<td>
+
+Enables the can_anchor_v2_file command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-can-anchor-v2-file`
+
+</td>
+<td>
+
+Denies the can_anchor_v2_file command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-register-v2-chain-anchor`
+
+</td>
+<td>
+
+Enables the register_v2_chain_anchor command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-register-v2-chain-anchor`
+
+</td>
+<td>
+
+Denies the register_v2_chain_anchor command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-strip-v2-signature`
+
+</td>
+<td>
+
+Enables the strip_v2_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-strip-v2-signature`
+
+</td>
+<td>
+
+Denies the strip_v2_signature command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-extract-v2-signatures`
+
+</td>
+<td>
+
+Enables the extract_v2_signatures command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-extract-v2-signatures`
+
+</td>
+<td>
+
+Denies the extract_v2_signatures command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-v2-file-chain`
+
+</td>
+<td>
+
+Enables the verify_v2_file_chain command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-v2-file-chain`
+
+</td>
+<td>
+
+Denies the verify_v2_file_chain command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-v2-detached-chain`
+
+</td>
+<td>
+
+Enables the verify_v2_detached_chain command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-v2-detached-chain`
+
+</td>
+<td>
+
+Denies the verify_v2_detached_chain command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-v2-file-revisions`
+
+</td>
+<td>
+
+Enables the verify_v2_file_revisions command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-v2-file-revisions`
+
+</td>
+<td>
+
+Denies the verify_v2_file_revisions command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-v2-detached-revisions`
+
+</td>
+<td>
+
+Enables the verify_v2_detached_revisions command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-v2-detached-revisions`
+
+</td>
+<td>
+
+Denies the verify_v2_detached_revisions command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-v2-file-order`
+
+</td>
+<td>
+
+Enables the verify_v2_file_order command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-v2-file-order`
+
+</td>
+<td>
+
+Denies the verify_v2_file_order command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-v2-detached-order`
+
+</td>
+<td>
+
+Enables the verify_v2_detached_order command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-v2-detached-order`
+
+</td>
+<td>
+
+Denies the verify_v2_detached_order command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-sign-file-versioned-with-session-context`
+
+</td>
+<td>
+
+Enables the sign_file_versioned_with_session_context command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-file-versioned-with-session-context`
+
+</td>
+<td>
+
+Denies the sign_file_versioned_with_session_context command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-batch-sign-files-versioned`
+
+</td>
+<td>
+
+Enables the batch_sign_files_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-batch-sign-files-versioned`
+
+</td>
+<td>
+
+Denies the batch_sign_files_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-batch-verify-files-versioned`
+
+</td>
+<td>
+
+Enables the batch_verify_files_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-batch-verify-files-versioned`
+
+</td>
+<td>
+
+Denies the batch_verify_files_versioned command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-sign-file-detached-versioned-with-tsa`
+
+</td>
+<td>
+
+Enables the sign_file_detached_versioned_with_tsa command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-file-detached-versioned-with-tsa`
+
+</td>
+<td>
+
+Denies the sign_file_detached_versioned_with_tsa command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-sign-session-file-v2`
+
+</td>
+<td>
+
+Enables the sign_session_file_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-session-file-v2`
+
+</td>
+<td>
+
+Denies the sign_session_file_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-session-file-v2`
+
+</td>
+<td>
+
+Enables the verify_session_file_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-session-file-v2`
+
+</td>
+<td>
+
+Denies the verify_session_file_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-sign-tsa-v2`
+
+</td>
+<td>
+
+Enables the sign_tsa_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-tsa-v2`
+
+</td>
+<td>
+
+Denies the sign_tsa_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-tsa-v2`
+
+</td>
+<td>
+
+Enables the verify_tsa_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-tsa-v2`
+
+</td>
+<td>
+
+Denies the verify_tsa_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-sign-batch-detached-v2`
+
+</td>
+<td>
+
+Enables the sign_batch_detached_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-sign-batch-detached-v2`
+
+</td>
+<td>
+
+Denies the sign_batch_detached_v2 command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-verify-files-from-v2-mjksmap`
+
+</td>
+<td>
+
+Enables the verify_files_from_v2_mjksmap command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-verify-files-from-v2-mjksmap`
+
+</td>
+<td>
+
+Denies the verify_files_from_v2_mjksmap command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:allow-get-contract-info`
+
+</td>
+<td>
+
+Enables the get_contract_info command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`majik-signature-client:deny-get-contract-info`
+
+</td>
+<td>
+
+Denies the get_contract_info command without any pre-configured scope.
 
 </td>
 </tr>
