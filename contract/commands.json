@@ -887,6 +887,11 @@
       "result": "serde_json::Value"
     },
     {
+      "name": "sign_file_versioned_with_session_context",
+      "parameters": "args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs",
+      "result": "serde_json::Value"
+    },
+    {
       "name": "batch_sign_files_versioned",
       "parameters": "args: crate::v2_extended::BatchEmbeddedSignArgs",
       "result": "serde_json::Value"
@@ -934,11 +939,6 @@
     {
       "name": "get_contract_info",
       "parameters": "",
-      "result": "serde_json::Value"
-    },
-    {
-      "name": "sign_file_versioned_with_session_context",
-      "parameters": "args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs",
       "result": "serde_json::Value"
     },
     {
