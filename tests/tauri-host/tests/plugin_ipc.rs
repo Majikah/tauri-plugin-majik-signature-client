@@ -1,9 +1,8 @@
-//! Tauri IPC bridge coverage for the registered signature plugin commands.
+//! Consuming-app integration test for the Majik Signature Tauri plugin.
 //!
-//! This uses Tauri's MockRuntime to exercise the real plugin registration,
-//! generated command handler, argument decoding and serialized IPC response.
-//! It does not launch an OS-native WebView; consuming-app GUI smoke testing
-//! remains a separate release-owner check.
+//! This separate host crate depends on the plugin as a normal Cargo dependency
+//! and runs tauri-build so the plugin's permission manifest is resolved exactly
+//! as it is in an application that consumes the published crate.
 
 use std::sync::{Arc, Mutex};
 
@@ -42,12 +41,12 @@ fn test_app() -> tauri::App<tauri::test::MockRuntime> {
     ));
     mock_builder()
         .plugin(init(connection))
-        .build(tauri::generate_context!("tests/fixtures/tauri.conf.json"))
-        .expect("build plugin test app")
+        .build(tauri::generate_context!())
+        .expect("build consuming Tauri test app")
 }
 
 #[test]
-fn exposes_the_contract_handshake_through_registered_plugin_ipc() {
+fn exposes_the_198_command_contract_through_consuming_app_ipc() {
     let app = test_app();
     let webview = WebviewWindowBuilder::new(&app, "main", Default::default())
         .build()

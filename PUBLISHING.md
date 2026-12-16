@@ -35,10 +35,12 @@ Run these commands from the plugin repository root:
     cargo package --locked
     cargo publish --dry-run --locked
 
-The get_contract_info test invokes the registered plugin command through Tauri's
-MockRuntime IPC request path. This exercises the actual generated command handler
-and plugin registration, but it is not a substitute for a GUI smoke test in a
-consuming desktop application on each supported operating system.
+The tests/tauri-host fixture is a small consuming Tauri application that depends on
+this plugin as a path dependency, runs tauri-build to resolve the plugin ACL manifest,
+and invokes get_contract_info through Tauri MockRuntime IPC. This exercises the
+registered plugin command handler, consumer capability resolution, argument decoding
+and serialized IPC response. It is not a substitute for a GUI smoke test in a consuming
+desktop application on each supported operating system.
 
 The command-generation check is intentionally separate from Cargo packaging.
 gen.py is the source of truth for generated handlers, registration, permissions

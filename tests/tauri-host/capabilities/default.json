@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Allows the integration test webview to invoke the signature plugin contract command.",
+  "windows": ["main"],
+  "permissions": ["majik-signature-client:default"]
+}

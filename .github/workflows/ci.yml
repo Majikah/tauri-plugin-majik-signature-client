@@ -46,6 +46,9 @@ jobs:
       - run: cargo fmt --all -- --check
       - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
       - run: cargo test --workspace --all-features
+
+      - name: Test consuming-app Tauri IPC bridge
+        run: cargo test --manifest-path tests/tauri-host/Cargo.toml
       - run: cargo doc --workspace --no-deps
 
       - name: Validate crate package
