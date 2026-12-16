@@ -44,7 +44,7 @@ def main() -> None:
     if contract.get("plugin") != "majik-signature-client":
         fail("unexpected plugin name in contract")
     if contract.get("version") != "2.3.2":
-        fail("command contract version is not 2.3.1")
+        fail("command contract version is not 2.3.2")
     if contract.get("eventChannel") != "majik-signature-client:event":
         fail("unexpected event channel")
     if contract.get("streamProgressEventChannel") != "majik-signature-client:stream-progress":
@@ -218,6 +218,17 @@ def main() -> None:
         "verify_v2_detached_revisions",
         "verify_v2_file_order",
         "verify_v2_detached_order",
+        "sign_file_versioned_with_session_context",
+        "batch_sign_files_versioned",
+        "batch_verify_files_versioned",
+        "sign_file_detached_versioned_with_tsa",
+        "sign_session_file_v2",
+        "verify_session_file_v2",
+        "sign_tsa_v2",
+        "verify_tsa_v2",
+        "sign_batch_detached_v2",
+        "verify_files_from_v2_mjksmap",
+        "get_contract_info",
     }
     missing = sorted(required.difference(names))
     if missing:
