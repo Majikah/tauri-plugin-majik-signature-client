@@ -25,12 +25,6 @@ include = [
     "permissions/**/*.json",
     "contract/commands.json",
     "tests/*.py",
-    "tests/tauri-host/Cargo.toml",
-    "tests/tauri-host/build.rs",
-    "tests/tauri-host/tauri.conf.json",
-    "tests/tauri-host/capabilities/*.json",
-    "tests/tauri-host/tests/*.rs",
-    "tests/tauri-host/icons/*.png",
 ]
 
 [dependencies]
