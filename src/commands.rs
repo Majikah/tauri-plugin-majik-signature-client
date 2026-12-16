@@ -1189,14 +1189,14 @@ pub async fn sign_text(
 
 #[tauri::command]
 #[allow(unused_variables)]
-#[tauri::command]
-#[allow(unused_variables)]
 pub async fn sign_text_versioned(state: Handle<'_>, args: majik_signature_client::ipc::versioned::VersionedSignTextArgs) -> Res<majik_signature_client::ipc::versioned::VersionedSignTextDto> {
     state
         .run(move |c: &mut SignatureClient| majik_signature_client::ipc::versioned::sign_text_versioned(c, args))
         .await
 }
 
+#[tauri::command]
+#[allow(unused_variables)]
 pub async fn verify_text(
     state: Handle<'_>,
     args: VerifyTextArgs,
@@ -1208,14 +1208,14 @@ pub async fn verify_text(
 
 #[tauri::command]
 #[allow(unused_variables)]
-#[tauri::command]
-#[allow(unused_variables)]
 pub async fn verify_text_versioned(state: Handle<'_>, args: majik_signature_client::ipc::versioned::VersionedVerifyTextArgs) -> Res<majik_signature_client::ipc::versioned::VersionedVerifyTextDto> {
     state
         .run(move |c: &mut SignatureClient| majik_signature_client::ipc::versioned::verify_text_versioned(c, args))
         .await
 }
 
+#[tauri::command]
+#[allow(unused_variables)]
 pub async fn get_signature_metadata(
     state: Handle<'_>,
     serialized: String,
@@ -1235,14 +1235,14 @@ pub async fn sign_file(state: Handle<'_>, args: SignFileArgs) -> Res<SignedFileD
 
 #[tauri::command]
 #[allow(unused_variables)]
-#[tauri::command]
-#[allow(unused_variables)]
 pub async fn sign_file_versioned(state: Handle<'_>, args: majik_signature_client::ipc::versioned::VersionedSignFileArgs) -> Res<majik_signature_client::ipc::versioned::VersionedSignedFileDto> {
     state
         .run(move |c: &mut SignatureClient| majik_signature_client::ipc::versioned::sign_file_versioned(c, args))
         .await
 }
 
+#[tauri::command]
+#[allow(unused_variables)]
 pub async fn sign_file_detached(
     state: Handle<'_>,
     args: SignDetachedArgs,
@@ -1254,14 +1254,14 @@ pub async fn sign_file_detached(
 
 #[tauri::command]
 #[allow(unused_variables)]
-#[tauri::command]
-#[allow(unused_variables)]
 pub async fn sign_file_detached_versioned(state: Handle<'_>, args: majik_signature_client::ipc::versioned::VersionedSignDetachedFileArgs) -> Res<majik_signature_client::ipc::versioned::VersionedDetachedSignedFileDto> {
     state
         .run(move |c: &mut SignatureClient| majik_signature_client::ipc::versioned::sign_file_detached_versioned(c, args))
         .await
 }
 
+#[tauri::command]
+#[allow(unused_variables)]
 pub async fn sign_session_file(
     state: Handle<'_>,
     args: SignSessionFileArgs,
@@ -1418,14 +1418,14 @@ pub async fn verify_file_detached_all_signatures(
 
 #[tauri::command]
 #[allow(unused_variables)]
-#[tauri::command]
-#[allow(unused_variables)]
 pub async fn verify_file_versioned(state: Handle<'_>, args: majik_signature_client::ipc::versioned::VersionedVerifyFileArgs) -> Res<majik_signature_client::ipc::versioned::VersionedFileVerifyDto> {
     state
         .run(move |c: &mut SignatureClient| majik_signature_client::ipc::versioned::verify_file_versioned(c, args))
         .await
 }
 
+#[tauri::command]
+#[allow(unused_variables)]
 pub async fn verify_file_chain(
     state: Handle<'_>,
     input: FileInput,
