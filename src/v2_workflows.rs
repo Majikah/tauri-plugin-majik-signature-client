@@ -51,9 +51,7 @@ fn camelize_value(value: Value) -> Value {
             }
             Value::Object(converted)
         }
-        Value::Array(values) => {
-            Value::Array(values.into_iter().map(camelize_value).collect())
-        }
+        Value::Array(values) => Value::Array(values.into_iter().map(camelize_value).collect()),
         scalar => scalar,
     }
 }
@@ -319,7 +317,11 @@ pub fn verify_v2_file_revisions(
         args.force_fallback,
     )?;
     let options = VerifyFileRevisionsV2Options { verification };
-    as_camel_json(&client.verify_v2_file_revisions(&final_file.bytes, &revision_refs, Some(&options))?)
+    as_camel_json(&client.verify_v2_file_revisions(
+        &final_file.bytes,
+        &revision_refs,
+        Some(&options),
+    )?)
 }
 
 #[derive(Debug, Deserialize)]
@@ -401,7 +403,11 @@ pub fn verify_v2_file_order(client: &SignatureClient, args: VerifyV2FileOrderArg
         trusted_tsa_signers: (!args.trusted_tsa_signers.is_empty())
             .then_some(args.trusted_tsa_signers),
     };
-    as_camel_json(&client.verify_v2_file_order(&loaded.bytes, &args.expected_order, Some(&options))?)
+    as_camel_json(&client.verify_v2_file_order(
+        &loaded.bytes,
+        &args.expected_order,
+        Some(&options),
+    )?)
 }
 
 #[derive(Debug, Deserialize)]
