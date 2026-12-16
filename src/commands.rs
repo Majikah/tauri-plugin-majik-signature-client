@@ -1877,3 +1877,51 @@ pub async fn sign_solana_message(
         .run(move |c: &mut SignatureClient| c.sign_solana_message(&message, account_id.as_deref()))
         .await
 }
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn parse_versioned_signature(state: Handle<'_>, input: String) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::parse_versioned_signature(c, &input))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn deserialize_versioned_signature(state: Handle<'_>, serialized: String) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::deserialize_versioned_signature(c, &serialized))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn parse_versioned_signature_cbor(state: Handle<'_>, input: FileInput) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::parse_versioned_signature_cbor(c, &input))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_versioned_signature(state: Handle<'_>, args: crate::versioned_records::VerifyVersionedSignatureArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::verify_versioned_signature(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_versioned_commitment(state: Handle<'_>, args: crate::versioned_records::VerifyVersionedCommitmentArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::verify_versioned_commitment(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn verify_versioned_digest(state: Handle<'_>, args: crate::versioned_records::VerifyVersionedDigestArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::verify_versioned_digest(c, args))
+        .await
+}
