@@ -344,14 +344,6 @@ pub fn batch_sign_files_versioned(
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
-pub struct V1ExpectedSignerDto {
-    pub signer_id: String,
-    pub ed_public_key: String,
-    pub ml_dsa_public_key: String,
-}
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
 pub struct MixedBatchVerifyFileDto {
     pub input: FileInput,
     #[serde(default)]
@@ -541,6 +533,8 @@ pub struct DetachedV2TsaSignArgs {
     #[serde(default)]
     pub output: Option<OutputTarget>,
     #[serde(default)]
+    pub stripped_output: Option<OutputTarget>,
+    #[serde(default)]
     pub options: V2FileSigningOptionsDto,
     #[serde(default)]
     pub tsa: Option<MajikTimestampV2>,
@@ -577,9 +571,13 @@ pub fn sign_file_detached_v2_with_tsa(
     )?;
     Ok(json!({
         "protocolVersion": 2,
-        "file": deliver(result.blob, args.output.as_ref())?,
+        "envelope": deliver(result.mjksig, args.output.as_ref())?,
+        "stripped": args
+            .stripped_output
+            .as_ref()
+            .map(|target| deliver(result.blob, Some(target)))
+            .transpose()?,
         "signature": as_json(&result.signature.to_json())?,
-        "serialized": result.serialized,
         "handler": result.handler,
         "mimeType": result.mime_type,
     }))
@@ -1114,10 +1112,6 @@ pub fn verify_files_from_v2_mjksmap(
         },
     }))
 }
-
-#[derive(Debug, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub struct ContractInfoArgs {}
 
 pub fn get_contract_info() -> Value {
     json!({
