@@ -341,4 +341,3 @@ pub fn seal_v2_file(client: &SignatureClient, args: SealV2FileArgs) -> Res<Value
         "mimeType": result.mime_type,
     }))
 }
-
