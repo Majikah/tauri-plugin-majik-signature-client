@@ -625,9 +625,9 @@ pub fn sign_file_detached_v2_with_tsa(
     client: &mut SignatureClient,
     args: DetachedV2TsaSignArgs,
 ) -> Res<Value> {
-    if args.tsa.is_some() && args.trusted_tsa_signer.is_none() {
+    if args.tsa.is_some() != args.trusted_tsa_signer.is_some() {
         return Err(invalid(
-            "trustedTsaSigner is required when a TSA token is attached",
+            "tsa and trustedTsaSigner must be supplied together for detached V2 signing",
         ));
     }
     let loaded = args.input.load_with(LoadLimits {
