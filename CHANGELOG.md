@@ -5,7 +5,10 @@
 - Upgrade the native Tauri plugin to the published `majik-signature-client 2.3.2` crate.
 - Expose additive V2-default, explicit-V1 version-aware buffered IPC for text signing/verification and embedded/detached file signing/verification.
 - Preserve the existing unversioned buffered commands as V1 compatibility operations.
-- Regenerate command handlers, registration, build permissions, per-command permission manifests and the machine-readable contract (169 commands).
+- Add bounded V1/V2 record parsing and explicit full-content, commitment-only and digest verification, plus V2 envelope inspection/sealing and chain/revision/order/anchor/strip operations.
+- Add V2 buffered embedded batch signing, mixed V1/V2 batch verification, detached TSA attachment, embedded session-context signing, SignRoom session sign/verify, V2 TSA sign/verify, and detached MJKSMAP batch sign/verify.
+- Add `get_contract_info` so the TypeScript facade can verify the native API/contract version, command count and feature flags at startup.
+- Regenerate command handlers, registration, build permissions, per-command permission manifests and the machine-readable contract (198 commands).
 
 ## 2.3.1
 
