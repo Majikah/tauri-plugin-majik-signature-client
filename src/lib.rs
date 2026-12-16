@@ -19,6 +19,7 @@ mod handle;
 mod stream_commands;
 mod system_resources;
 mod versioned_records;
+mod v2_workflows;
 
 pub use handle::SigHandle;
 pub use system_resources::{RecommendedStreamingConfig, SystemProfile, SystemResourceManager};
@@ -196,6 +197,16 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
             commands::verify_versioned_digest,
             commands::inspect_v2_file,
             commands::seal_v2_file,
+            commands::can_anchor_v2_file,
+            commands::register_v2_chain_anchor,
+            commands::strip_v2_signature,
+            commands::extract_v2_signatures,
+            commands::verify_v2_file_chain,
+            commands::verify_v2_detached_chain,
+            commands::verify_v2_file_revisions,
+            commands::verify_v2_detached_revisions,
+            commands::verify_v2_file_order,
+            commands::verify_v2_detached_order,
             stream_commands::sign_file_embedded_stream,
             stream_commands::sign_file_detached_stream,
             stream_commands::sign_file_embedded_stream_with_prior,
