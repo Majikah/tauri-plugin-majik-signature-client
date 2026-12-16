@@ -42,7 +42,7 @@ fn test_app() -> tauri::App<tauri::test::MockRuntime> {
     ));
     mock_builder()
         .plugin(init(connection))
-        .build(mock_context(noop_assets()))
+        .build(tauri::generate_context!("tests/fixtures/tauri.conf.json"))
         .expect("build plugin test app")
 }
 
