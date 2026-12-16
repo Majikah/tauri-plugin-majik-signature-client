@@ -28,6 +28,7 @@ include = [
     "tests/*.rs",
     "tests/fixtures/*.json",
     "tests/fixtures/capabilities/*.json",
+    "tests/fixtures/icons/*.png",
 ]
 
 [dependencies]
