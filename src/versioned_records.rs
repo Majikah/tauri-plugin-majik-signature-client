@@ -17,6 +17,8 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 
 const MAX_RECORD_BYTES: u64 = 16 * 1024 * 1024;
+const MAX_RECORD_TEXT_BYTES: usize = 16 * 1024 * 1024;
+const MAX_TRUST_INPUT_BYTES: usize = 1024 * 1024;
 
 type Res<T> = Result<T, SignatureClientError>;
 
@@ -38,6 +40,13 @@ fn parsed_record(client: &SignatureClient, record: MajikSignatureRecordInput) ->
         "protocolVersion": protocol_version,
         "signature": signature,
     }))
+}
+
+fn validate_signature_text(value: &str) -> Res<()> {
+    if value.trim().is_empty() || value.len() > MAX_RECORD_TEXT_BYTES {
+        return Err(invalid("signature must contain between 1 byte and 16 MiB"));
+    }
+    Ok(())
 }
 
 fn parse_now(value: Option<&str>) -> Res<Option<Timestamp>> {
@@ -66,6 +75,11 @@ enum ExpectedSignerDto {
 }
 
 fn parse_expected_signer(value: Value) -> Res<ExpectedSignerInput> {
+    let serialized = serde_json::to_vec(&value)
+        .map_err(|error| invalid(format!("Invalid expectedSigner input: {error}")))?;
+    if serialized.len() > MAX_TRUST_INPUT_BYTES {
+        return Err(invalid("expectedSigner exceeds the 1 MiB input limit"));
+    }
     match serde_json::from_value::<ExpectedSignerDto>(value)
         .map_err(|error| invalid(format!("Invalid expectedSigner trust input: {error}")))?
     {
@@ -102,11 +116,13 @@ fn parse_expected_digest(value: Value) -> Res<SignatureDigestInput> {
 
 /// Parse a raw JSON or canonical Base64 versioned signature record.
 pub fn parse_versioned_signature(client: &SignatureClient, input: &str) -> Res<Value> {
+    validate_signature_text(input)?;
     parsed_record(client, client.parse_versioned_signature_str(input)?)
 }
 
 /// Parse a canonical Base64-serialized versioned signature record.
 pub fn deserialize_versioned_signature(client: &SignatureClient, serialized: &str) -> Res<Value> {
+    validate_signature_text(serialized)?;
     parsed_record(client, client.deserialize_versioned_signature(serialized)?)
 }
 
@@ -136,7 +152,9 @@ pub fn verify_versioned_signature(
     client: &SignatureClient,
     args: VerifyVersionedSignatureArgs,
 ) -> Res<Value> {
+    validate_signature_text(&args.signature)?;
     let content = args.content.load()?;
+    validate_signature_text(&args.signature)?;
     let signature = client.parse_versioned_signature_str(&args.signature)?;
     let protocol_version = client.get_signature_protocol_version(&signature);
     let expected_signer = parse_expected_signer(args.expected_signer)?;
@@ -285,7 +303,10 @@ pub struct SealV2FileArgs {
 
 /// Seal a V2 file and optionally write the sealed bytes to a native output path.
 pub fn seal_v2_file(client: &SignatureClient, args: SealV2FileArgs) -> Res<Value> {
-    if args.sealed_by.trim().is_empty() || args.sealed_by.len() > 256 {
+    if args.sealed_by.trim().is_empty()
+        || args.sealed_by.len() > 256
+        || args.sealed_by.chars().any(char::is_control)
+    {
         return Err(invalid("sealedBy must contain between 1 and 256 UTF-8 bytes"));
     }
     let loaded = args.input.load()?;
