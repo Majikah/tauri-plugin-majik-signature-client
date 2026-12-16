@@ -60,8 +60,8 @@ def main() -> None:
     }
     if not required_versioned.issubset(set(names)):
         fail("version-aware buffered IPC commands are missing from the contract")
-    if len(names) != 169:
-        fail("expected 169 registered commands for plugin 2.3.2")
+    if len(names) != 175:
+        fail("expected 175 registered commands for plugin 2.3.2")
     if len(names) != contract.get("commandCount"):
         fail("commandCount does not match commands array")
     if len(names) != len(set(names)):
@@ -190,6 +190,12 @@ def main() -> None:
         "sign_file_detached_stream_with_prior_v2",
         "sign_batch_detached_paths_stream_v2",
         "verify_v2_mjks_map_paths_stream",
+        "parse_versioned_signature",
+        "deserialize_versioned_signature",
+        "parse_versioned_signature_cbor",
+        "verify_versioned_signature",
+        "verify_versioned_commitment",
+        "verify_versioned_digest",
     }
     missing = sorted(required.difference(names))
     if missing:
