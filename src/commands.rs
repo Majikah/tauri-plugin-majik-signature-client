@@ -2196,6 +2196,6 @@ pub async fn verify_files_from_v2_mjksmap(
 #[allow(unused_variables)]
 pub async fn get_contract_info(state: Handle<'_>) -> Res<serde_json::Value> {
     state
-        .run(move |c: &mut SignatureClient| crate::v2_extended::get_contract_info())
+        .run(move |c: &mut SignatureClient| Ok(crate::v2_extended::get_contract_info()))
         .await
 }
