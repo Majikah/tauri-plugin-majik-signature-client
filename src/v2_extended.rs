@@ -26,7 +26,7 @@ use majik_signature_client::majik_signature::protocol::v2::types::{
 };
 use majik_signature_client::{
     BatchSignFileInputV2, BatchVerifyFileInput, OpContext, SignatureClient,
-    SignatureClientError, VersionedFileVerifyOptions, VerifyTarget,
+    SignatureClientError, SignerRefV2, VersionedFileVerifyOptions, VerifyTarget,
 };
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -139,12 +139,12 @@ pub struct V2FileSigningOptionsDto {
     #[serde(default)]
     pub policy: Option<majik_signature_client::majik_signature::protocol::v2::types::EnvelopePolicyOptionsV2>,
     #[serde(default)]
-    pub expected_signers: Option<Vec<ExpectedSignerV2>>,
+    pub expected_signers: Option<Vec<V2SignerRefDto>>,
     #[serde(default)]
     pub save_history_payload: Option<bool>,
 }
 
-fn build_file_sign_options(dto: &V2FileSigningOptionsDto, file_mime: Option<&str>) -> Res<SignFileV2Options> {
+fn build_file_sign_options(client: &SignatureClient, dto: &V2FileSigningOptionsDto, file_mime: Option<&str>) -> Res<SignFileV2Options> {
     let existing_envelope = dto
         .existing_envelope
         .as_ref()
@@ -171,7 +171,67 @@ fn build_file_sign_options(dto: &V2FileSigningOptionsDto, file_mime: Option<&str
         mime_type: dto.mime_type.clone().or_else(|| file_mime.map(str::to_owned)),
         force_fallback: dto.force_fallback,
         policy: dto.policy.clone(),
-        expected_signers: dto.expected_signers.clone(),
+        expected_signers: resolve_v2_signers(client, dto.expected_signers.as_deref(), dto.algorithms.as_deref())?,
+    })
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(untagged)]
+pub enum V2SignerRefDto {
+    Account { account_id: String },
+    Contact { contact_id: String },
+    Expected(ExpectedSignerV2),
+}
+
+fn resolve_v2_signers(
+    client: &SignatureClient,
+    refs: Option<&[V2SignerRefDto]>,
+    algorithms: Option<&[String]>,
+) -> Res<Option<Vec<ExpectedSignerV2>>> {
+    let Some(refs) = refs else {
+        return Ok(None);
+    };
+    if refs.len() > 10_000 {
+        return Err(invalid("expectedSigners cannot exceed 10000 entries"));
+    }
+    let mut signers = Vec::with_capacity(refs.len());
+    for reference in refs {
+        match reference {
+            V2SignerRefDto::Account { account_id } => {
+                if account_id.trim().is_empty() {
+                    return Err(invalid("expectedSigners accountId must not be empty"));
+                }
+                signers.push(client.expected_signer_v2_for_account(Some(account_id), algorithms)?);
+            }
+            V2SignerRefDto::Contact { contact_id } => {
+                if contact_id.trim().is_empty() {
+                    return Err(invalid("expectedSigners contactId must not be empty"));
+                }
+                let resolved = client.build_expected_signers_v2(
+                    &[SignerRefV2::Contact(contact_id)],
+                    algorithms,
+                )?;
+                signers.extend(resolved);
+            }
+            V2SignerRefDto::Expected(expected) => signers.push(expected.clone()),
+        }
+    }
+    Ok(Some(signers))
+}
+
+fn resolve_one_v2_signer(
+    client: &SignatureClient,
+    signer: Option<&V2SignerRefDto>,
+    algorithms: Option<&[String]>,
+    field: &str,
+) -> Res<Option<ExpectedSignerV2>> {
+    let Some(signer) = signer else {
+        return Ok(None);
+    };
+    let resolved = resolve_v2_signers(client, Some(std::slice::from_ref(signer)), algorithms)?
+        .unwrap_or_default();
+    resolved.into_iter().next().map(Some).ok_or_else(|| {
+        invalid(format!("{field} did not resolve to a V2 signer descriptor"))
     })
 }
 
@@ -240,7 +300,7 @@ pub fn batch_sign_files_versioned(
     for (index, item) in args.files.iter().enumerate() {
         let loaded = load_bounded(&item.input, remaining)?;
         remaining = remaining.saturating_sub(loaded.bytes.len() as u64);
-        let options = build_file_sign_options(&item.options, loaded.mime_type.as_deref())?;
+        let options = build_file_sign_options(client, &item.options, loaded.mime_type.as_deref())?;
         inputs.push(BatchSignFileInputV2 {
             file: loaded.bytes,
             options,
@@ -305,7 +365,7 @@ pub struct MixedBatchVerifyArgs {
     #[serde(default)]
     pub expected_signer_v1: Option<Value>,
     #[serde(default)]
-    pub expected_signers_v2: Option<Vec<ExpectedSignerV2>>,
+    pub expected_signers_v2: Option<Vec<V2SignerRefDto>>,
     #[serde(default)]
     pub allow_embedded_signers: bool,
     #[serde(default)]
@@ -327,6 +387,7 @@ pub fn batch_verify_files_versioned(
     }
 
     let now = parse_now(args.now.as_deref())?;
+    let trusted_v2 = resolve_v2_signers(client, args.expected_signers_v2.as_deref(), None)?;
     let trusted_v1 = args
         .expected_signer_v1
         .clone()
@@ -401,7 +462,7 @@ pub fn batch_verify_files_versioned(
     }
 
     if !v2_items.is_empty() {
-        if args.expected_signers_v2.as_ref().map_or(true, Vec::is_empty)
+        if trusted_v2.as_ref().map_or(true, Vec::is_empty)
             && !args.allow_embedded_signers
         {
             for index in &v2_indices {
@@ -414,7 +475,7 @@ pub fn batch_verify_files_versioned(
             }
         } else {
             let options = majik_signature_client::majik_signature::protocol::v2::VerifyFileV2Options {
-                expected_signers: args.expected_signers_v2.clone(),
+                expected_signers: trusted_v2.clone(),
                 allow_embedded_signers: args.allow_embedded_signers,
                 now,
                 mime_type: None,
@@ -484,7 +545,7 @@ pub struct DetachedV2TsaSignArgs {
     #[serde(default)]
     pub tsa: Option<MajikTimestampV2>,
     #[serde(default)]
-    pub trusted_tsa_signer: Option<ExpectedSignerV2>,
+    pub trusted_tsa_signer: Option<V2SignerRefDto>,
     #[serde(default)]
     pub context: V2OperationContextDto,
 }
@@ -500,12 +561,18 @@ pub fn sign_file_detached_v2_with_tsa(
         max_bytes: MAX_BUFFERED_BYTES,
         allow_empty: false,
     })?;
-    let options = build_file_sign_options(&args.options, loaded.mime_type.as_deref())?;
+    let options = build_file_sign_options(client, &args.options, loaded.mime_type.as_deref())?;
+    let trusted_tsa_signer = resolve_one_v2_signer(
+        client,
+        args.trusted_tsa_signer.as_ref(),
+        args.options.algorithms.as_deref(),
+        "trustedTsaSigner",
+    )?;
     let result = client.sign_file_detached_v2_with_tsa(
         &loaded.bytes,
         &options,
         args.tsa.as_ref(),
-        args.trusted_tsa_signer.as_ref(),
+        trusted_tsa_signer.as_ref(),
         &args.context.to_context(),
     )?;
     Ok(json!({
@@ -560,7 +627,7 @@ pub struct SignSessionFileArgs {
     #[serde(default)]
     pub policy: Option<majik_signature_client::majik_signature::protocol::v2::types::EnvelopePolicyOptionsV2>,
     #[serde(default)]
-    pub expected_signers: Option<Vec<ExpectedSignerV2>>,
+    pub expected_signers: Option<Vec<V2SignerRefDto>>,
     #[serde(default)]
     pub existing_envelope: Option<FileInput>,
     #[serde(default)]
@@ -570,7 +637,7 @@ pub struct SignSessionFileArgs {
     #[serde(default)]
     pub tsa: Option<MajikTimestampV2>,
     #[serde(default)]
-    pub trusted_tsa_signer: Option<ExpectedSignerV2>,
+    pub trusted_tsa_signer: Option<V2SignerRefDto>,
     #[serde(default)]
     pub context: V2OperationContextDto,
 }
@@ -588,6 +655,8 @@ pub fn sign_session_file_v2(client: &mut SignatureClient, args: SignSessionFileA
         .as_ref()
         .map(load_envelope)
         .transpose()?;
+    let expected_signers = resolve_v2_signers(client, args.expected_signers.as_deref(), args.algorithms.as_deref())?;
+    let trusted_tsa_signer = resolve_one_v2_signer(client, args.trusted_tsa_signer.as_ref(), args.algorithms.as_deref(), "trustedTsaSigner")?;
     let options = SessionFileSignOptionsV2 {
         session_context: args.session_context.into_context(),
         algorithms: args.algorithms.clone(),
@@ -597,12 +666,12 @@ pub fn sign_session_file_v2(client: &mut SignatureClient, args: SignSessionFileA
         mime_type: args.mime_type.or(loaded.mime_type.clone()),
         valid_until: args.valid_until,
         policy: args.policy,
-        expected_signers: args.expected_signers,
+        expected_signers,
         existing_envelope,
         file_version: args.file_version,
         message: args.message,
         tsa: args.tsa,
-        trusted_tsa_signer: args.trusted_tsa_signer,
+        trusted_tsa_signer,
     };
     let result = client.sign_session_file_v2(&loaded.bytes, &options, &args.context.to_context())?;
     Ok(json!({
@@ -625,13 +694,13 @@ pub struct VerifySessionFileArgs {
     #[serde(default)]
     pub expected_session_contexts: HashMap<String, SessionSigningContextDto>,
     #[serde(default)]
-    pub expected_signer_public_keys: HashMap<String, ExpectedSignerV2>,
+    pub expected_signer_public_keys: HashMap<String, V2SignerRefDto>,
     #[serde(default)]
     pub mime_type: Option<String>,
     #[serde(default)]
     pub now: Option<String>,
     #[serde(default)]
-    pub trusted_tsa_public_keys: Option<ExpectedSignerV2>,
+    pub trusted_tsa_public_keys: Option<V2SignerRefDto>,
     #[serde(default)]
     pub require_tsa: Option<bool>,
     #[serde(default)]
@@ -656,12 +725,19 @@ pub fn verify_session_file_v2(client: &mut SignatureClient, args: VerifySessionF
             "Session verification requires expectedSessionContexts and expectedSignerPublicKeys from the authoritative session state",
         ));
     }
+    let mut trusted_signer_keys = HashMap::new();
+    for (signer_id, signer_ref) in args.expected_signer_public_keys {
+        let signer = resolve_one_v2_signer(client, Some(&signer_ref), None, "expectedSignerPublicKeys")?
+            .ok_or_else(|| invalid("expectedSignerPublicKeys entry did not resolve"))?;
+        trusted_signer_keys.insert(signer_id, signer);
+    }
+    let trusted_tsa_public_keys = resolve_one_v2_signer(client, args.trusted_tsa_public_keys.as_ref(), None, "trustedTsaPublicKeys")?;
     let options = SessionFileVerifyOptionsV2 {
         expected_session_contexts: contexts,
-        expected_signer_public_keys: args.expected_signer_public_keys,
+        expected_signer_public_keys: trusted_signer_keys,
         mime_type: args.mime_type.or(loaded.mime_type),
         now: parse_now(args.now.as_deref())?,
-        trusted_tsa_public_keys: args.trusted_tsa_public_keys,
+        trusted_tsa_public_keys,
         require_tsa: args.require_tsa,
         require_trusted_tsa: args.require_trusted_tsa,
     };
@@ -750,13 +826,14 @@ pub struct VerifyTsaV2Args {
     /// JSON text or the canonical Base64 serialized signature record.
     pub signature: String,
     #[serde(default)]
-    pub trusted_tsa_signer: Option<ExpectedSignerV2>,
+    pub trusted_tsa_signer: Option<V2SignerRefDto>,
 }
 
 pub fn verify_tsa_v2(client: &SignatureClient, args: VerifyTsaV2Args) -> Res<Value> {
     if args.signature.trim().is_empty() || args.signature.len() > 16 * 1024 * 1024 {
         return Err(invalid("signature must contain between 1 byte and 16 MiB"));
     }
+    let trusted_tsa_signer = resolve_one_v2_signer(client, args.trusted_tsa_signer.as_ref(), None, "trustedTsaSigner")?;
     let parsed = client.parse_versioned_signature_str(&args.signature)?;
     let signature = match parsed {
         majik_signature_client::majik_signature::MajikSignatureRecordInput::V2(signature) => signature,
@@ -764,7 +841,7 @@ pub fn verify_tsa_v2(client: &SignatureClient, args: VerifyTsaV2Args) -> Res<Val
             return Err(invalid("verifyTsaV2 accepts only a V2 signature record"));
         }
     };
-    let result: TsaVerificationResultV2 = client.verify_tsa_v2(&signature, args.trusted_tsa_signer.as_ref())?;
+    let result: TsaVerificationResultV2 = client.verify_tsa_v2(&signature, trusted_tsa_signer.as_ref())?;
     as_json(&result)
 }
 
@@ -799,7 +876,7 @@ pub struct SignBatchDetachedV2OptionsDto {
     #[serde(default)]
     pub policy: Option<majik_signature_client::majik_signature::protocol::v2::types::EnvelopePolicyOptionsV2>,
     #[serde(default)]
-    pub expected_signers: Option<Vec<ExpectedSignerV2>>,
+    pub expected_signers: Option<Vec<V2SignerRefDto>>,
     #[serde(default)]
     pub message: Option<String>,
     #[serde(default)]
@@ -873,6 +950,7 @@ pub fn sign_batch_detached_v2(
             mime_type: item.mime_type.clone().or(loaded.mime_type),
         });
     }
+    let expected_signers = resolve_v2_signers(client, args.options.expected_signers.as_deref(), args.options.algorithms.as_deref())?;
     let options = BatchSignOptionsV2 {
         mode: Some(mode),
         continue_on_error: args.options.continue_on_error,
@@ -883,7 +961,7 @@ pub fn sign_batch_detached_v2(
         valid_until: args.options.valid_until,
         session_context_hash,
         policy: args.options.policy,
-        expected_signers: args.options.expected_signers,
+        expected_signers,
         message: args.options.message,
         mime_type: args.options.mime_type,
         force_fallback: args.options.force_fallback,
@@ -938,7 +1016,7 @@ pub struct VerifyFilesFromV2MjksMapArgs {
     pub map: Value,
     pub files: Vec<MjksMapVerifyFileDto>,
     #[serde(default)]
-    pub expected_signers: Option<Vec<ExpectedSignerV2>>,
+    pub expected_signers: Option<Vec<V2SignerRefDto>>,
     #[serde(default)]
     pub allow_embedded_signers: bool,
     #[serde(default)]
@@ -978,8 +1056,9 @@ pub fn verify_files_from_v2_mjksmap(
             mime_type: item.mime_type.or(loaded.mime_type),
         });
     }
+    let expected_signers = resolve_v2_signers(client, args.expected_signers.as_deref(), None)?;
     let options = BatchVerifyOptionsV2 {
-        expected_signers: args.expected_signers,
+        expected_signers,
         allow_embedded_signers: args.allow_embedded_signers,
         expected_signer_id: args.expected_signer_id,
         now: parse_now(args.now.as_deref())?,
