@@ -3,10 +3,11 @@
 use jiff::Timestamp;
 use majik_signature_client::ipc::input::{deliver, FileInput, LoadLimits, OutputTarget};
 use majik_signature_client::majik_signature::protocol::v2::embed::{
-    VerifyFileOrderV2Options, VerifyFileRevisionsV2Options, VerifyFileV2Options,
+    EnvelopeInputV2, VerifyFileOrderV2Options, VerifyFileRevisionsV2Options,
+    VerifyFileV2Options,
 };
 use majik_signature_client::majik_signature::protocol::v2::types::{
-    ChainAnchorV2, EnvelopeInputV2, ExpectedSignerV2, MultiSigEnvelopeV2JSON,
+    ChainAnchorV2, ExpectedSignerV2, MultiSigEnvelopeV2JSON,
 };
 use majik_signature_client::{SignatureClient, SignatureClientError};
 use serde::Deserialize;
