@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-batch-verify-files-versioned"
+description = "Enables the batch_verify_files_versioned command without any pre-configured scope."
+commands.allow = ["batch_verify_files_versioned"]
+
+[[permission]]
+identifier = "deny-batch-verify-files-versioned"
+description = "Denies the batch_verify_files_versioned command without any pre-configured scope."
+commands.deny = ["batch_verify_files_versioned"]
