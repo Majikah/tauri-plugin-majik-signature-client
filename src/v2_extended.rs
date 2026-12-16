@@ -534,7 +534,7 @@ fn batch_verify_output_json(
     })?;
     let details = match verification {
         majik_signature_client::VersionedFileVerifyResult::V1(result) => as_json(&result)?,
-        majik_signature_client::VersionedFileVerifyResult::V2(result) => as_json(&result)?,
+        majik_signature_client::VersionedFileVerifyResult::V2(result) => file_verification_json(&result)?,
     };
     let valid = details
         .get("valid")
@@ -756,7 +756,7 @@ pub fn verify_session_file_v2(
         allow_empty: false,
     })?;
     let envelope = load_envelope(&args.envelope)?;
-    let contexts = args
+    let contexts: HashMap<String, MajikSessionSigningContext> = args
         .expected_session_contexts
         .into_iter()
         .map(|(key, value)| (key, value.into_context()))
@@ -913,7 +913,7 @@ pub struct DetachedMapFileDto {
     pub mime_type: Option<String>,
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignBatchDetachedV2OptionsDto {
     #[serde(default)]
