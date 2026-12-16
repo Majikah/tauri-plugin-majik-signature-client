@@ -2199,3 +2199,16 @@ pub async fn get_contract_info(state: Handle<'_>) -> Res<serde_json::Value> {
         .run(move |c: &mut SignatureClient| Ok(crate::v2_extended::get_contract_info()))
         .await
 }
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn sign_file_versioned_with_session_context(
+    state: Handle<'_>,
+    args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs,
+) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| {
+            crate::v2_extended::sign_file_versioned_with_session_context(c, args)
+        })
+        .await
+}
