@@ -295,6 +295,16 @@ cmd("verify_v2_file_order", "args: crate::v2_workflows::VerifyV2FileOrderArgs", 
     "crate::v2_workflows::verify_v2_file_order(c, args)")
 cmd("verify_v2_detached_order", "args: crate::v2_workflows::VerifyV2DetachedOrderArgs", "serde_json::Value",
     "crate::v2_workflows::verify_v2_detached_order(c, args)")
+cmd("batch_sign_files_versioned", "args: crate::v2_extended::BatchEmbeddedSignArgs", "serde_json::Value", "crate::v2_extended::batch_sign_files_versioned(c, args)")
+cmd("batch_verify_files_versioned", "args: crate::v2_extended::MixedBatchVerifyArgs", "serde_json::Value", "crate::v2_extended::batch_verify_files_versioned(c, args)")
+cmd("sign_file_detached_versioned_with_tsa", "args: crate::v2_extended::DetachedV2TsaSignArgs", "serde_json::Value", "crate::v2_extended::sign_file_detached_v2_with_tsa(c, args)")
+cmd("sign_session_file_v2", "args: crate::v2_extended::SignSessionFileArgs", "serde_json::Value", "crate::v2_extended::sign_session_file_v2(c, args)")
+cmd("verify_session_file_v2", "args: crate::v2_extended::VerifySessionFileArgs", "serde_json::Value", "crate::v2_extended::verify_session_file_v2(c, args)")
+cmd("sign_tsa_v2", "args: crate::v2_extended::SignTsaV2Args", "serde_json::Value", "crate::v2_extended::sign_tsa_v2(c, args)")
+cmd("verify_tsa_v2", "args: crate::v2_extended::VerifyTsaV2Args", "serde_json::Value", "crate::v2_extended::verify_tsa_v2(c, args)")
+cmd("sign_batch_detached_v2", "args: crate::v2_extended::SignBatchDetachedV2Args", "serde_json::Value", "crate::v2_extended::sign_batch_detached_v2(c, args)")
+cmd("verify_files_from_v2_mjksmap", "args: crate::v2_extended::VerifyFilesFromV2MjksMapArgs", "serde_json::Value", "crate::v2_extended::verify_files_from_v2_mjksmap(c, args)")
+cmd("get_contract_info", "", "serde_json::Value", "crate::v2_extended::get_contract_info()")
 
 names = [n for n,_,_,_ in C]
 STREAMING_COMMANDS = [
@@ -366,6 +376,7 @@ mod handle;
 mod stream_commands;
 mod system_resources;
 mod versioned_records;
+mod v2_extended;
 mod v2_workflows;
 
 pub use handle::SigHandle;
