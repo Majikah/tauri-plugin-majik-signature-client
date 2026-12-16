@@ -295,6 +295,7 @@ cmd("verify_v2_file_order", "args: crate::v2_workflows::VerifyV2FileOrderArgs", 
     "crate::v2_workflows::verify_v2_file_order(c, args)")
 cmd("verify_v2_detached_order", "args: crate::v2_workflows::VerifyV2DetachedOrderArgs", "serde_json::Value",
     "crate::v2_workflows::verify_v2_detached_order(c, args)")
+cmd("sign_file_versioned_with_session_context", "args: crate::v2_extended::SignEmbeddedV2WithSessionContextArgs", "serde_json::Value", "crate::v2_extended::sign_file_versioned_with_session_context(c, args)")
 cmd("batch_sign_files_versioned", "args: crate::v2_extended::BatchEmbeddedSignArgs", "serde_json::Value", "crate::v2_extended::batch_sign_files_versioned(c, args)")
 cmd("batch_verify_files_versioned", "args: crate::v2_extended::MixedBatchVerifyArgs", "serde_json::Value", "crate::v2_extended::batch_verify_files_versioned(c, args)")
 cmd("sign_file_detached_versioned_with_tsa", "args: crate::v2_extended::DetachedV2TsaSignArgs", "serde_json::Value", "crate::v2_extended::sign_file_detached_v2_with_tsa(c, args)")
