@@ -375,9 +375,9 @@ mod commands;
 mod handle;
 mod stream_commands;
 mod system_resources;
-mod versioned_records;
 mod v2_extended;
 mod v2_workflows;
+mod versioned_records;
 
 pub use handle::SigHandle;
 pub use system_resources::{RecommendedStreamingConfig, SystemProfile, SystemResourceManager};
