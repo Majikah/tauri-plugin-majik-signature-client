@@ -2060,9 +2060,7 @@ pub async fn verify_v2_detached_revisions(
 ) -> Res<serde_json::Value> {
     state
         .run(move |c: &mut SignatureClient| {
-            {
             crate::v2_workflows::verify_v2_detached_revisions(c, args)
-        }
         })
         .await
 }
