@@ -4,6 +4,12 @@
 ,    "allow-verify-versioned-signature",
 ,    "allow-verify-versioned-commitment",
 ,    "allow-verify-versioned-digest",
+    "allow-parse-versioned-signature",
+,    "allow-deserialize-versioned-signature",
+,    "allow-parse-versioned-signature-cbor",
+,    "allow-verify-versioned-signature",
+,    "allow-verify-versioned-commitment",
+,    "allow-verify-versioned-digest",
 ]
 description = "Allows every majik-signature-client command."
 permissions = [
