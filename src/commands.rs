@@ -1925,3 +1925,19 @@ pub async fn verify_versioned_digest(state: Handle<'_>, args: crate::versioned_r
         .run(move |c: &mut SignatureClient| crate::versioned_records::verify_versioned_digest(c, args))
         .await
 }
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn inspect_v2_file(state: Handle<'_>, args: crate::versioned_records::InspectV2FileArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::inspect_v2_file(c, args))
+        .await
+}
+
+#[tauri::command]
+#[allow(unused_variables)]
+pub async fn seal_v2_file(state: Handle<'_>, args: crate::versioned_records::SealV2FileArgs) -> Res<serde_json::Value> {
+    state
+        .run(move |c: &mut SignatureClient| crate::versioned_records::seal_v2_file(c, args))
+        .await
+}
