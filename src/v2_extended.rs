@@ -583,16 +583,14 @@ fn batch_verify_output_json(
     let verification = output.verification.ok_or_else(|| {
         invalid("Native batch verification returned neither a result nor an error")
     })?;
-    let details = match verification {
-        majik_signature_client::VersionedFileVerifyResult::V1(result) => as_json(&result)?,
+    let (valid, details) = match verification {
+        majik_signature_client::VersionedFileVerifyResult::V1(result) => {
+            (result.result.valid, as_json(&result)?)
+        }
         majik_signature_client::VersionedFileVerifyResult::V2(result) => {
-            file_verification_json(&result)?
+            (result.valid, file_verification_json(&result)?)
         }
     };
-    let valid = details
-        .get("valid")
-        .and_then(Value::as_bool)
-        .unwrap_or(false);
     Ok(json!({
         "index": index,
         "protocolVersion": protocol_version,
@@ -722,9 +720,9 @@ pub struct SignSessionFileArgs {
 }
 
 pub fn sign_session_file_v2(client: &mut SignatureClient, args: SignSessionFileArgs) -> Res<Value> {
-    if args.tsa.is_some() && args.trusted_tsa_signer.is_none() {
+    if args.tsa.is_some() != args.trusted_tsa_signer.is_some() {
         return Err(invalid(
-            "trustedTsaSigner is required when a session TSA token is attached",
+            "tsa and trustedTsaSigner must be supplied together for V2 session signing",
         ));
     }
     let loaded = args.input.load_with(LoadLimits {
