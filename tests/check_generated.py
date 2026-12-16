@@ -139,6 +139,16 @@ def main() -> None:
             else:
                 matches = actual.read_bytes() == regenerated.read_bytes()
             if not matches:
+                if relative in rust_files:
+                    actual_text = actual.read_text(encoding="utf-8").splitlines(keepends=True)
+                    regenerated_text = regenerated.read_text(encoding="utf-8").splitlines(keepends=True)
+                    diff = difflib.unified_diff(
+                        actual_text,
+                        regenerated_text,
+                        fromfile=f"checked-in/{relative}",
+                        tofile=f"generated/{relative}",
+                    )
+                    sys.stderr.writelines(diff)
                 fail(f"generated file is stale: {relative}; run python3 gen.py")
 
     commands_source = (ROOT / "src/commands.rs").read_text(encoding="utf-8")
