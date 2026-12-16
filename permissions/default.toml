@@ -161,6 +161,8 @@ permissions = [
     "allow-verify-versioned-signature",
     "allow-verify-versioned-commitment",
     "allow-verify-versioned-digest",
+    "allow-inspect-v2-file",
+    "allow-seal-v2-file",
     "allow-sign-file-embedded-stream",
     "allow-sign-file-detached-stream",
     "allow-sign-file-embedded-stream-with-prior",
