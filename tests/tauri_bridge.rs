@@ -37,8 +37,9 @@ fn ipc_request(command: &str) -> InvokeRequest {
 }
 
 fn test_app() -> tauri::App<tauri::test::MockRuntime> {
-    let connection: SharedConnection =
-        Arc::new(Mutex::new(Connection::open_in_memory().expect("in-memory SQLite")));
+    let connection: SharedConnection = Arc::new(Mutex::new(
+        Connection::open_in_memory().expect("in-memory SQLite"),
+    ));
     mock_builder()
         .plugin(init(connection))
         .build(mock_context(noop_assets()))
