@@ -304,7 +304,7 @@ cmd("sign_tsa_v2", "args: crate::v2_extended::SignTsaV2Args", "serde_json::Value
 cmd("verify_tsa_v2", "args: crate::v2_extended::VerifyTsaV2Args", "serde_json::Value", "crate::v2_extended::verify_tsa_v2(c, args)")
 cmd("sign_batch_detached_v2", "args: crate::v2_extended::SignBatchDetachedV2Args", "serde_json::Value", "crate::v2_extended::sign_batch_detached_v2(c, args)")
 cmd("verify_files_from_v2_mjksmap", "args: crate::v2_extended::VerifyFilesFromV2MjksMapArgs", "serde_json::Value", "crate::v2_extended::verify_files_from_v2_mjksmap(c, args)")
-cmd("get_contract_info", "", "serde_json::Value", "crate::v2_extended::get_contract_info()")
+cmd("get_contract_info", "", "serde_json::Value", "Ok(crate::v2_extended::get_contract_info())")
 
 names = [n for n,_,_,_ in C]
 STREAMING_COMMANDS = [
