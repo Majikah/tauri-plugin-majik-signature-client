@@ -920,6 +920,41 @@ fn batch_failures_json(failures: &[majik_signature_client::majik_signature::prot
     })).collect())
 }
 
+fn file_verification_json(
+    result: &majik_signature_client::majik_signature::protocol::v2::FileVerificationV2,
+) -> Res<Value> {
+    use majik_signature_client::majik_signature::protocol::v2::VerificationKeySourceV2;
+    let signer_results = result
+        .results
+        .iter()
+        .map(|item| {
+            Ok(json!({
+                "verification": as_json(&item.verification)?,
+                "keySource": match item.key_source {
+                    VerificationKeySourceV2::Caller => "caller",
+                    VerificationKeySourceV2::Embedded => "embedded",
+                },
+                "handler": item.handler,
+                "commitmentOnly": item.commitment_only,
+                "revisionVersion": item.revision_version,
+            }))
+        })
+        .collect::<Res<Vec<_>>>()?;
+    Ok(json!({
+        "valid": result.valid,
+        "revisionAware": result.revision_aware,
+        "fileContentValid": result.file_content_valid,
+        "results": signer_results,
+        "envelope": result.envelope,
+        "handler": result.handler,
+        "mimeType": result.mime_type,
+        "policyIntegrity": as_json(&result.policy_integrity)?,
+        "versionChainIntegrity": as_json(&result.version_chain_integrity)?,
+        "sealIntegrity": as_json(&result.seal_integrity)?,
+        "reason": result.reason,
+    }))
+}
+
 pub fn sign_batch_detached_v2(
     client: &mut SignatureClient,
     args: SignBatchDetachedV2Args,
@@ -1092,7 +1127,7 @@ pub fn verify_files_from_v2_mjksmap(
         output.push(json!({
             "path": result.path,
             "status": status,
-            "verification": result.verification.as_ref().map(as_json).transpose()?,
+            "verification": result.verification.as_ref().map(file_verification_json).transpose()?,
             "reason": result.reason,
             "relocatedFrom": result.relocated_from,
         }));
