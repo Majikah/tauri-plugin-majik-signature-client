@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 187,
+  "commandCount": 197,
   "commands": [
     {
       "name": "open_session",
@@ -884,6 +884,56 @@
     {
       "name": "verify_v2_detached_order",
       "parameters": "args: crate::v2_workflows::VerifyV2DetachedOrderArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "batch_sign_files_versioned",
+      "parameters": "args: crate::v2_extended::BatchEmbeddedSignArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "batch_verify_files_versioned",
+      "parameters": "args: crate::v2_extended::MixedBatchVerifyArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_file_detached_versioned_with_tsa",
+      "parameters": "args: crate::v2_extended::DetachedV2TsaSignArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_session_file_v2",
+      "parameters": "args: crate::v2_extended::SignSessionFileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_session_file_v2",
+      "parameters": "args: crate::v2_extended::VerifySessionFileArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_tsa_v2",
+      "parameters": "args: crate::v2_extended::SignTsaV2Args",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_tsa_v2",
+      "parameters": "args: crate::v2_extended::VerifyTsaV2Args",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "sign_batch_detached_v2",
+      "parameters": "args: crate::v2_extended::SignBatchDetachedV2Args",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_files_from_v2_mjksmap",
+      "parameters": "args: crate::v2_extended::VerifyFilesFromV2MjksMapArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "get_contract_info",
+      "parameters": "",
       "result": "serde_json::Value"
     },
     {
