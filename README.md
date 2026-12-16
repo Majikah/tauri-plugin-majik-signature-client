@@ -12,7 +12,7 @@
 - **Crate version:** `2.3.2`
 - **Rust client:** `majik-signature-client = 2.3.2`
 - **Tauri:** `2.13.1`
-- **Commands:** 177 (including crypto-agile key registry, encrypted MJKKEY transfer, V1 compatibility workflows, and V2 native-path revisions and MJKSMAP streaming)
+- **Commands:** 187 (including crypto-agile key registry, encrypted MJKKEY transfer, V1 compatibility workflows, and V2 native-path revisions and MJKSMAP streaming)
 - **Event channel:** `majik-signature-client:event`
 - **Streaming progress channel:** `majik-signature-client:stream-progress`
 - **License:** Apache-2.0
@@ -30,6 +30,17 @@ The 2.3.2 Tauri plugin exposes structural V1/V2 record parsing and explicit veri
 - `verify_versioned_digest` verifies a caller-established protocol-specific digest against the signed commitment.
 - `inspect_v2_file` returns V2 envelope metadata, allowlists, signatories, issuer, chain anchors, signature records, status flags, seal metadata and seal integrity.
 - `seal_v2_file` adds a V2 integrity seal and can atomically write the output to a native path.
+
+The 2.3.2 completion branch also adds V2 file workflow commands:
+
+- `can_anchor_v2_file` and `register_v2_chain_anchor` for anchor eligibility and registering an externally confirmed anchor.
+- `extract_v2_signatures` and `strip_v2_signature` for V2 signature record extraction and metadata removal.
+- `verify_v2_file_chain` / `verify_v2_detached_chain` for embedded and detached V2 chain verification.
+- `verify_v2_file_revisions` / `verify_v2_detached_revisions` for archive-assisted revision verification (up to 1,000 supplied revisions and 1 GiB aggregate archived bytes).
+- `verify_v2_file_order` / `verify_v2_detached_order` for embedded and detached signer-order verification.
+
+These verification commands require independently supplied expected signers unless the caller explicitly enables embedded signer keys. Embedded keys are self-asserted, not an identity trust source. External anchor registration only records an anchor that the application has already confirmed; it does not submit a blockchain transaction.
+
 
 All verification commands require an `expectedSigner` value supplied independently of the record. Embedded public keys
 remain self-asserted and are not sufficient for identity-sensitive verification. Parsing reports the
@@ -267,7 +278,7 @@ These operations are backed by `majik-key-client 1.4.0` through `majik-signature
 
 The generated wire contract is maintained in [`contract/commands.json`](contract/commands.json). It records every command name, its Tauri argument list, return type, plugin version, event channel, and event names.
 
-The 177 commands cover:
+The 187 commands cover:
 
 | Area | Operations |
 |---|---|
@@ -334,8 +345,8 @@ The contract check verifies both generated command groups, their Tauri handler r
 
 ## Compatibility
 
-- `tauri-plugin-majik-signature-client` `2.1.0`
-- `majik-signature-client` `2.1.0`
+- `tauri-plugin-majik-signature-client` `2.3.2`
+- `majik-signature-client` `2.3.2`
 - Tauri `2.13.x`
 - Rust `1.95` or newer
 
