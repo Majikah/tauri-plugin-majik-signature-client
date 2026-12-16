@@ -96,7 +96,9 @@ fn digest_output_json(
     use majik_signature_client::majik_signature::DigestVerificationOutput;
     match output {
         DigestVerificationOutput::V1(result) => as_json(&result),
-        DigestVerificationOutput::V2(result) => as_json(&result),
+        // RevisionCommitmentResultV2 is a flattened core wire struct without
+        // serde rename_all; normalize its snake_case fields at the IPC boundary.
+        DigestVerificationOutput::V2(result) => as_camel_json(&result),
     }
 }
 
