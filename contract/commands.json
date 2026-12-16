@@ -24,7 +24,7 @@
     "history-log",
     "activity-log"
   ],
-  "commandCount": 169,
+  "commandCount": 175,
   "commands": [
     {
       "name": "open_session",
@@ -885,6 +885,36 @@
       "parameters": "args: StreamingBatchVerifyV2Args",
       "result": "serde_json::Value",
       "module": "stream_commands"
+    },
+    {
+      "name": "parse_versioned_signature",
+      "parameters": "input: String",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "deserialize_versioned_signature",
+      "parameters": "serialized: String",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "parse_versioned_signature_cbor",
+      "parameters": "input: FileInput",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_versioned_signature",
+      "parameters": "args: crate::versioned_records::VerifyVersionedSignatureArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_versioned_commitment",
+      "parameters": "args: crate::versioned_records::VerifyVersionedCommitmentArgs",
+      "result": "serde_json::Value"
+    },
+    {
+      "name": "verify_versioned_digest",
+      "parameters": "args: crate::versioned_records::VerifyVersionedDigestArgs",
+      "result": "serde_json::Value"
     }
   ]
 }
