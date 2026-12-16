@@ -208,6 +208,7 @@ pub fn init<R: Runtime>(conn: SharedConnection) -> TauriPlugin<R> {
             commands::verify_v2_detached_revisions,
             commands::verify_v2_file_order,
             commands::verify_v2_detached_order,
+            commands::sign_file_versioned_with_session_context,
             commands::batch_sign_files_versioned,
             commands::batch_verify_files_versioned,
             commands::sign_file_detached_versioned_with_tsa,
