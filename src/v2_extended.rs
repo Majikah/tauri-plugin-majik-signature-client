@@ -534,7 +534,9 @@ fn batch_verify_output_json(
     })?;
     let details = match verification {
         majik_signature_client::VersionedFileVerifyResult::V1(result) => as_json(&result)?,
-        majik_signature_client::VersionedFileVerifyResult::V2(result) => file_verification_json(&result)?,
+        majik_signature_client::VersionedFileVerifyResult::V2(result) => {
+            file_verification_json(&result)?
+        }
     };
     let valid = details
         .get("valid")
