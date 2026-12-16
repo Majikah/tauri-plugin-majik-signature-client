@@ -285,7 +285,6 @@ fn parse_expected_signer_v1(value: Value) -> Res<MajikSignerPublicKeys> {
     })
 }
 
-
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct SignEmbeddedV2WithSessionContextArgs {
