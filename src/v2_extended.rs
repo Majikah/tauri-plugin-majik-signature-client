@@ -6,7 +6,7 @@ use std::path::{Component, Path, PathBuf};
 use base64::engine::general_purpose::STANDARD as BASE64;
 use base64::Engine as _;
 use jiff::Timestamp;
-use majik_signature_client::ipc::input::{deliver, BytesOutput, FileInput, LoadLimits, OutputTarget};
+use majik_signature_client::ipc::input::{deliver, FileInput, LoadLimits, OutputTarget};
 use majik_signature_client::logs::HistorySource;
 use majik_signature_client::majik_signature::core::hash::{
     HashAlgorithmId, MajikHash, MajikHashJSON,
@@ -1020,12 +1020,13 @@ pub fn verify_files_from_v2_mjksmap(
             "relocatedFrom": result.relocated_from,
         }));
     }
+    let total = output.len();
     Ok(json!({
         "protocolVersion": 2,
         "map": map.to_json(),
         "results": output,
         "summary": {
-            "total": output.len(),
+            "total": total,
             "verified": verified,
             "invalid": invalid_count,
             "tampered": tampered,
